@@ -44,7 +44,7 @@ const groups = [
   ] },
 ];
 ---
-<Base title="الرئيسية" active="home" kufi>
+<Base active="home" kufi>
   <a class="resume no-print" href={withBase('/chapter/1/')} data-continue hidden>
     <Icon name="History" size={18} />
     <span>أكمل من حيث توقفت: <strong data-continue-title></strong></span>
@@ -70,7 +70,6 @@ const groups = [
         </blockquote>
         <figcaption>المتنبي</figcaption>
       </figure>
-      <p class="prologue-bridge">وبهذه الهمّة تبدأ الرحلة: لا نكتفي بأن نحفظ، بل نطمح إلى أن نفهم ونطبّق.</p>
     </section>
 
     <section class="hero">
@@ -197,7 +196,6 @@ const groups = [
   .hemi-gap span { inline-size: 8px; block-size: 8px; background: var(--gold); transform: rotate(45deg); }
   .bayt-wrap figcaption { margin-block-start: 6px; font-size: .95em; color: var(--accent-ink); font-weight: 600; }
   .bayt-wrap figcaption::before { content: "— "; }
-  .prologue-bridge { margin: 14px auto 0; max-inline-size: 46ch; color: var(--muted); font-size: .98em; }
   /* phones: the classical stagger, first hemistich at the start, second at the end */
   @media (max-width: 640px) {
     .prologue { padding-block-start: 44px; }

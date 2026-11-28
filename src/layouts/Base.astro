@@ -8,8 +8,10 @@ import ar700 from '@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2?url
 import kufi700 from '@fontsource/noto-kufi-arabic/files/noto-kufi-arabic-arabic-700-normal.woff2?url';
 
 /** `kufi`: the page has a Noto Kufi title above the fold (home, chapters), so preload that face too. */
-interface Props { title: string; description?: string; active?: string; kufi?: boolean }
+/** `title` is the page name; the home page omits it and shows the site name alone. */
+interface Props { title?: string; description?: string; active?: string; kufi?: boolean }
 const { title, description = 'رحلة تعلّم تفاعلية لمقرر نظم تخطيط موارد المؤسسة ERP', active, kufi = false } = Astro.props;
+const SITE_NAME = 'رحلة ERP التفاعلية';
 const preloads = kufi ? [ar400, ar700, kufi700] : [ar400, ar700];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const nav = [
@@ -51,7 +53,7 @@ const toolKeys = tools.map((t) => t.key);
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="light dark" />
-    <title>{isolateLtr(`${title} | مقرر ERP التفاعلي`)}</title>
+    <title>{isolateLtr(title ? `${title} | ${SITE_NAME}` : SITE_NAME)}</title>
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline>
