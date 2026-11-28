@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Inlines from '../components/content/Inlines.astro';
+import { getChapters } from '../lib/content';
+import { MISSIONS } from '../data/missions';
+import { withBase } from '../lib/url';
+
+const chapters = getChapters();
+const icons = ['Network', 'TrendingUp', 'RefreshCcw'];
+const tools = [
+  { href: '/story/', icon: 'MessagesSquare', label: 'الشخصيات والقصة', desc: 'من ترافق في الرحلة، والخط الزمني' },
+  { href: '/map/', icon: 'Map', label: 'الخريطة الذهنية', desc: 'المقرر كله في خريطة تفاعلية' },
+  { href: '/glossary/', icon: 'Languages', label: 'قاموس المصطلحات', desc: 'بحث فوري بالعربية والإنجليزية' },
+  { href: '/flashcards/', icon: 'Layers', label: 'بطاقات المراجعة', desc: 'اقلب البطاقة: أعرفها أم أراجعها؟' },
+  { href: '/compare/', icon: 'Scale', label: 'المقارنات', desc: 'عشرون زوجًا يسهل الخلط بينها' },
+  { href: '/labs/', icon: 'Calculator', label: 'المختبرات', desc: 'MRP و MRP II ومحاكيات ERP' },
+  { href: '/review/', icon: 'ListChecks', label: 'المراجعة النهائية', desc: 'كاملة أو سريعة' },
+  { href: '/exam/', icon: 'ClipboardCheck', label: 'الاختبار التدريبي', desc: 'تدريب أو محاكاة اختبار' },
+  { href: '/progress/', icon: 'Trophy', label: 'تقدّمي', desc: 'الإنجاز والشارات والنتائج' },
+];
+---
+<Base title="الرئيسية" kufi>
+  <div class="home">
+    <section class="hero">
+      <p class="hero-kicker"><Icon name="GraduationCap" size={22} />مقرر نظم تخطيط موارد المؤسسة</p>
+      <h1>رحلة <bdi dir="ltr" class="ltr">ERP</bdi>: من فوضى الأنظمة المنفصلة إلى مؤسسة متكاملة</h1>
+      <p class="hero-lead">ستنضم متدربًا في مكتب استشارات، وتزور <strong>شركة نماء للتجزئة</strong> و<strong>مصنع رِفد للأثاث المكتبي</strong>. في كل محطة مشكلة حقيقية، ثم المفهوم الذي يحلّها.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={withBase('/intro/')}><Icon name="Play" size={18} />ابدأ الرحلة</a>
+        <a class="btn" href={withBase('/chapter/1/')} data-continue hidden><Icon name="History" size={18} /><span>أكمل من حيث توقفت</span></a>
+      </div>
+      <p class="continue-where" data-continue-title hidden></p>
+    </section>
+
+    <section aria-labelledby="missions-t">
+      <h2 id="missions-t">المهام الثلاث</h2>
+      <div class="cards">
+        {chapters.map((c, i) => (
+          <a class="card chapter-card" href={withBase(`/chapter/${c.n}/`)} data-chapter-card data-sections={c.sections.map((s) => s.num).join(',')}>
+            <span class="card-icon"><Icon name={icons[i]} size={24} /></span>
+            <span class="card-kicker">{MISSIONS[i].code}: {MISSIONS[i].name}</span>
+            <span class="card-title"><Inlines nodes={c.title} /></span>
+            <span class="card-meta">{c.sections.length} قسمًا</span>
+            <span class="meter" aria-hidden="true"><span data-meter></span></span>
+            <span class="card-pct"><span data-pct>0</span>% منجز</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="tools-t">
+      <h2 id="tools-t">أدوات التعلم</h2>
+      <div class="cards tools">
+        {tools.map((t) => (
+          <a class="card tool" href={withBase(t.href)}>
+            <span class="card-icon"><Icon name={t.icon} size={24} /></span>
+            <span class="card-title">{t.label}</span>
+            <span class="card-meta">{t.desc}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .home { max-inline-size: 1180px; margin-inline: auto; padding: 32px 24px 80px; }
+  @media (max-width: 720px) { .home { padding: 20px 16px 64px; } }
+  .hero { max-inline-size: 820px; padding-block: 24px 16px; }
+  .hero-kicker { display: flex; align-items: center; gap: 8px; color: var(--accent-ink); font-weight: 600; margin: 0; }
+  .hero h1 { font-family: var(--font-kufi); line-height: 1.6; margin-block: .3em; }
+  .hero-lead { font-size: 1.05em; color: var(--muted); }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-block-start: 16px; }
+  .hero-actions [hidden] { display: none; }
+  .continue-where { font-size: .88em; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .tools { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .card {
+    display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+    box-shadow: var(--shadow); transition: border-color var(--dur), transform var(--dur);
+  }
+  .card:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .card-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; background: var(--surface-2); color: var(--navy); margin-block-end: 6px; }
+  .card-kicker { font-size: .82em; font-weight: 600; color: var(--accent-ink); }
+  .card-title { font-weight: 700; line-height: 1.6; }
+  .card-meta { font-size: .85em; color: var(--muted); }
+  .meter { display: block; block-size: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-block-start: 10px; }
+  .meter span { display: block; block-size: 100%; inline-size: 0; background: var(--gold); border-radius: 99px; transition: inline-size var(--dur); }
+  .card-pct { font-size: .82em; color: var(--muted); }
+  .card-pct span { font-family: var(--font-mono); }
+</style>
+<script>
+  import { load } from '../lib/progress';
+  const p = load();
+  document.querySelectorAll<HTMLElement>('[data-chapter-card]').forEach((card) => {
+    const nums = card.dataset.sections!.split(',');
+    const pct = Math.round((nums.filter((n) => p.sections[n]).length / nums.length) * 100);
+    card.querySelector<HTMLElement>('[data-meter]')!.style.inlineSize = `${pct}%`;
+    card.querySelector('[data-pct]')!.textContent = String(pct);
+  });
+  if (p.last) {
+    const a = document.querySelector<HTMLAnchorElement>('[data-continue]')!;
+    a.href = p.last.href;
+    a.hidden = false;
+    const t = document.querySelector<HTMLElement>('[data-continue-title]')!;
+    t.textContent = `آخر موضع: ${p.last.title}`;
+    t.hidden = false;
+  }
+</script>

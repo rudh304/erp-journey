@@ -1,0 +1,44 @@
+---
+import Icon from '../Icon.astro';
+import Inlines from '../content/Inlines.astro';
+import type { Chapter } from '../../lib/content';
+
+interface Props { chapter: Chapter; icon: string; kicker: string }
+const { chapter, icon, kicker } = Astro.props;
+---
+<div class="reading-progress" aria-hidden="true"><span></span></div>
+<div class="chapter-layout">
+  <aside class="toc" id="toc" aria-label="فهرس الفصل">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2>فهرس الفصل {chapter.n}</h2>
+      <button class="btn icon-btn toc-close" type="button" aria-label="إغلاق الفهرس"><Icon name="X" size={20} /></button>
+    </div>
+    <ol>
+      {chapter.sections.map((s) => (
+        <li>
+          <a href={`#${s.id}`} data-sec={s.num}>
+            <span class="toc-num">{s.num}</span>
+            <span><Inlines nodes={s.title} /></span>
+            <span class="done-mark"><Icon name="CircleCheck" size={16} label="مكتمل" /></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </aside>
+  <div class="toc-scrim" hidden></div>
+  <button class="btn toc-toggle no-print" type="button" aria-controls="toc" aria-expanded="false">
+    <Icon name="ListTree" size={20} />فهرس الفصل
+  </button>
+
+  <article>
+    <header class="chapter-hero">
+      <span class="chapter-kicker"><Icon name={icon} size={24} />{kicker}</span>
+      <h1><Inlines nodes={chapter.title} /></h1>
+      <slot name="hero" />
+    </header>
+    <slot />
+  </article>
+</div>
+<script>
+  import '../../scripts/chapter';
+</script>

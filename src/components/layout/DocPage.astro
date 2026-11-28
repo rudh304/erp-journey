@@ -1,0 +1,44 @@
+---
+/** A whole content file (intro / review / exam notes) rendered with optional collapsible sections. */
+import Blocks from '../content/Blocks.astro';
+import Inlines from '../content/Inlines.astro';
+import Icon from '../Icon.astro';
+import type { Doc } from '../../lib/parser/types';
+
+interface Props { doc: Doc; icon: string; foldable?: boolean }
+const { doc, icon, foldable = false } = Astro.props;
+---
+<div class="doc-page">
+  <header class="chapter-hero">
+    <span class="chapter-kicker"><Icon name={icon} size={24} /><slot name="kicker" /></span>
+    {doc.title && <h1><Inlines nodes={doc.title} /></h1>}
+    <slot name="hero" />
+  </header>
+  <div class="prose"><Blocks blocks={doc.lead} /></div>
+  {doc.sections.map((s) =>
+    foldable ? (
+      <details class="fold" open id={s.id}>
+        <summary><h2><Inlines nodes={s.title} /></h2><Icon name="ChevronDown" size={22} /></summary>
+        <div class="prose"><Blocks blocks={s.blocks} /></div>
+      </details>
+    ) : (
+      <section class="section" id={s.id}>
+        <h2><Inlines nodes={s.title} /></h2>
+        <div class="prose"><Blocks blocks={s.blocks} /></div>
+      </section>
+    )
+  )}
+  <slot />
+</div>
+<style>
+  .doc-page { max-inline-size: 1000px; margin-inline: auto; padding: 24px 24px 80px; }
+  @media (max-width: 720px) { .doc-page { padding: 16px 16px 64px; } }
+  .chapter-hero h1 { font-family: var(--font-ar); }
+  details.fold { border-block-end: 1px solid var(--line); }
+  details.fold > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary h2 { margin-block: .7em; }
+  details.fold > summary :global(svg) { flex: none; color: var(--muted); transition: transform var(--dur); }
+  details.fold:not([open]) > summary :global(svg) { transform: rotate(90deg); }
+  details.fold > summary:hover h2 { color: var(--blue); }
+</style>

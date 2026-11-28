@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import DocPage from '../../components/layout/DocPage.astro';
+import Icon from '../../components/Icon.astro';
+import { getDoc } from '../../lib/content';
+import { withBase } from '../../lib/url';
+const doc = getDoc('90_review.md');
+---
+<Base title="المراجعة النهائية" active="review">
+  <DocPage doc={doc} icon="ListChecks" foldable>
+    <Fragment slot="kicker">المراجعة النهائية</Fragment>
+    <div slot="hero" class="review-modes no-print">
+      <span class="btn is-current" aria-current="page"><Icon name="BookOpen" size={18} />المراجعة الكاملة</span>
+      <a class="btn" href={withBase('/review/quick/')}><Icon name="Zap" size={18} />وضع المراجعة السريعة</a>
+      <button class="btn" type="button" data-fold-all><Icon name="ChevronsUpDown" size={18} />طيّ الكل / فتح الكل</button>
+    </div>
+  </DocPage>
+</Base>
+<style>
+  .review-modes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .is-current { background: var(--surface-2); border-color: var(--navy); color: var(--navy); cursor: default; }
+</style>
+<script>
+  document.querySelector('[data-fold-all]')?.addEventListener('click', () => {
+    const all = [...document.querySelectorAll<HTMLDetailsElement>('details.fold')];
+    const open = all.some((d) => !d.open);
+    all.forEach((d) => (d.open = open));
+  });
+</script>

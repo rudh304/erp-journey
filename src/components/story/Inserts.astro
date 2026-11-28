@@ -1,0 +1,10 @@
+---
+/** Story additions anchored after a section: decision points (interactive, hydrated when visible). */
+import DecisionPoint from '../islands/DecisionPoint';
+import { decisionsAfter } from '../../data/decisions';
+interface Props { at: string }
+const { at } = Astro.props;
+const list = decisionsAfter(at);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+{list.map((d) => <DecisionPoint client:visible d={d} base={base} />)}

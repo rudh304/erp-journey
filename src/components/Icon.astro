@@ -1,0 +1,9 @@
+---
+/** Lucide icon by name, rendered to static SVG at build time (no client JS). */
+import * as icons from 'lucide-react';
+interface Props { name: string; size?: number; class?: string; label?: string }
+const { name, size = 20, class: cls, label } = Astro.props;
+const Cmp = (icons as unknown as Record<string, any>)[name];
+if (!Cmp) throw new Error(`Unknown Lucide icon "${name}"`);
+---
+<Cmp size={size} strokeWidth={1.75} className={cls} aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} focusable="false" />

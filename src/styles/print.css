@@ -1,0 +1,17 @@
+/* Print a chapter cleanly: hide chrome and controls, reveal every hidden answer. */
+@media print {
+  :root { --bg: #fff; --surface: #fff; --fs-body: 11.5pt; --lh: 1.75; }
+  body { background: #fff; }
+  .site-header, .toc, .toc-toggle, .toc-scrim, .reading-progress, .section-footer,
+  .think-guess, .no-print, .skip-link, nav { display: none !important; }
+  .chapter-layout { display: block; padding: 0; max-inline-size: none; }
+  .reveal > summary { display: none; }
+  .reveal > .reveal-body { display: block !important; border: 0; padding: 0; margin: 0; }
+  .box, .table-wrap, figure, .chat { break-inside: avoid; }
+  .table-wrap, .table-wrap.tall { overflow: visible; max-block-size: none; background: #fff; }
+  table.data thead th { position: static; background: #E8EEF6 !important; color: #1F3A5F !important; }
+  h1, h2, h3 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .section { border: 0; }
+  * { box-shadow: none !important; }
+}

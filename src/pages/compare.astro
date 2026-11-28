@@ -1,0 +1,10 @@
+---
+import Tool from '../layouts/Tool.astro';
+import Comparisons from '../components/islands/Comparisons';
+import { getComparisons } from '../lib/glossary';
+const items = getComparisons();
+---
+<Tool title="مقارنات بين المفاهيم التي يسهل الخلط بينها" icon="Scale" kicker="المقارنات" active="compare"
+  lead={`الأزواج ${items.length} من المراجعة النهائية جنبًا إلى جنب. في وضع «اختبر نفسك» يُخفى أحد العمودين لتتذكره قبل كشفه.`}>
+  <Comparisons client:load items={items} />
+</Tool>

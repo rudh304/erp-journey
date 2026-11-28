@@ -1,0 +1,24 @@
+---
+/** Flat, abstract avatar: a head and shoulders in the character's colour, with a Lucide role badge. */
+import Icon from '../Icon.astro';
+import type { Character } from '../../data/characters';
+interface Props { who: Character; size?: number }
+const { who, size = 44 } = Astro.props;
+---
+<span class="avatar" style={`--who:${who.color};--s:${size}px`} title={who.name}>
+  <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+    <circle cx="24" cy="24" r="24" fill="color-mix(in srgb, var(--who) 16%, #fff)" />
+    <circle cx="24" cy="19" r="8.5" fill="var(--who)" />
+    <path d="M8.5 41.5c2.6-8.2 8.6-12 15.5-12s12.9 3.8 15.5 12A23.9 23.9 0 0 1 24 48a23.9 23.9 0 0 1-15.5-6.5Z" fill="var(--who)" />
+  </svg>
+  <span class="avatar-badge"><Icon name={who.icon} size={Math.round(size * 0.3)} /></span>
+</span>
+<style>
+  .avatar { position: relative; display: inline-block; inline-size: var(--s); block-size: var(--s); flex: none; }
+  .avatar svg { display: block; }
+  .avatar-badge {
+    position: absolute; inset-block-end: -3px; inset-inline-end: -3px;
+    display: grid; place-items: center; padding: 3px; border-radius: 50%;
+    background: var(--surface); color: var(--who); border: 1.5px solid var(--who);
+  }
+</style>

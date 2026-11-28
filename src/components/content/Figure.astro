@@ -1,0 +1,17 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { DIAGRAMS } from '../../data/diagrams';
+interface Props { name: string }
+const { name } = Astro.props;
+const imgs = import.meta.glob<{ default: ImageMetadata }>('/site-kit/diagrams/*.png', { eager: true });
+const img = imgs[`/site-kit/diagrams/${name}.png`]?.default;
+if (!img) throw new Error(`diagram "${name}" not found`);
+const meta = DIAGRAMS[name] ?? { caption: name, alt: name };
+---
+<figure class="diagram">
+  <button type="button" data-lightbox={img.src} data-alt={meta.alt} aria-label={`تكبير: ${meta.caption}`}>
+    <Picture src={img} alt={meta.alt} formats={['avif', 'webp']} widths={[480, 900, 1400]} sizes="(max-width: 960px) 100vw, 900px" loading="lazy" decoding="async" />
+  </button>
+  <figcaption><Icon name="ZoomIn" size={16} />{meta.caption}</figcaption>
+</figure>

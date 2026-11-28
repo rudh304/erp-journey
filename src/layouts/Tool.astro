@@ -1,0 +1,23 @@
+---
+/** Page frame for tools (glossary, flashcards, labs, exam...). */
+import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
+import Inlines from '../components/content/Inlines.astro';
+import { splitLtr } from '../lib/parser/inline';
+interface Props { title: string; icon: string; kicker: string; active?: string; lead?: string }
+const { title, icon, kicker, active, lead } = Astro.props;
+---
+<Base title={title} active={active}>
+  <div class="tool-page">
+    <header class="chapter-hero">
+      <span class="chapter-kicker"><Icon name={icon} size={24} />{kicker}</span>
+      <h1>{title}</h1>
+      {lead && <p class="tool-lead"><Inlines nodes={splitLtr(lead)} /></p>}
+      <slot name="hero" />
+    </header>
+    <slot />
+  </div>
+</Base>
+<style>
+  .tool-lead { color: var(--muted); max-inline-size: var(--measure); }
+</style>

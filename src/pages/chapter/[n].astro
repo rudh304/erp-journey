@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import ChapterShell from '../../components/layout/ChapterShell.astro';
+import SectionView from '../../components/layout/SectionView.astro';
+import Blocks from '../../components/content/Blocks.astro';
+import MissionBrief from '../../components/story/MissionBrief.astro';
+import MissionReport from '../../components/story/MissionReport.astro';
+import Inserts from '../../components/story/Inserts.astro';
+import Timeline from '../../components/story/Timeline.astro';
+import { getChapters } from '../../lib/content';
+import { missionFor } from '../../data/missions';
+import { minutesFor } from '../../lib/stats';
+import { withBase } from '../../lib/url';
+
+export function getStaticPaths() {
+  return [1, 2, 3].map((n) => ({ params: { n: String(n) } }));
+}
+
+const chapters = getChapters();
+const n = Number(Astro.params.n) as 1 | 2 | 3;
+const ch = chapters[n - 1];
+const mission = missionFor(n);
+const minutes = minutesFor([...ch.lead, ...ch.sections.flatMap((s) => s.blocks)]);
+const flat = chapters.flatMap((c) => c.sections.map((s) => ({ c: c.n, s })));
+const href = (c: number, id: string) => (c === n ? `#${id}` : withBase(`/chapter/${c}/#${id}`));
+const icons = { 1: 'Network', 2: 'TrendingUp', 3: 'RefreshCcw' };
+const kickers = { 1: 'الفصل الأول', 2: 'الفصل الثاني', 3: 'الفصل الثالث' };
+const nextChapter = n < 3
+  ? { href: withBase(`/chapter/${n + 1}/`), label: `ابدأ ${missionFor(n + 1).code}` }
+  : { href: withBase('/review/'), label: 'إلى المراجعة النهائية' };
+---
+<Base title={ch.titleRaw} active="chapter" kufi>
+  <ChapterShell chapter={ch} icon={icons[n]} kicker={`${mission.code}: ${mission.name} · ${kickers[n]}`}>
+    <Timeline slot="hero" compact chapter={n} />
+    <MissionBrief mission={mission} sections={ch.sections} minutes={minutes} />
+    <div class="prose"><Blocks blocks={ch.lead} /></div>
+    <Inserts at={`${n}.0`} />
+    {ch.sections.map((s) => {
+      const i = flat.findIndex((x) => x.s.id === s.id);
+      const p = flat[i - 1];
+      const nx = flat[i + 1];
+      return (
+        <SectionView
+          section={s}
+          prev={p && { href: href(p.c, p.s.id), label: `${p.s.num} ${p.s.titleRaw}` }}
+          next={nx && { href: href(nx.c, nx.s.id), label: `${nx.s.num} ${nx.s.titleRaw}` }}
+        >
+          <Inserts at={s.num!} />
+        </SectionView>
+      );
+    })}
+    <MissionReport mission={mission} sections={ch.sections} next={nextChapter} />
+  </ChapterShell>
+</Base>

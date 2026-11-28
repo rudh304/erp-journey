@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import DocPage from '../components/layout/DocPage.astro';
+import Icon from '../components/Icon.astro';
+import { getDoc } from '../lib/content';
+import { withBase } from '../lib/url';
+const doc = getDoc('00_intro.md');
+---
+<Base title="قبل أن تبدأ">
+  <DocPage doc={doc} icon="Compass">
+    <Fragment slot="kicker">قبل أن تبدأ</Fragment>
+    <div class="intro-next no-print">
+      <a class="btn" href={withBase('/story/')}><Icon name="MessagesSquare" size={18} />تعرّف على الشخصيات</a>
+      <a class="btn btn-primary" href={withBase('/chapter/1/')}>ابدأ المهمة 1<Icon name="ArrowLeft" size={18} /></a>
+    </div>
+  </DocPage>
+</Base>
+<style>
+  .intro-next { display: flex; gap: 10px; flex-wrap: wrap; margin-block-start: 32px; }
+</style>

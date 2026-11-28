@@ -1,0 +1,30 @@
+---
+import Tool from '../../layouts/Tool.astro';
+import MrpLab from '../../components/islands/labs/MrpLab';
+import Mrp2Lab from '../../components/islands/labs/Mrp2Lab';
+import ErpEventSim from '../../components/islands/labs/ErpEventSim';
+import Erp2Sim from '../../components/islands/labs/Erp2Sim';
+import TransitionMatcher from '../../components/islands/labs/TransitionMatcher';
+import PmTriangle from '../../components/islands/labs/PmTriangle';
+import { LABS } from '../../data/labs';
+import { withBase } from '../../lib/url';
+
+export function getStaticPaths() {
+  return LABS.map((l) => ({ params: { slug: l.slug } }));
+}
+const lab = LABS.find((l) => l.slug === Astro.params.slug)!;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const ch = lab.section.split('.')[0];
+---
+<Tool title={lab.title} icon={lab.icon} kicker="المختبرات" active="labs" lead={lab.desc}>
+  <p slot="hero" class="no-print">
+    <a href={withBase(`/chapter/${ch}/#s-${lab.section.replace('.', '-')}`)}>راجع القسم <bdi dir="ltr">{lab.section}</bdi></a>
+    · <a href={withBase('/labs/')}>كل المختبرات</a>
+  </p>
+  {lab.slug === 'mrp' && <MrpLab client:load />}
+  {lab.slug === 'mrp2' && <Mrp2Lab client:load />}
+  {lab.slug === 'erp-event' && <ErpEventSim client:load />}
+  {lab.slug === 'erp2' && <Erp2Sim client:load />}
+  {lab.slug === 'transition' && <TransitionMatcher client:load base={base} />}
+  {lab.slug === 'triangle' && <PmTriangle client:load />}
+</Tool>

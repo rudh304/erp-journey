@@ -1,0 +1,17 @@
+---
+import Inlines from './Inlines.astro';
+import Avatar from '../story/Avatar.astro';
+import { byName } from '../../data/characters';
+import type { StoryLine } from '../../lib/parser/types';
+interface Props { line: StoryLine }
+const { line } = Astro.props;
+const who = byName(line.speaker!)!;
+---
+<div class="chat" style={`--who:${who.color}`}>
+  <span class="chat-avatar"><Avatar who={who} size={42} /></span>
+  <div class="chat-main">
+    {line.narration.length > 0 && <p class="chat-narration"><Inlines nodes={line.narration} /></p>}
+    <div class="chat-bubble"><Inlines nodes={line.quote!} /></div>
+    {line.after && line.after.length > 0 && <p class="chat-narration"><Inlines nodes={line.after} /></p>}
+  </div>
+</div>

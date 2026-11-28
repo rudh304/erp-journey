@@ -1,0 +1,46 @@
+---
+import Inlines from './Inlines.astro';
+import DataTable from './DataTable.astro';
+import Figure from './Figure.astro';
+import Callout from './Callout.astro';
+import ChatLine from './ChatLine.astro';
+import Icon from '../Icon.astro';
+import type { Block } from '../../lib/parser/types';
+interface Props { blocks: Block[] }
+const { blocks } = Astro.props;
+---
+{blocks.map((b) => {
+  switch (b.k) {
+    case 'h': return <h3 id={b.id}><Inlines nodes={b.text} /></h3>;
+    case 'p': return b.story ? <ChatLine line={b.story} /> : <p><Inlines nodes={b.text} /></p>;
+    case 'ul': return (
+      <ul>{b.items.map((it) => (
+        <li><Inlines nodes={it.text} />{it.sub.length > 0 && <ul>{it.sub.map((s) => <li><Inlines nodes={s} /></li>)}</ul>}</li>
+      ))}</ul>
+    );
+    case 'ol': return (
+      <ol start={b.start}>{b.items.map((it) => (
+        <li><Inlines nodes={it.text} />{it.sub.length > 0 && <ul>{it.sub.map((s) => <li><Inlines nodes={s} /></li>)}</ul>}</li>
+      ))}</ol>
+    );
+    case 'table': return <DataTable head={b.head} rows={b.rows} weights={b.weights} />;
+    case 'img': return <Figure name={b.name} />;
+    case 'box': return (
+      <Callout type={b.type} title={b.title} id={b.id}>
+        <Astro.self blocks={b.body} />
+        {b.answer && (
+          <>
+            <div class="think-guess no-print">
+              <label for={`${b.id}-guess`}>توقّعك قبل كشف الجواب (اختياري)</label>
+              <textarea id={`${b.id}-guess`} data-guess={b.id} rows="2"></textarea>
+            </div>
+            <details class="reveal" data-think={b.id}>
+              <summary><Icon name="ChevronLeft" size={18} />اكشف الجواب</summary>
+              <div class="reveal-body"><Astro.self blocks={b.answer} /></div>
+            </details>
+          </>
+        )}
+      </Callout>
+    );
+  }
+})}

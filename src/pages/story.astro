@@ -1,0 +1,129 @@
+---
+import Tool from '../layouts/Tool.astro';
+import Icon from '../components/Icon.astro';
+import Inlines from '../components/content/Inlines.astro';
+import Avatar from '../components/story/Avatar.astro';
+import StoryBadge from '../components/story/StoryBadge.astro';
+import Timeline from '../components/story/Timeline.astro';
+import { CHARACTERS } from '../data/characters';
+import { MISSIONS } from '../data/missions';
+import { DECISIONS } from '../data/decisions';
+import { BOX_META } from '../data/boxes';
+import { getDoc } from '../lib/content';
+import { inlineText, splitLtr } from '../lib/parser/inline';
+import type { Block, BoxType } from '../lib/parser/types';
+import { withBase } from '../lib/url';
+
+// «دليل المربعات الملوّنة» rows from 00_intro.md, matched to each box type by its label
+const guideSec = getDoc('00_intro.md').sections.find((s) => s.titleRaw.includes('دليل المربعات'));
+const guide = guideSec?.blocks.find((b): b is Extract<Block, { k: 'table' }> => b.k === 'table');
+const boxes = (Object.entries(BOX_META) as [BoxType, (typeof BOX_META)[BoxType]][]).map(([type, m]) => ({
+  type, ...m,
+  use: guide?.rows.find((r) => m.label.startsWith(inlineText(r[0])))?.[1],
+}));
+const firm = (org: string) => CHARACTERS.filter((c) => c.org.includes(org));
+const groups = [
+  { title: 'مكتب الاستشارات', people: CHARACTERS.filter((c) => c.org === 'مكتب الاستشارات') },
+  { title: 'شركة نماء للتجزئة', people: firm('نماء') },
+  { title: 'مصنع رِفد للأثاث المكتبي', people: firm('رِفد').filter((c) => c.id !== 'afaq') },
+  { title: 'العميل', people: CHARACTERS.filter((c) => c.id === 'afaq') },
+];
+---
+<Tool title="الشخصيات والقصة" icon="MessagesSquare" kicker="القصة" active="story"
+  lead="تنضم متدربًا إلى مكتب استشارات، وترافق م. ريم في زيارة شركة نماء ثم مصنع رِفد. هؤلاء من ستقابلهم، وهذه محطات رحلتك.">
+
+  <Timeline />
+
+  <section aria-labelledby="cast-t">
+    <div class="st-head"><h2 id="cast-t">الشخصيات</h2></div>
+    <p class="st-note"><Icon name="Info" size={16} />الأسماء والأدوار من المقدمة. أما «ما الذي يقلقه؟» فإضافة قصصية لتقريب الشخصية، وليست معلومة مقررة.</p>
+    {groups.map((g) => (
+      <>
+        <h3 class="st-group">{g.title}</h3>
+        <div class="cast">
+          {g.people.map((c) => (
+            <article class="person" style={`--who:${c.color}`}>
+              <div class="person-top">
+                <Avatar who={c} size={56} />
+                <div>
+                  <h4>{c.name}</h4>
+                  <p class="person-role"><Inlines nodes={splitLtr(c.role)} /></p>
+                </div>
+              </div>
+              <dl>
+                <div><dt>المؤسسة</dt><dd>{c.org}</dd></div>
+                <div><dt>أين تقابله</dt><dd>{c.where}</dd></div>
+                {c.worry && <div class="worry"><dt>ما الذي يقلقه؟ <StoryBadge /></dt><dd><Inlines nodes={splitLtr(c.worry)} /></dd></div>}
+              </dl>
+            </article>
+          ))}
+        </div>
+      </>
+    ))}
+  </section>
+
+  <section aria-labelledby="missions-t">
+    <div class="st-head"><h2 id="missions-t">المهام ونقاط القرار</h2><StoryBadge /></div>
+    <div class="missions">
+      {MISSIONS.map((m) => (
+        <a class="mission" href={withBase(`/chapter/${m.chapter}/`)}>
+          <span class="m-icon"><Icon name={m.icon} size={24} /></span>
+          <span class="m-code">{m.code}</span>
+          <strong>{m.name}</strong>
+          <span class="m-place">{m.place}</span>
+          <ul>
+            {DECISIONS.filter((d) => d.chapter === m.chapter).map((d) => (
+              <li><Icon name="GitFork" size={14} /><Inlines nodes={splitLtr(d.title)} /> <span class="m-after">بعد <bdi dir="ltr">{d.after}</bdi></span></li>
+            ))}
+          </ul>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="boxes-t">
+    <div class="st-head"><h2 id="boxes-t">دليل المربعات الملوّنة</h2></div>
+    <div class="boxes-guide">
+      {boxes.map((b) => (
+        <div class={`bg-item box-${b.type}`} style={`--bd:var(--${b.type}-bd);--bg:var(--${b.type}-bg);--ink:var(--${b.type}-ink)`}>
+          <span class="bg-icon"><Icon name={b.icon} size={20} /></span>
+          <div>
+            <strong>{b.label}</strong>
+            {b.use && <p><Inlines nodes={b.use} /></p>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Tool>
+<style>
+  section { margin-block: 36px; }
+  .st-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .st-head h2 { margin: 0; font-size: var(--fs-h3); }
+  .st-note { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .88em; }
+  .st-group { font-size: 1em; color: var(--muted); margin-block: 20px 10px; }
+  .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .person { background: var(--surface); border: 1px solid var(--line); border-block-start: 4px solid var(--who); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .person-top { display: flex; gap: 12px; align-items: center; }
+  .person h4 { margin: 0; font-size: 1.05em; }
+  .person-role { margin: 0; font-size: .85em; color: var(--muted); line-height: 1.6; }
+  .person dl { margin: 10px 0 0; display: grid; gap: 6px; font-size: .88em; }
+  .person dt { color: var(--muted); font-weight: 600; font-size: .9em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .person dd { margin: 0; }
+  .worry { background: var(--story-bg); border-radius: 8px; padding: 6px 10px; }
+  .missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-block-start: 14px; }
+  .mission { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); transition: border-color var(--dur); }
+  .mission:hover { border-color: var(--blue); }
+  .m-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; background: var(--surface-2); color: var(--navy); margin-block-end: 6px; }
+  .m-code { font-size: .82em; font-weight: 600; color: var(--accent-ink); }
+  .m-place { font-size: .85em; color: var(--muted); }
+  .mission ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-size: .86em; }
+  .mission li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mission li :global(svg) { color: var(--story-ink); flex: none; }
+  .m-after { color: var(--muted); font-size: .9em; }
+  .boxes-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin-block-start: 14px; }
+  .bg-item { display: flex; gap: 10px; align-items: flex-start; background: var(--bg); border-inline-start: 5px solid var(--bd); border-radius: 10px; padding: 10px 14px; }
+  .bg-icon { color: var(--ink); padding-block-start: 3px; }
+  .bg-item strong { color: var(--ink); }
+  .bg-item p { margin: 2px 0 0; font-size: .88em; }
+</style>

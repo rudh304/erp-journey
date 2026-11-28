@@ -1,0 +1,43 @@
+---
+/**
+ * The exam as written in 95_exam.md (printable), without answers. The empty answer-sheet grid is
+ * replaced by the interactive exam (PLAN.md §0 item 3); its closing box is kept.
+ */
+import Base from '../../layouts/Base.astro';
+import Blocks from '../../components/content/Blocks.astro';
+import Inlines from '../../components/content/Inlines.astro';
+import Icon from '../../components/Icon.astro';
+import { getDoc } from '../../lib/content';
+import { withBase } from '../../lib/url';
+
+const doc = getDoc('95_exam.md');
+const sections = doc.sections.map((s) =>
+  s.titleRaw === 'ورقة الإجابة' ? { ...s, blocks: s.blocks.filter((b) => b.k !== 'table') } : s,
+);
+---
+<Base title="نص الاختبار التدريبي" active="exam">
+  <div class="doc-page">
+    <header class="chapter-hero">
+      <span class="chapter-kicker"><Icon name="ClipboardCheck" size={24} />الاختبار</span>
+      <h1><Inlines nodes={doc.title!} /></h1>
+      <p class="site-note no-print">
+        <Icon name="Info" size={18} />
+        هذا نص الاختبار كما ورد في الكتاب. في هذا الموقع لا حاجة إلى إرسال إجاباتك في محادثة: ابدأ
+        <a href={withBase('/exam/')}>الاختبار التفاعلي</a> وسيُصحَّح تلقائيًا مع الشرح وروابط المراجعة.
+      </p>
+    </header>
+    <div class="prose"><Blocks blocks={doc.lead} /></div>
+    {sections.map((s) => (
+      <section class="section" id={s.id}>
+        <h2><Inlines nodes={s.title} /></h2>
+        <div class="prose"><Blocks blocks={s.blocks} /></div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .doc-page { max-inline-size: 1000px; margin-inline: auto; padding: 24px 24px 80px; }
+  @media (max-width: 720px) { .doc-page { padding: 16px 16px 64px; } }
+  .site-note { display: flex; gap: 8px; align-items: flex-start; background: var(--surface-2); border-radius: 10px; padding: 10px 14px; font-size: .92em; }
+  .site-note :global(svg) { flex: none; margin-block-start: 5px; color: var(--blue); }
+</style>

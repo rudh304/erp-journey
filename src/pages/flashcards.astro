@@ -1,0 +1,10 @@
+---
+import Tool from '../layouts/Tool.astro';
+import Flashcards from '../components/islands/Flashcards';
+import { getGlossary } from '../lib/glossary';
+const entries = getGlossary();
+---
+<Tool title="بطاقات المراجعة" icon="Layers" kicker="البطاقات" active="flashcards"
+  lead="على الوجه الأمامي المصطلح الإنجليزي، وعلى الخلفي معناه وتعريفه. قيّم كل بطاقة بـ«أعرفها» أو «أراجعها»، ثم راجع البطاقات التي أخطأت فيها فقط. يُحفظ تقدمك في هذا المتصفح.">
+  <Flashcards client:load entries={entries} />
+</Tool>

@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+// Preload the Arabic faces used above the fold, so text does not reflow when they swap in (CLS).
+import ar400 from '@fontsource/tajawal/files/tajawal-arabic-400-normal.woff2?url';
+import ar700 from '@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2?url';
+import kufi700 from '@fontsource/noto-kufi-arabic/files/noto-kufi-arabic-arabic-700-normal.woff2?url';
+
+/** `kufi`: the page has a Noto Kufi title above the fold (home, chapters), so preload that face too. */
+interface Props { title: string; description?: string; active?: string; kufi?: boolean }
+const { title, description = 'رحلة تعلّم تفاعلية لمقرر نظم تخطيط موارد المؤسسة ERP', active, kufi = false } = Astro.props;
+const preloads = kufi ? [ar400, ar700, kufi700] : [ar400, ar700];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const nav = [
+  { href: '/story', label: 'القصة', icon: 'MessagesSquare', key: 'story' },
+  { href: '/chapter/1', label: 'الفصول', icon: 'BookOpen', key: 'chapter' },
+  { href: '/map', label: 'الخريطة', icon: 'Map', key: 'map' },
+  { href: '/glossary', label: 'القاموس', icon: 'Languages', key: 'glossary' },
+  { href: '/flashcards', label: 'البطاقات', icon: 'Layers', key: 'flashcards' },
+  { href: '/labs', label: 'المختبرات', icon: 'Calculator', key: 'labs' },
+  { href: '/review', label: 'المراجعة', icon: 'ListChecks', key: 'review' },
+  { href: '/exam', label: 'الاختبار', icon: 'ClipboardCheck', key: 'exam' },
+  { href: '/progress', label: 'تقدّمي', icon: 'Trophy', key: 'progress' },
+];
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title} | مقرر ERP التفاعلي</title>
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('erp-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+    <header class="site-header">
+      <a class="brand" href={`${base}/`}>
+        <span class="brand-mark" aria-hidden="true">ERP</span>
+        <span>رحلة ERP</span>
+      </a>
+      <nav class="main-nav" aria-label="التنقل الرئيسي">
+        {nav.map((n) => (
+          <a href={`${base}${n.href}`} aria-current={active === n.key ? 'page' : undefined}>
+            <Icon name={n.icon} size={18} /><span class="nav-label">{n.label}</span>
+          </a>
+        ))}
+      </nav>
+      <button class="btn icon-btn" type="button" data-theme-toggle aria-label="تبديل الوضع الداكن">
+        <Icon name="Moon" size={20} class="theme-moon" />
+        <Icon name="Sun" size={20} class="theme-sun" />
+      </button>
+    </header>
+    <slot name="before-main" />
+    <main id="main">
+      <slot />
+    </main>
+    <dialog class="lightbox" aria-label="عرض المخطط مكبّرًا">
+      <form method="dialog"><button class="btn icon-btn" aria-label="إغلاق"><Icon name="X" size={20} /></button></form>
+      <img alt="" />
+    </dialog>
+    <script>
+      import '../scripts/theme';
+      import '../scripts/page';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .theme-sun { display: none; }
+  :root[data-theme="dark"] .theme-sun { display: block; }
+  :root[data-theme="dark"] .theme-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-moon { display: none; }
+  }
+</style>

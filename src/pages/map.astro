@@ -1,0 +1,134 @@
+---
+import Tool from '../layouts/Tool.astro';
+import Icon from '../components/Icon.astro';
+import { BRANCHES, CENTER } from '../data/mindmap';
+import { allSections } from '../lib/content';
+import { splitLtr } from '../lib/parser/inline';
+import Inlines from '../components/content/Inlines.astro';
+import { withBase } from '../lib/url';
+
+const secs = new Map(allSections().map((s) => [s.num!, s]));
+const link = (num: string) => {
+  const s = secs.get(num)!;
+  return { href: withBase(`/chapter/${s.chapter}/#${s.id}`), num, title: s.titleRaw.replace(/\*\*/g, '') };
+};
+const lectureLabel = { 1: 'م1', 2: 'م2', 3: 'م3' };
+// 3×3 grid: centre in the middle cell, branches around it (same arrangement as mindmap.png)
+const cells = [...BRANCHES.slice(0, 4), null, ...BRANCHES.slice(4)];
+const pos = ['16.7,16.7', '50,16.7', '83.3,16.7', '16.7,50', '', '83.3,50', '16.7,83.3', '50,83.3', '83.3,83.3'];
+---
+<Tool title="الخريطة الذهنية الشاملة لمقرر ERP" icon="Map" kicker="الخريطة الذهنية" active="map"
+  lead="ERP في المركز، وحوله الفروع الثمانية للمقرر. اضغط على أي فرع ليتوسّع ويعرض روابط الأقسام التي تشرحه.">
+  <div class="mm-tools no-print">
+    <button class="btn" type="button" data-mm-all="open"><Icon name="ChevronsDown" size={18} />وسّع كل الفروع</button>
+    <button class="btn" type="button" data-mm-all="close"><Icon name="ChevronsUp" size={18} />اطوِ كل الفروع</button>
+  </div>
+  <div class="mm">
+    <svg class="mm-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {pos.filter(Boolean).map((p) => {
+        // RTL grid: column 1 is on the right, so mirror x
+        const [x, y] = p.split(',').map(Number);
+        return <line x1="50" y1="50" x2={100 - x} y2={y} />;
+      })}
+    </svg>
+    {cells.map((b, i) =>
+      b === null ? (
+        <div class="mm-center">
+          <span class="mm-center-t" dir="ltr">{CENTER.title}</span>
+          <span class="mm-center-en" dir="ltr" lang="en">{CENTER.en}</span>
+          <span class="mm-center-ar">{CENTER.ar}</span>
+          <span class="mm-center-links">
+            {CENTER.refs.map(link).map((l) => <a href={l.href}><bdi dir="ltr">{l.num}</bdi> {l.title}</a>)}
+          </span>
+        </div>
+      ) : (
+        <section class="mm-branch" data-color={b.color} id={`mm-${b.id}`} style={`--i:${i}`}>
+          <h2>
+            <button type="button" aria-expanded="false" aria-controls={`mm-${b.id}-p`}>
+              <span>{b.title} <span class="mm-lec">({lectureLabel[b.lecture]})</span></span>
+              <Icon name="ChevronDown" size={20} class="mm-chev" />
+            </button>
+          </h2>
+          <ul class="mm-items" id={`mm-${b.id}-p`}>
+            {b.items.map((it) => (
+              <li>
+                <span class="mm-item-t"><Inlines nodes={splitLtr(it.text)} /></span>
+                <ul class="mm-links" hidden>
+                  {it.refs.map(link).map((l) => (
+                    <li><a href={l.href}><span class="mm-num">{l.num}</span>{l.title}</a></li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ),
+    )}
+  </div>
+</Tool>
+<style>
+  .mm-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 16px; }
+  .mm { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+  .mm-lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: 0; }
+  .mm-lines line { stroke: var(--line); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 6 6; }
+  .mm > :not(svg) { position: relative; z-index: 1; }
+  .mm-center {
+    align-self: center; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+    background: var(--navy); color: #fff; border-radius: 18px; padding: 26px 18px; box-shadow: var(--shadow);
+  }
+  :root[data-theme="dark"] .mm-center { color: #0F1620; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mm-center { color: #0F1620; } }
+  .mm-center-t { font-family: var(--font-en); font-weight: 700; font-size: 2.2em; line-height: 1.2; }
+  .mm-center-en { font-family: var(--font-en); font-size: .9em; opacity: .85; }
+  .mm-center-ar { font-weight: 600; }
+  .mm-center-links { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-block-start: 8px; font-size: .8em; }
+  .mm-center-links a { color: inherit; border: 1px solid currentColor; border-radius: 99px; padding: 1px 10px; text-decoration: none; opacity: .9; }
+  .mm-branch {
+    --bd: var(--extra-bd); --bgc: var(--extra-bg); --ink: var(--extra-ink);
+    background: var(--bgc); border: 2px solid var(--bd); border-radius: 16px; padding: 4px 16px 12px;
+    transition: box-shadow var(--dur), transform var(--dur);
+  }
+  .mm-branch[data-color="exam"]    { --bd: var(--exam-bd); --bgc: var(--exam-bg); --ink: var(--exam-ink); }
+  .mm-branch[data-color="term"]    { --bd: var(--term-bd); --bgc: var(--term-bg); --ink: var(--term-ink); }
+  .mm-branch[data-color="compare"] { --bd: var(--compare-bd); --bgc: var(--compare-bg); --ink: var(--compare-ink); }
+  .mm-branch[data-color="example"] { --bd: var(--example-bd); --bgc: var(--example-bg); --ink: var(--example-ink); }
+  .mm-branch[data-color="analogy"] { --bd: var(--analogy-bd); --bgc: var(--analogy-bg); --ink: var(--analogy-ink); }
+  .mm-branch[data-color="story"]   { --bd: var(--story-bd); --bgc: var(--story-bg); --ink: var(--story-ink); }
+  .mm-branch.open { box-shadow: var(--shadow); }
+  .mm-branch h2 { margin: 0; font-size: 1.1em; }
+  .mm-branch h2 button {
+    all: unset; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    inline-size: 100%; padding-block: 10px; color: var(--text); font-weight: 700; border-radius: 8px;
+  }
+  .mm-branch h2 button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .mm-lec { color: var(--ink); font-weight: 600; font-size: .85em; }
+  .mm-chev { color: var(--ink); transition: transform var(--dur); flex: none; }
+  .mm-branch.open .mm-chev { transform: rotate(180deg); }
+  ul.mm-items { list-style: disc; margin: 0; padding-inline-start: 1.2em; font-size: .92em; }
+  .mm-items > li::marker { color: var(--ink); }
+  ul.mm-links { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 3px; }
+  .mm-links a { display: flex; gap: 8px; font-size: .9em; text-decoration: none; background: var(--surface); border-radius: 8px; padding: 3px 8px; color: var(--text); }
+  .mm-links a:hover { color: var(--blue); }
+  .mm-num { font-family: var(--font-mono); color: var(--ink); direction: ltr; unicode-bidi: isolate; min-inline-size: 2.4em; }
+  @media (max-width: 900px) {
+    .mm { grid-template-columns: 1fr; gap: 12px; }
+    .mm-lines { display: none; }
+    .mm-center { order: -1; }
+  }
+  @media print { .mm-links[hidden] { display: grid !important; } }
+</style>
+<script>
+  function setOpen(sec: HTMLElement, open: boolean) {
+    sec.classList.toggle('open', open);
+    sec.querySelector('h2 button')!.setAttribute('aria-expanded', String(open));
+    sec.querySelectorAll<HTMLElement>('.mm-links').forEach((u) => (u.hidden = !open));
+  }
+  document.querySelectorAll<HTMLElement>('.mm-branch').forEach((sec) => {
+    sec.querySelector('h2 button')!.addEventListener('click', () => setOpen(sec, !sec.classList.contains('open')));
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-mm-all]').forEach((b) =>
+    b.addEventListener('click', () => document.querySelectorAll<HTMLElement>('.mm-branch').forEach((s) => setOpen(s, b.dataset.mmAll === 'open'))),
+  );
+  const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  if (target?.classList.contains('mm-branch')) setOpen(target, true);
+</script>

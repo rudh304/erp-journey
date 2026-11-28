@@ -1,0 +1,23 @@
+---
+import Inlines from './Inlines.astro';
+import { inlineText } from '../../lib/parser/inline';
+import type { Inline } from '../../lib/parser/types';
+interface Props { head: Inline[][]; rows: Inline[][][]; weights?: number[]; caption?: string }
+const { head, rows, weights } = Astro.props;
+const total = weights?.reduce((a, b) => a + b, 0) ?? 0;
+// numeric-looking cells get monospaced tabular figures
+const isNum = (c: Inline[]) => /^[\d.,\s×+−=%-]+(\s*[؀-ۿ]+){0,2}$/.test(inlineText(c).trim()) && /^\d/.test(inlineText(c).trim());
+---
+<div class:list={['table-wrap', { tall: rows.length > 8 }]} tabindex="0" role="region" aria-label="جدول">
+  <table class="data">
+    {weights && weights.length === head.length && (
+      <colgroup>{weights.map((w) => <col style={`width:${((w / total) * 100).toFixed(1)}%`} />)}</colgroup>
+    )}
+    <thead><tr>{head.map((c) => <th scope="col"><Inlines nodes={c} /></th>)}</tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>{r.map((c) => <td class:list={{ num: isNum(c) }}><Inlines nodes={c} /></td>)}</tr>
+      ))}
+    </tbody>
+  </table>
+</div>

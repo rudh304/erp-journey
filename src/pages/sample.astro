@@ -1,0 +1,34 @@
+---
+/** Design-system sample: chapter 1 shell with section 1.15 and its neighbours' navigation. */
+import Base from '../layouts/Base.astro';
+import ChapterShell from '../components/layout/ChapterShell.astro';
+import SectionView from '../components/layout/SectionView.astro';
+import Blocks from '../components/content/Blocks.astro';
+import { getChapter } from '../lib/content';
+import { withBase } from '../lib/url';
+
+const ch = getChapter(1);
+const i = ch.sections.findIndex((s) => s.num === '1.15');
+const [prev, sec, next] = [ch.sections[i - 1], ch.sections[i], ch.sections[i + 1]];
+const href = (n: string) => withBase(`/chapter/1#s-${n.replace('.', '-')}`);
+
+// first real box of each type, for the design review
+import { loadDocs } from '../lib/content';
+import { BOX_TYPES, type Block } from '../lib/parser/types';
+const all: Block[] = loadDocs().flatMap((d) => [...d.lead, ...d.sections.flatMap((s) => s.blocks)]);
+const gallery = BOX_TYPES.map((t) => all.find((b) => b.k === 'box' && b.type === t)!).filter(Boolean);
+---
+<Base title="عيّنة: 1.15 شركة نماء" active="chapter">
+  <ChapterShell chapter={ch} icon="Network" kicker="المهمة 1 · الفصل الأول">
+    <Blocks blocks={ch.lead} />
+    <SectionView
+      section={sec}
+      prev={{ href: href(prev.num!), label: prev.titleRaw }}
+      next={{ href: href(next.num!), label: next.titleRaw }}
+    />
+    <section class="section prose" aria-labelledby="gallery-t">
+      <h2 id="gallery-t">معرض المربعات العشرة (أول مربع من كل نوع في المحتوى)</h2>
+      <Blocks blocks={gallery} />
+    </section>
+  </ChapterShell>
+</Base>

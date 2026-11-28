@@ -1,0 +1,28 @@
+---
+import Tool from '../layouts/Tool.astro';
+import ProgressPanel from '../components/islands/ProgressPanel';
+import Timeline from '../components/story/Timeline.astro';
+import { getChapters } from '../lib/content';
+import { inlineText } from '../lib/parser/inline';
+import { getGlossary } from '../lib/glossary';
+import { MISSIONS } from '../data/missions';
+import { DECISIONS } from '../data/decisions';
+
+const chapters = getChapters().map((c, i) => ({
+  n: c.n,
+  title: inlineText(c.title),
+  mission: `${MISSIONS[i].code}: ${MISSIONS[i].name}`,
+  badge: MISSIONS[i].badge,
+  sections: c.sections.map((s) => ({ num: s.num!, id: s.id, title: inlineText(s.title) })),
+}));
+const decisions = DECISIONS.map((d) => ({
+  id: d.id, chapter: d.chapter, after: d.after, title: d.title,
+  options: d.options.map((o) => ({ id: o.id, label: o.label, verdict: o.verdict })),
+}));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Tool title="تقدّمي" icon="Trophy" kicker="التقدّم" active="progress"
+  lead="نسبة إنجازك في كل مهمة، والشارات التي حصلت عليها، وقراراتك، ونتائج اختباراتك. كل ذلك محفوظ في هذا المتصفح فقط.">
+  <Timeline />
+  <ProgressPanel client:load chapters={chapters} decisions={decisions} cardTotal={getGlossary().length} base={base} />
+</Tool>

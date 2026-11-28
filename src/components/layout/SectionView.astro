@@ -1,0 +1,37 @@
+---
+import Blocks from '../content/Blocks.astro';
+import Inlines from '../content/Inlines.astro';
+import Icon from '../Icon.astro';
+import type { Section } from '../../lib/parser/types';
+import { SECTION_ICONS } from '../../data/section-icons';
+
+interface Props {
+  section: Section;
+  prev?: { href: string; label: string };
+  next?: { href: string; label: string };
+}
+const { section, prev, next } = Astro.props;
+const icon = section.num ? SECTION_ICONS[section.num] : undefined;
+---
+<section class="section" id={section.id} data-sec={section.num} data-title={`${section.num} ${section.titleRaw.replace(/\*\*|\{\{|\}\}/g, '')}`} aria-labelledby={`${section.id}-t`}>
+  <h2 class="section-title" id={`${section.id}-t`}>
+    {section.num && <span class="section-num">{section.num}</span>}
+    {icon && <span class="section-icon"><Icon name={icon} size={24} /></span>}
+    <span><Inlines nodes={section.title} /></span>
+  </h2>
+  <div class="prose">
+    <Blocks blocks={section.blocks} />
+    <slot />
+  </div>
+  {section.num && (
+    <div class="section-footer no-print">
+      <button class="btn" type="button" data-done={section.num} aria-pressed="false">
+        <Icon name="CircleCheck" size={20} /><span class="label">أنهيت هذا القسم؟ علّمه</span>
+      </button>
+      <nav class="section-pager" aria-label={`التنقل من القسم ${section.num}`}>
+        {prev && <a class="btn" href={prev.href} rel="prev"><Icon name="ArrowRight" size={18} /><span>السابق<span class="visually-hidden">: {prev.label}</span></span></a>}
+        {next && <a class="btn btn-primary" href={next.href} rel="next"><span>التالي<span class="visually-hidden">: {next.label}</span></span><Icon name="ArrowLeft" size={18} /></a>}
+      </nav>
+    </div>
+  )}
+</section>

@@ -1,0 +1,12 @@
+---
+import type { Inline } from '../../lib/parser/types';
+interface Props { nodes: Inline[] }
+const { nodes } = Astro.props;
+---
+{nodes.map((n) =>
+  n.t === 'text' ? n.v
+  : n.t === 'bold' ? <strong><Astro.self nodes={n.c} /></strong>
+  : n.t === 'term' ? <span class="term" dir="ltr" lang="en">{n.v}</span>
+  : n.calc ? <bdi class="calc" dir="ltr">{n.v}</bdi>
+  : <bdi class="ltr" dir="ltr">{n.v}</bdi>
+)}

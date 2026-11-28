@@ -1,0 +1,103 @@
+/* Design tokens — colours taken from the printed book. Dark values are tuned for WCAG AA. */
+
+:root {
+  color-scheme: light;
+  --navy: #1F3A5F;
+  --blue: #2E6DB4;
+  --gold: #C08A3E;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F5;
+  --text: #1D2B3A;
+  --muted: #4A5A6B;
+  --line: #D5DCE4;
+  --focus: #C08A3E;
+  --term: #5B2D90;      /* English terms: violet, distinct from link blue (AA on white and tinted boxes) */
+  --term-hl: #F1EAFB;
+  --accent-ink: #8A5F22; /* gold text on light backgrounds (AA) */
+  --shadow: 0 1px 2px rgb(16 32 56 / .06), 0 4px 14px rgb(16 32 56 / .06);
+
+  --story-bg: #FBF4E8;   --story-bd: #C08A3E;
+  --term-bg: #EAF2FB;    --term-bd: #2E6DB4;
+  --exam-bg: #FDECEA;    --exam-bd: #C0392B;
+  --compare-bg: #F1ECF8; --compare-bd: #7D5BA6;
+  --think-bg: #FFF8DC;   --think-bd: #C99A06;
+  --example-bg: #EAF6EE; --example-bd: #2E8B57;
+  --analogy-bg: #E6F5F5; --analogy-bd: #1F8A8A;
+  --extra-bg: #F2F2F2;   --extra-bd: #7F7F7F;
+  --link-bg: #FFF0E0;    --link-bd: #E67E22;
+  --summary-bg: #E8EEF6; --summary-bd: #1F3A5F;
+
+  /* icon/label ink per box: border colour darkened where needed for AA on the box bg */
+  --story-ink: #8A5F22;  --term-ink: #1F5A9C;  --exam-ink: #A93226;  --compare-ink: #6A4A93;
+  --think-ink: #7A5D00;  --example-ink: #23704A; --analogy-ink: #176B6B; --extra-ink: #5A5A5A;
+  --link-ink: #A2520E;   --summary-ink: #1F3A5F;
+
+  --ok: #23704A;  --ok-bg: #EAF6EE;
+  --bad: #A93226; --bad-bg: #FDECEA;
+
+  --font-ar: 'Tajawal', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-kufi: 'Noto Kufi Arabic', 'Tajawal', sans-serif;
+  --font-en: 'IBM Plex Sans', 'Tajawal', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Tajawal', ui-monospace, monospace;
+
+  --fs-body: 18px;
+  --fs-h1: 40px; --fs-h2: 30px; --fs-h3: 24px; --fs-h4: 20px;
+  --lh: 1.9;
+  --measure: 72ch;
+  --radius: 12px;
+  --header-h: 60px;
+  --dur: 200ms;
+}
+
+@media (max-width: 720px) {
+  :root { --fs-body: 17px; --fs-h1: 30px; --fs-h2: 25px; --fs-h3: 21px; --fs-h4: 19px; --header-h: 56px; }
+}
+
+/* Dark palette — applied by system preference (unless the user chose light) or explicit choice */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --navy: #8FB0D8; --blue: #6AA6E8; --gold: #D9A55A;
+    --bg: #0F1620; --surface: #16202C; --surface-2: #1D2938;
+    --text: #E6EAF0; --muted: #A9B4C2; --line: #2C3A4C;
+    --focus: #E2B36B; --term: #D2B8F7; --term-hl: #2C2140; --accent-ink: #E2B36B;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25);
+    --story-bg: #2A2216;   --story-bd: #D9A55A;
+    --term-bg: #14243A;    --term-bd: #6AA6E8;
+    --exam-bg: #351A18;    --exam-bd: #E57368;
+    --compare-bg: #241C33; --compare-bd: #A88BD0;
+    --think-bg: #2E2810;   --think-bd: #E0B726;
+    --example-bg: #13291D; --example-bd: #5BBE86;
+    --analogy-bg: #10292A; --analogy-bd: #4DBDBD;
+    --extra-bg: #242628;   --extra-bd: #A6A6A6;
+    --link-bg: #33230F;    --link-bd: #F0A050;
+    --summary-bg: #18222F; --summary-bd: #8FB0D8;
+    --story-ink: #E2B36B;  --term-ink: #8EC0F5;  --exam-ink: #F08A80;  --compare-ink: #BFA6E0;
+    --think-ink: #EBC94A;  --example-ink: #74CF9C; --analogy-ink: #6CCFCF; --extra-ink: #BDBDBD;
+    --link-ink: #F5B26E;   --summary-ink: #A9C4E4;
+    --ok: #74CF9C; --ok-bg: #13291D; --bad: #F08A80; --bad-bg: #351A18;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #8FB0D8; --blue: #6AA6E8; --gold: #D9A55A;
+  --bg: #0F1620; --surface: #16202C; --surface-2: #1D2938;
+  --text: #E6EAF0; --muted: #A9B4C2; --line: #2C3A4C;
+  --focus: #E2B36B; --term: #D2B8F7; --term-hl: #2C2140; --accent-ink: #E2B36B;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25);
+  --story-bg: #2A2216;   --story-bd: #D9A55A;
+  --term-bg: #14243A;    --term-bd: #6AA6E8;
+  --exam-bg: #351A18;    --exam-bd: #E57368;
+  --compare-bg: #241C33; --compare-bd: #A88BD0;
+  --think-bg: #2E2810;   --think-bd: #E0B726;
+  --example-bg: #13291D; --example-bd: #5BBE86;
+  --analogy-bg: #10292A; --analogy-bd: #4DBDBD;
+  --extra-bg: #242628;   --extra-bd: #A6A6A6;
+  --link-bg: #33230F;    --link-bd: #F0A050;
+  --summary-bg: #18222F; --summary-bd: #8FB0D8;
+  --story-ink: #E2B36B;  --term-ink: #8EC0F5;  --exam-ink: #F08A80;  --compare-ink: #BFA6E0;
+  --think-ink: #EBC94A;  --example-ink: #74CF9C; --analogy-ink: #6CCFCF; --extra-ink: #BDBDBD;
+  --link-ink: #F5B26E;   --summary-ink: #A9C4E4;
+  --ok: #74CF9C; --ok-bg: #13291D; --bad: #F08A80; --bad-bg: #351A18;
+}

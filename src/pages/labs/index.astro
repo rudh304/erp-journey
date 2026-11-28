@@ -1,0 +1,28 @@
+---
+import Tool from '../../layouts/Tool.astro';
+import Icon from '../../components/Icon.astro';
+import { LABS } from '../../data/labs';
+import { withBase } from '../../lib/url';
+---
+<Tool title="المختبرات التفاعلية" icon="Calculator" kicker="المختبرات" active="labs"
+  lead="جرّب المفاهيم بيدك. عند القيم الافتراضية تُطابق نتائج المختبرات أرقام المحتوى حرفيًا، وعند تغييرها ترى سيناريو «ماذا لو» من عندك.">
+  <div class="cards">
+    {LABS.map((l) => (
+      <a class="card" href={withBase(`/labs/${l.slug}/`)}>
+        <span class="card-icon"><Icon name={l.icon} size={24} /></span>
+        <span class="card-kicker">القسم <bdi dir="ltr">{l.section}</bdi></span>
+        <span class="card-title">{l.title}</span>
+        <span class="card-meta">{l.desc}</span>
+      </a>
+    ))}
+  </div>
+</Tool>
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); transition: border-color var(--dur), transform var(--dur); }
+  .card:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .card-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; background: var(--surface-2); color: var(--navy); margin-block-end: 6px; }
+  .card-kicker { font-size: .82em; font-weight: 600; color: var(--accent-ink); }
+  .card-title { font-weight: 700; }
+  .card-meta { font-size: .88em; color: var(--muted); line-height: 1.7; }
+</style>

@@ -1,0 +1,67 @@
+---
+import Icon from '../Icon.astro';
+import Inlines from '../content/Inlines.astro';
+import { splitLtr } from '../../lib/parser/inline';
+import StoryBadge from './StoryBadge.astro';
+import type { Mission } from '../../data/missions';
+import type { Section } from '../../lib/parser/types';
+import { withBase } from '../../lib/url';
+
+interface Props { mission: Mission; sections: Section[]; next?: { href: string; label: string } }
+const { mission, sections, next } = Astro.props;
+const nums = sections.map((s) => s.num).join(',');
+---
+<section class="mission-report" aria-labelledby="report-t" data-mission-report={mission.chapter} data-sections={nums}>
+  <div class="mb-head">
+    <h2 id="report-t"><Icon name="ClipboardList" size={22} />تقرير {mission.code}</h2>
+    <StoryBadge />
+  </div>
+  <p><Inlines nodes={splitLtr(mission.report)} /></p>
+  <div class="mr-stats">
+    <div class="mr-stat"><strong data-done-count>0</strong><span>من {sections.length} قسمًا أنهيتها</span></div>
+    <div class="mr-stat"><strong data-decision-count>0</strong><span>نقاط قرار اتخذتها</span></div>
+  </div>
+  <div class="mr-badge" data-badge>
+    <span class="mr-badge-icon"><Icon name={mission.badge.icon} size={28} /></span>
+    <div>
+      <strong>شارة «{mission.badge.name}»</strong>
+      <span data-badge-state>تُمنح عند إنهاء كل أقسام الفصل.</span>
+    </div>
+  </div>
+  <div class="mr-actions no-print">
+    <a class="btn" href={withBase('/progress')}><Icon name="Trophy" size={18} />تقدّمي</a>
+    {next && <a class="btn btn-primary" href={next.href}>{next.label}<Icon name="ArrowLeft" size={18} /></a>}
+  </div>
+</section>
+<style>
+  .mission-report { max-width: var(--measure); background: var(--summary-bg); border: 1px solid var(--line); border-inline-start: 5px solid var(--gold); border-radius: 16px; padding: 18px 22px; margin-block: 32px; }
+  .mb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .mb-head h2 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-h4); margin: 0; }
+  .mr-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 12px; }
+  .mr-stat { display: flex; align-items: baseline; gap: 8px; background: var(--surface); border-radius: 10px; padding: 8px 14px; }
+  .mr-stat strong { font-family: var(--font-mono); font-size: 1.4em; color: var(--navy); }
+  .mr-badge { display: flex; gap: 12px; align-items: center; background: var(--surface); border-radius: 12px; padding: 10px 14px; opacity: .65; filter: grayscale(1); }
+  .mr-badge.earned { opacity: 1; filter: none; outline: 2px solid var(--gold); }
+  .mr-badge div { display: grid; }
+  .mr-badge span[data-badge-state] { font-size: .85em; color: var(--muted); }
+  .mr-badge-icon { display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 50%; background: color-mix(in srgb, var(--gold) 20%, var(--surface)); color: var(--accent-ink); }
+  .mr-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-block-start: 14px; }
+</style>
+<script>
+  import { load } from '../../lib/progress';
+  function paint() {
+    const p = load();
+    document.querySelectorAll<HTMLElement>('[data-mission-report]').forEach((el) => {
+      const nums = el.dataset.sections!.split(',');
+      const done = nums.filter((n) => p.sections[n]).length;
+      const ch = el.dataset.missionReport!;
+      el.querySelector('[data-done-count]')!.textContent = String(done);
+      el.querySelector('[data-decision-count]')!.textContent = String(Object.keys(p.decisions).filter((k) => k.startsWith(`d${ch}-`)).length);
+      const earned = done === nums.length;
+      el.querySelector('[data-badge]')!.classList.toggle('earned', earned);
+      el.querySelector('[data-badge-state]')!.textContent = earned ? 'حصلت عليها: أنهيت كل أقسام الفصل.' : 'تُمنح عند إنهاء كل أقسام الفصل.';
+    });
+  }
+  paint();
+  addEventListener('progress-change', paint);
+</script>

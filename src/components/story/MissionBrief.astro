@@ -1,0 +1,55 @@
+---
+import Icon from '../Icon.astro';
+import Avatar from './Avatar.astro';
+import StoryBadge from './StoryBadge.astro';
+import Inlines from '../content/Inlines.astro';
+import { byId } from '../../data/characters';
+import { splitLtr } from '../../lib/parser/inline';
+import type { Mission } from '../../data/missions';
+import type { Section } from '../../lib/parser/types';
+
+interface Props { mission: Mission; sections: Section[]; minutes: number }
+const { mission, sections, minutes } = Astro.props;
+const reem = byId('reem');
+const learn = mission.learn.map((n) => sections.find((s) => s.num === n)!);
+---
+<section class="mission-brief" aria-labelledby="brief-t">
+  <div class="mb-head">
+    <h2 id="brief-t"><Icon name="Flag" size={22} />موجز {mission.code}: {mission.name}</h2>
+    <StoryBadge />
+  </div>
+  <div class="chat" style={`--who:${reem.color}`}>
+    <span class="chat-avatar"><Avatar who={reem} size={46} /></span>
+    <div class="chat-main">
+      <p class="chat-name"><b>{reem.name}</b> · {reem.role}</p>
+      <div class="chat-bubble"><Inlines nodes={splitLtr(mission.brief)} /></div>
+    </div>
+  </div>
+  <dl class="mb-facts">
+    <div><dt><Icon name="Target" size={18} />الهدف</dt><dd><Inlines nodes={splitLtr(mission.goal)} /></dd></div>
+    <div><dt><Icon name="MapPin" size={18} />الموقع</dt><dd>{mission.place}</dd></div>
+    <div><dt><Icon name="Clock" size={18} />المدة التقديرية</dt><dd>نحو {minutes} دقيقة قراءة متأنية، موزعة على {sections.length} قسمًا</dd></div>
+  </dl>
+  <h3 class="mb-learn-t">ما ستتعلمه</h3>
+  <ul class="mb-learn">
+    {learn.map((s) => (
+      <li><a href={`#${s.id}`}><span class="toc-num">{s.num}</span><span><Inlines nodes={s.title} /></span></a></li>
+    ))}
+  </ul>
+</section>
+<style>
+  .mission-brief { max-width: var(--measure); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; box-shadow: var(--shadow); margin-block: 8px 24px; }
+  .mb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .mb-head h2 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-h4); margin: 0; }
+  .mb-head h2 :global(svg) { color: var(--gold); }
+  .mb-facts { display: grid; gap: 8px; margin: 14px 0 6px; }
+  .mb-facts div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+  .mb-facts dt { display: flex; gap: 6px; align-items: center; color: var(--muted); font-weight: 600; font-size: .9em; }
+  .mb-facts dd { margin: 0; }
+  @media (max-width: 600px) { .mb-facts div { grid-template-columns: 1fr; gap: 0; } }
+  .mb-learn-t { font-size: 1em; margin: 14px 0 4px; color: var(--muted); }
+  ul.mb-learn { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; font-size: .92em; }
+  .mb-learn a { display: flex; gap: 10px; text-decoration: none; color: var(--text); padding: 3px 6px; border-radius: 6px; }
+  .mb-learn a:hover { background: var(--surface-2); }
+  .mb-learn .toc-num { color: var(--accent-ink); font-family: var(--font-mono); min-inline-size: 2.6em; direction: ltr; text-align: end; unicode-bidi: isolate; }
+</style>
