@@ -2,109 +2,234 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Inlines from '../components/content/Inlines.astro';
+import Avatar from '../components/story/Avatar.astro';
 import { getChapters } from '../lib/content';
 import { MISSIONS } from '../data/missions';
+import { byId } from '../data/characters';
 import { withBase } from '../lib/url';
+import { NOUNS, formatCount } from '../lib/arabic';
+import { splitLtr } from '../lib/parser/inline';
 
 const chapters = getChapters();
-const icons = ['Network', 'TrendingUp', 'RefreshCcw'];
-const tools = [
-  { href: '/story/', icon: 'MessagesSquare', label: 'الشخصيات والقصة', desc: 'من ترافق في الرحلة، والخط الزمني' },
-  { href: '/map/', icon: 'Map', label: 'الخريطة الذهنية', desc: 'المقرر كله في خريطة تفاعلية' },
-  { href: '/glossary/', icon: 'Languages', label: 'قاموس المصطلحات', desc: 'بحث فوري بالعربية والإنجليزية' },
-  { href: '/flashcards/', icon: 'Layers', label: 'بطاقات المراجعة', desc: 'اقلب البطاقة: أعرفها أم أراجعها؟' },
-  { href: '/compare/', icon: 'Scale', label: 'المقارنات', desc: 'عشرون زوجًا يسهل الخلط بينها' },
-  { href: '/labs/', icon: 'Calculator', label: 'المختبرات', desc: 'MRP و MRP II ومحاكيات ERP' },
-  { href: '/review/', icon: 'ListChecks', label: 'المراجعة النهائية', desc: 'كاملة أو سريعة' },
-  { href: '/exam/', icon: 'ClipboardCheck', label: 'الاختبار التدريبي', desc: 'تدريب أو محاكاة اختبار' },
-  { href: '/progress/', icon: 'Trophy', label: 'تقدّمي', desc: 'الإنجاز والشارات والنتائج' },
+const reem = byId('reem');
+// the first sentence of م. ريم's brief, as a teaser on the journey line
+const teaser = (s: string) => s.split(/(?<=[.؟!])\s/)[0];
+// hero path: three stations, from the start (right) to the end (left)
+const stations = [
+  { icon: 'Store', label: 'نماء', x: 82, y: 68 },
+  { icon: 'Factory', label: 'رِفد', x: 50, y: 30 },
+  { icon: 'RefreshCcw', label: 'التطبيق', x: 18, y: 64 },
+];
+const groups = [
+  { title: 'افهم', icon: 'Lightbulb', tools: [
+    { href: '/story/', icon: 'MessagesSquare', label: 'الشخصيات والقصة', desc: 'فريق الرحلة والخط الزمني' },
+    { href: '/map/', icon: 'Map', label: 'الخريطة الذهنية', desc: 'المقرر كله في خريطة تفاعلية' },
+    { href: '/compare/', icon: 'Scale', label: 'المقارنات', desc: 'عشرون زوجًا يسهل الخلط بينها' },
+  ] },
+  { title: 'طبّق', icon: 'FlaskConical', tools: [
+    { href: '/labs/', icon: 'Calculator', label: 'المختبرات', desc: 'MRP و MRP II ومحاكيات ERP' },
+  ] },
+  { title: 'ثبّت واختبر', icon: 'Target', tools: [
+    { href: '/glossary/', icon: 'Languages', label: 'قاموس المصطلحات', desc: 'بحث فوري بالعربية والإنجليزية' },
+    { href: '/flashcards/', icon: 'Layers', label: 'بطاقات المراجعة', desc: 'أعرفها أم أراجعها؟' },
+    { href: '/review/', icon: 'ListChecks', label: 'المراجعة النهائية', desc: 'كاملة أو سريعة' },
+    { href: '/exam/', icon: 'ClipboardCheck', label: 'الاختبار التدريبي', desc: 'تدريب أو محاكاة اختبار' },
+    { href: '/progress/', icon: 'Trophy', label: 'تقدّمي', desc: 'الإنجاز والشارات والنتائج' },
+  ] },
 ];
 ---
-<Base title="الرئيسية" kufi>
+<Base title="الرئيسية" active="home" kufi>
+  <a class="resume no-print" href={withBase('/chapter/1/')} data-continue hidden>
+    <Icon name="History" size={18} />
+    <span>أكمل من حيث توقفت: <strong data-continue-title></strong></span>
+    <Icon name="ArrowLeft" size={18} />
+  </a>
+
   <div class="home">
     <section class="hero">
-      <p class="hero-kicker"><Icon name="GraduationCap" size={22} />مقرر نظم تخطيط موارد المؤسسة</p>
-      <h1>رحلة <bdi dir="ltr" class="ltr">ERP</bdi>: من فوضى الأنظمة المنفصلة إلى مؤسسة متكاملة</h1>
-      <p class="hero-lead">ستنضم متدربًا في مكتب استشارات، وتزور <strong>شركة نماء للتجزئة</strong> و<strong>مصنع رِفد للأثاث المكتبي</strong>. في كل محطة مشكلة حقيقية، ثم المفهوم الذي يحلّها.</p>
-      <div class="hero-actions">
+      <div class="hero-text">
+        <p class="hero-kicker"><Icon name="GraduationCap" size={22} />مقرر نظم تخطيط موارد المؤسسة</p>
+        <h1>رحلة <bdi dir="ltr" class="ltr">ERP</bdi>: من فوضى الأنظمة المنفصلة إلى مؤسسة متكاملة</h1>
+        <p class="hero-lead">ستنضم متدربًا في مكتب استشارات، وتزور <strong>شركة نماء للتجزئة</strong> و<strong>مصنع رِفد للأثاث المكتبي</strong>. في كل محطة مشكلة حقيقية، ثم المفهوم الذي يحلّها.</p>
         <a class="btn btn-primary" href={withBase('/intro/')}><Icon name="Play" size={18} />ابدأ الرحلة</a>
-        <a class="btn" href={withBase('/chapter/1/')} data-continue hidden><Icon name="History" size={18} /><span>أكمل من حيث توقفت</span></a>
       </div>
-      <p class="continue-where" data-continue-title hidden></p>
-    </section>
-
-    <section aria-labelledby="missions-t">
-      <h2 id="missions-t">المهام الثلاث</h2>
-      <div class="cards">
-        {chapters.map((c, i) => (
-          <a class="card chapter-card" href={withBase(`/chapter/${c.n}/`)} data-chapter-card data-sections={c.sections.map((s) => s.num).join(',')}>
-            <span class="card-icon"><Icon name={icons[i]} size={24} /></span>
-            <span class="card-kicker">{MISSIONS[i].code}: {MISSIONS[i].name}</span>
-            <span class="card-title"><Inlines nodes={c.title} /></span>
-            <span class="card-meta">{c.sections.length} قسمًا</span>
-            <span class="meter" aria-hidden="true"><span data-meter></span></span>
-            <span class="card-pct"><span data-pct>0</span>% منجز</span>
-          </a>
+      <div class="route" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M 96 78 C 90 74 86 70 82 68 C 70 62 62 26 50 30 C 38 34 30 70 18 64 C 12 61 8 56 4 50" />
+        </svg>
+        {stations.map((s, i) => (
+          <span class="stop" data-stop={i + 1} style={`inset-inline-start:${100 - s.x}%;inset-block-start:${s.y}%`}>
+            <span class="stop-dot"><Icon name={s.icon} size={22} /></span>
+            <span class="stop-label">{s.label}</span>
+          </span>
         ))}
       </div>
     </section>
 
-    <section aria-labelledby="tools-t">
-      <h2 id="tools-t">أدوات التعلم</h2>
-      <div class="cards tools">
-        {tools.map((t) => (
-          <a class="card tool" href={withBase(t.href)}>
-            <span class="card-icon"><Icon name={t.icon} size={24} /></span>
-            <span class="card-title">{t.label}</span>
-            <span class="card-meta">{t.desc}</span>
-          </a>
+    <div class="home-cols">
+      <section aria-labelledby="missions-t">
+        <h2 id="missions-t" class="col-title">المهام الثلاث</h2>
+        <ol class="journey">
+          {chapters.map((c, i) => (
+            <li class="leg" data-chapter={c.n} data-sections={c.sections.map((s) => s.num).join(',')} data-ids={c.sections.map((s) => s.id).join(',')}>
+              <span class="leg-n" aria-hidden="true">{i + 1}</span>
+              <div class="leg-body">
+                <p class="leg-kicker">{MISSIONS[i].code}: {MISSIONS[i].name} · {formatCount(c.sections.length, NOUNS.section)}</p>
+                <h3><a href={withBase(`/chapter/${c.n}/`)}><Inlines nodes={c.title} /></a></h3>
+                <p class="leg-say" style={`--who:${reem.color}`}>
+                  <Avatar who={reem} size={30} />
+                  <span><Inlines nodes={splitLtr(teaser(MISSIONS[i].brief))} /></span>
+                </p>
+                <div class="leg-progress">
+                  <span class="leg-bar" aria-hidden="true"><span data-meter></span></span>
+                  <span class="leg-pct"><span data-pct>0</span>%</span>
+                </div>
+                <a class="leg-go" href={withBase(`/chapter/${c.n}/`)} data-go>
+                  <span data-go-label>ابدأ من القسم <bdi dir="ltr">{c.sections[0].num}</bdi></span><Icon name="ArrowLeft" size={16} />
+                </a>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <aside class="tools" aria-labelledby="tools-t">
+        <h2 id="tools-t" class="col-title">أدوات التعلم</h2>
+        {groups.map((g) => (
+          <section class="tool-group">
+            <h3><Icon name={g.icon} size={16} />{g.title}</h3>
+            <ul>
+              {g.tools.map((t) => (
+                <li>
+                  <a href={withBase(t.href)}>
+                    <Icon name={t.icon} size={22} class="tool-icon" />
+                    <span class="tool-text"><strong>{t.label}</strong><small><Inlines nodes={splitLtr(t.desc)} /></small></span>
+                    <Icon name="ChevronLeft" size={18} class="tool-arrow" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </div>
-    </section>
+      </aside>
+    </div>
   </div>
 </Base>
 <style>
-  .home { max-inline-size: 1180px; margin-inline: auto; padding: 32px 24px 80px; }
-  @media (max-width: 720px) { .home { padding: 20px 16px 64px; } }
-  .hero { max-inline-size: 820px; padding-block: 24px 16px; }
+  .resume {
+    display: flex; align-items: center; gap: 10px; padding: 10px 24px; text-decoration: none;
+    background: color-mix(in srgb, var(--gold) 14%, var(--bg)); color: var(--text);
+    border-block-end: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line)); font-size: .92em;
+  }
+  .resume[hidden] { display: none; }
+  .resume :global(svg) { color: var(--accent-ink); flex: none; }
+  .resume span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .resume:hover strong { color: var(--blue); }
+
+  .home { max-inline-size: 1180px; margin-inline: auto; padding: 24px 24px 80px; }
+  @media (max-width: 720px) { .home { padding: 16px 16px 48px; } .resume { padding-inline: 16px; } }
+
+  /* hero: text + route with three stations */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 16px 40px; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 8px; padding-block-end: 24px; } }
   .hero-kicker { display: flex; align-items: center; gap: 8px; color: var(--accent-ink); font-weight: 600; margin: 0; }
   .hero h1 { font-family: var(--font-kufi); line-height: 1.6; margin-block: .3em; }
-  .hero-lead { font-size: 1.05em; color: var(--muted); }
-  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-block-start: 16px; }
-  .hero-actions [hidden] { display: none; }
-  .continue-where { font-size: .88em; color: var(--muted); }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-  .tools { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-  .card {
-    display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text);
-    background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
-    box-shadow: var(--shadow); transition: border-color var(--dur), transform var(--dur);
+  .hero-lead { font-size: 1.05em; color: var(--muted); margin-block-end: 18px; }
+  .route { position: relative; aspect-ratio: 16 / 10; }
+  .route svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+  .route path { fill: none; stroke: var(--line); stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  /* RTL: inset-inline-start is the right edge, so (100 − x)% from the right + half the width puts the centre at x */
+  .stop { position: absolute; transform: translate(50%, -50%); display: grid; justify-items: center; gap: 6px; }
+  .stop-dot {
+    display: grid; place-items: center; inline-size: 58px; block-size: 58px; border-radius: 50%;
+    background: var(--bg); border: 2.5px solid var(--line); color: var(--muted);
   }
-  .card:hover { border-color: var(--blue); transform: translateY(-2px); }
-  .card-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; background: var(--surface-2); color: var(--navy); margin-block-end: 6px; }
-  .card-kicker { font-size: .82em; font-weight: 600; color: var(--accent-ink); }
-  .card-title { font-weight: 700; line-height: 1.6; }
-  .card-meta { font-size: .85em; color: var(--muted); }
-  .meter { display: block; block-size: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-block-start: 10px; }
-  .meter span { display: block; block-size: 100%; inline-size: 0; background: var(--gold); border-radius: 99px; transition: inline-size var(--dur); }
-  .card-pct { font-size: .82em; color: var(--muted); }
-  .card-pct span { font-family: var(--font-mono); }
+  .stop-label { font-size: .85em; font-weight: 600; color: var(--muted); }
+  .stop.done .stop-dot { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+  .stop.here .stop-dot { border-color: var(--gold); color: var(--accent-ink); animation: pulse 2s ease-out infinite; }
+  .stop.here .stop-label, .stop.done .stop-label { color: var(--accent-ink); }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 45%, transparent); }
+    100% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--gold) 0%, transparent); }
+  }
+  @media (max-width: 860px) { .route { max-inline-size: 420px; inline-size: 100%; margin-inline: auto; } .stop-dot { inline-size: 48px; block-size: 48px; } }
+
+  /* two columns: missions (start) + tools (end, sticky) */
+  .home-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+  @media (max-width: 960px) { .home-cols { grid-template-columns: 1fr; gap: 32px; } }
+  .col-title { font-size: var(--fs-h3); margin: 0 0 18px; }
+
+  /* the journey line */
+  ol.journey { list-style: none; padding: 0; margin: 0; position: relative; }
+  ol.journey::before { content: ""; position: absolute; inset-block: 28px 28px; inset-inline-start: 27px; inline-size: 2px; background: var(--line); }
+  .leg { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding-block: 0 36px; margin: 0; }
+  .leg:last-child { padding-block-end: 0; }
+  .leg-n {
+    position: relative; z-index: 1; display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 50%;
+    font-family: var(--font-kufi); font-size: 1.6em; font-weight: 700; line-height: 1;
+    background: var(--bg); border: 2.5px solid var(--line); color: var(--muted);
+  }
+  .leg.started .leg-n { border-color: var(--gold); color: var(--accent-ink); }
+  .leg.done .leg-n { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+  .leg-kicker { margin: 4px 0 0; font-size: .82em; font-weight: 600; color: var(--accent-ink); }
+  .leg h3 { margin: 2px 0 10px; font-size: 1.12em; line-height: 1.6; }
+  .leg h3 a { color: var(--text); text-decoration: none; }
+  .leg h3 a:hover { color: var(--blue); }
+  .leg-say { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; font-size: .9em; color: var(--muted); }
+  .leg-say > span:last-child {
+    background: color-mix(in srgb, var(--who) 8%, var(--bg)); border-radius: 4px 14px 14px 14px; padding: 6px 12px; line-height: 1.8;
+  }
+  .leg-progress { display: flex; align-items: center; gap: 10px; max-inline-size: 360px; }
+  .leg-bar { flex: 1; block-size: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .leg-bar span { display: block; block-size: 100%; inline-size: 0; background: var(--gold); transition: inline-size var(--dur); }
+  .leg-pct { font-family: var(--font-mono); font-size: .8em; color: var(--muted); min-inline-size: 3em; }
+  .leg-go { display: inline-flex; align-items: center; gap: 6px; margin-block-start: 8px; font-weight: 600; font-size: .92em; text-decoration: none; }
+  .leg-go:hover { text-decoration: underline; }
+
+  /* tools: grouped settings-style list */
+  .tools { position: sticky; inset-block-start: calc(var(--header-h) + 20px); }
+  @media (max-width: 960px) { .tools { position: static; } }
+  .tool-group + .tool-group { margin-block-start: 22px; }
+  .tool-group h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: .8em; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+  .tool-group ul { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--line); }
+  .tool-group li { margin: 0; border-block-end: 1px solid var(--line); }
+  .tool-group a { display: flex; align-items: center; gap: 14px; min-block-size: 56px; padding-block: 8px; text-decoration: none; color: var(--text); }
+  .tool-group a :global(.tool-icon) { color: var(--navy); flex: none; }
+  .tool-text { display: grid; flex: 1; min-inline-size: 0; }
+  .tool-text strong { font-size: .98em; }
+  .tool-text small { font-size: .8em; color: var(--muted); }
+  .tool-group a :global(.tool-arrow) { color: var(--muted); flex: none; transition: transform var(--dur); }
+  .tool-group a:hover strong { color: var(--blue); }
+  .tool-group a:hover :global(.tool-arrow) { transform: translateX(-3px); }
 </style>
 <script>
   import { load } from '../lib/progress';
   const p = load();
-  document.querySelectorAll<HTMLElement>('[data-chapter-card]').forEach((card) => {
-    const nums = card.dataset.sections!.split(',');
-    const pct = Math.round((nums.filter((n) => p.sections[n]).length / nums.length) * 100);
-    card.querySelector<HTMLElement>('[data-meter]')!.style.inlineSize = `${pct}%`;
-    card.querySelector('[data-pct]')!.textContent = String(pct);
+  let current = -1;
+  document.querySelectorAll<HTMLElement>('.leg').forEach((leg, i) => {
+    const nums = leg.dataset.sections!.split(',');
+    const ids = leg.dataset.ids!.split(',');
+    const done = nums.filter((n) => p.sections[n]).length;
+    const pct = Math.round((done / nums.length) * 100);
+    leg.querySelector<HTMLElement>('[data-meter]')!.style.inlineSize = `${pct}%`;
+    leg.querySelector('[data-pct]')!.textContent = String(pct);
+    leg.classList.toggle('done', done === nums.length);
+    leg.classList.toggle('started', done > 0 && done < nums.length);
+    const stop = document.querySelector(`[data-stop="${i + 1}"]`);
+    stop?.classList.toggle('done', done === nums.length);
+    if (done < nums.length && current === -1) current = i;
+    const next = nums.findIndex((n) => !p.sections[n]);
+    if (done > 0 && next !== -1) {
+      const go = leg.querySelector<HTMLAnchorElement>('[data-go]')!;
+      go.href = `${go.getAttribute('href')}#${ids[next]}`;
+      go.querySelector('[data-go-label]')!.innerHTML = `تابع من القسم <bdi dir="ltr">${nums[next]}</bdi>`;
+    }
   });
+  if (current !== -1) document.querySelector(`[data-stop="${current + 1}"]`)?.classList.add('here');
   if (p.last) {
     const a = document.querySelector<HTMLAnchorElement>('[data-continue]')!;
     a.href = p.last.href;
+    a.querySelector('[data-continue-title]')!.textContent = p.last.title;
     a.hidden = false;
-    const t = document.querySelector<HTMLElement>('[data-continue-title]')!;
-    t.textContent = `آخر موضع: ${p.last.title}`;
-    t.hidden = false;
   }
 </script>

@@ -8,6 +8,7 @@ import { parseInline } from '../../../lib/parser/inline';
 import { PART_LABEL, type PublicQuestion, type Ref } from '../../../lib/exam-types';
 import type { Key } from '../../../lib/exam-key';
 import { update } from '../../../lib/progress';
+import { NOUNS, formatCount } from '../../../lib/arabic';
 
 type Part = PublicQuestion['part'];
 type Mode = 'practice' | 'simulation';
@@ -366,13 +367,13 @@ export default function Exam({ questions, sections, base }: Props) {
           {mode === 'simulation' && (
             <label className="ex-check">المدة
               <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-                {[30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} دقيقة</option>)}
+                {[30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{formatCount(m, NOUNS.minute)}</option>)}
               </select>
             </label>
           )}
         </div>
         <button type="button" className="btn btn-primary" onClick={start} disabled={count === 0}>
-          <Play {...icon} />ابدأ ({count} {count === 1 ? 'سؤال' : 'سؤالًا'})
+          <Play {...icon} />ابدأ ({formatCount(count, NOUNS.question)})
         </button>
       </section>
     );

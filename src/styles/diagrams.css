@@ -1,0 +1,86 @@
+/*
+ * Redrawn diagrams (src/components/diagrams): HTML + token colours, so they follow light/dark mode.
+ * Each node takes its box colours through --bd / --bg. Logical properties only.
+ */
+.dg { margin: 1.6em 0 .4em; padding-block: 18px; border-block: 1px solid var(--line); }
+.dg-title { margin: 0; text-align: center; font-weight: 700; font-size: 1.15em; color: var(--navy); }
+.dg-sub { margin: 2px 0 0; text-align: center; font-size: .88em; color: var(--muted); }
+.dg ol, .dg ul { list-style: none; padding: 0; margin: 0; }
+.dg li { margin: 0; }
+.dg-node {
+  display: grid; justify-items: center; align-content: center; gap: 2px; text-align: center;
+  border: 2px solid var(--bd); border-radius: 12px; padding: 10px 12px; line-height: 1.6;
+}
+/* --bg on a node is its box background (custom properties are scoped, so the page is not affected) */
+.dg-node { background: var(--bg); }
+.dg-node strong { color: var(--text); font-size: .98em; }
+.dg-en { font-family: var(--font-en); font-size: .82em; color: var(--term-ink); }
+.dg-note { font-size: .8em; color: var(--muted); }
+
+/* l1_road: a row of stations joined by arrows (start side first) */
+.dg-road ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px; margin-block-start: 16px; }
+.dg-road li { position: relative; }
+.dg-road li:not(:last-child)::after {
+  content: "←"; position: absolute; inset-inline-end: -24px; inset-block-start: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 1.2em;
+}
+@media (max-width: 760px) {
+  .dg-road ol { grid-template-columns: 1fr; gap: 26px; max-inline-size: 340px; margin-inline: auto; }
+  .dg-road li:not(:last-child)::after { content: "↓"; inset-inline-end: 50%; inset-block-start: auto; inset-block-end: -24px; transform: translateX(50%); }
+}
+
+/* pyramid: widening levels, the functions underneath, and the side notes */
+.dg-pyr-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-block-start: 14px; }
+.dg-pyr { display: grid; gap: 10px; justify-items: center; }
+.dg-level { inline-size: var(--w); }
+.dg-funcs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.dg-funcs .dg-node { padding: 4px 12px; font-size: .85em; border-radius: 10px; }
+.dg-pyr-side { display: grid; gap: 6px; justify-items: center; }
+.dg-pyr-side .dg-node { display: block; text-align: start; margin: 0; font-size: .9em; }
+.dg-arrow-v { color: var(--muted); font-size: 1.4em; line-height: 1; }
+@media (max-width: 760px) { .dg-pyr-grid { grid-template-columns: 1fr; } .dg-level { inline-size: 100%; } }
+
+/* transition: 2 × 2 */
+.dg-ways ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-block-start: 14px; }
+@media (max-width: 640px) { .dg-ways ul { grid-template-columns: 1fr; } }
+
+/* pm triangle */
+.dg-tri-stage { position: relative; inline-size: min(100%, 460px); aspect-ratio: 100 / 86; margin: 16px auto 70px; }
+.dg-tri-stage svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.dg-tri-stage path { fill: color-mix(in srgb, var(--blue) 10%, transparent); stroke: var(--navy); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dg-tri-center { position: absolute; inset-inline: 20%; inset-block-start: 52%; display: grid; justify-items: center; text-align: center; }
+.dg-tri-center strong { color: var(--text); }
+.dg-tri-v { position: absolute; min-inline-size: 96px; }
+.dg-tri-scope { inset-block-start: -4%; inset-inline-start: 50%; transform: translate(50%, 0); }
+.dg-tri-time { inset-block-end: -18%; inset-inline-start: -4%; }
+.dg-tri-res { inset-block-end: -18%; inset-inline-end: -4%; }
+
+/* ERPLC cycle: five phases around a ring */
+.dg-cycle-stage { position: relative; inline-size: min(100%, 560px); aspect-ratio: 1; margin: 8px auto 0; }
+.dg-ring { position: absolute; inset: 8%; inline-size: 84%; block-size: 84%; overflow: visible; }
+.dg-ring circle { fill: none; stroke: var(--line); stroke-width: .8; stroke-dasharray: 2 2; }
+.dg-ring .dg-tick { stroke: none; }
+.dg-ring marker path { fill: var(--muted); }
+.dg-cycle-center { position: absolute; inset-inline: 30%; inset-block-start: 44%; margin: 0; text-align: center; font-size: .85em; color: var(--muted); }
+.dg-phase { position: absolute; inline-size: 30%; transform: translate(50%, -50%); padding: 8px; }
+.dg-phase strong { font-size: .9em; }
+/* RTL: inset-inline-start is measured from the right; centre = (100 − x)% + half the width */
+.dg-p1 { inset-inline-start: 50%; inset-block-start: 18%; }
+.dg-p2 { inset-inline-start: 80.3%; inset-block-start: 40.2%; }
+.dg-p3 { inset-inline-start: 68.7%; inset-block-start: 75.8%; }
+.dg-p4 { inset-inline-start: 31.3%; inset-block-start: 75.8%; }
+.dg-p5 { inset-inline-start: 19.7%; inset-block-start: 40.2%; }
+@media (max-width: 640px) {
+  .dg-cycle-stage { aspect-ratio: auto; }
+  .dg-ring { display: none; }
+  .dg-cycle-stage ol { display: grid; gap: 22px; max-inline-size: 320px; margin-inline: auto; }
+  .dg-phase { position: relative; inset: auto !important; inline-size: auto; transform: none; }
+  .dg-phase:not(:last-child)::after { content: "↓"; position: absolute; inset-block-end: -22px; color: var(--muted); }
+  .dg-cycle-center { position: static; margin-block-start: 14px; }
+  .dg-cycle-center::before { content: "↺ "; }
+}
+
+/* the original image stays one click away */
+.dg-orig { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .82em; color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: zoom-in; }
+.dg-orig:hover { color: var(--blue); }
+@media print { .dg-orig { display: none; } }

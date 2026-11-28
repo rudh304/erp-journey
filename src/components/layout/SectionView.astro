@@ -4,6 +4,7 @@ import Inlines from '../content/Inlines.astro';
 import Icon from '../Icon.astro';
 import type { Section } from '../../lib/parser/types';
 import { SECTION_ICONS } from '../../data/section-icons';
+import { isolateLtr } from '../../lib/parser/inline';
 
 interface Props {
   section: Section;
@@ -13,7 +14,7 @@ interface Props {
 const { section, prev, next } = Astro.props;
 const icon = section.num ? SECTION_ICONS[section.num] : undefined;
 ---
-<section class="section" id={section.id} data-sec={section.num} data-title={`${section.num} ${section.titleRaw.replace(/\*\*|\{\{|\}\}/g, '')}`} aria-labelledby={`${section.id}-t`}>
+<section class="section" id={section.id} data-sec={section.num} data-title={isolateLtr(`${section.num} ${section.titleRaw}`)} aria-labelledby={`${section.id}-t`}>
   <h2 class="section-title" id={`${section.id}-t`}>
     {section.num && <span class="section-num">{section.num}</span>}
     {icon && <span class="section-icon"><Icon name={icon} size={24} /></span>}

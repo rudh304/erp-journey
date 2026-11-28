@@ -2,6 +2,7 @@
 import Icon from '../Icon.astro';
 import Inlines from '../content/Inlines.astro';
 import { splitLtr } from '../../lib/parser/inline';
+import { NOUNS, formatCount } from '../../lib/arabic';
 import StoryBadge from './StoryBadge.astro';
 import type { Mission } from '../../data/missions';
 import type { Section } from '../../lib/parser/types';
@@ -18,7 +19,7 @@ const nums = sections.map((s) => s.num).join(',');
   </div>
   <p><Inlines nodes={splitLtr(mission.report)} /></p>
   <div class="mr-stats">
-    <div class="mr-stat"><strong data-done-count>0</strong><span>من {sections.length} قسمًا أنهيتها</span></div>
+    <div class="mr-stat"><strong data-done-count>0</strong><span>من {formatCount(sections.length, NOUNS.section)} أنهيتها</span></div>
     <div class="mr-stat"><strong data-decision-count>0</strong><span>نقاط قرار اتخذتها</span></div>
   </div>
   <div class="mr-badge" data-badge>
@@ -34,14 +35,15 @@ const nums = sections.map((s) => s.num).join(',');
   </div>
 </section>
 <style>
-  .mission-report { max-width: var(--measure); background: var(--summary-bg); border: 1px solid var(--line); border-inline-start: 5px solid var(--gold); border-radius: 16px; padding: 18px 22px; margin-block: 32px; }
+  .mission-report { max-width: var(--measure); border-block: 3px solid var(--gold); border-block-end: 1px solid var(--line); padding-block: 18px; margin-block: 40px 32px; }
   .mb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .mb-head h2 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-h4); margin: 0; }
-  .mr-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 12px; }
-  .mr-stat { display: flex; align-items: baseline; gap: 8px; background: var(--surface); border-radius: 10px; padding: 8px 14px; }
+  .mr-stats { display: flex; gap: 28px; flex-wrap: wrap; margin-block: 14px; }
+  .mr-stat { display: flex; align-items: baseline; gap: 8px; }
   .mr-stat strong { font-family: var(--font-mono); font-size: 1.4em; color: var(--navy); }
-  .mr-badge { display: flex; gap: 12px; align-items: center; background: var(--surface); border-radius: 12px; padding: 10px 14px; opacity: .65; filter: grayscale(1); }
-  .mr-badge.earned { opacity: 1; filter: none; outline: 2px solid var(--gold); }
+  .mr-badge { display: flex; gap: 14px; align-items: center; opacity: .65; filter: grayscale(1); }
+  .mr-badge.earned { opacity: 1; filter: none; }
+  .mr-badge.earned .mr-badge-icon { background: var(--gold); color: var(--on-gold); }
   .mr-badge div { display: grid; }
   .mr-badge span[data-badge-state] { font-size: .85em; color: var(--muted); }
   .mr-badge-icon { display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 50%; background: color-mix(in srgb, var(--gold) 20%, var(--surface)); color: var(--accent-ink); }

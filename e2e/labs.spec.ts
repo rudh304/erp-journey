@@ -28,6 +28,9 @@ test('MRP II lab: 4,645 + 810 = 5,455 and the four alternatives', async ({ page 
   await page.getByRole('radio', { name: /تأجيل 3 مكاتب/ }).click();
   await expect(page.locator('.alt-out')).toContainText('عدم تحمل تكلفة إضافية');
   await expect(page.locator('.alt-out')).toContainText('يتأخر 3 مكاتب');
+  // number agreement in computed text (REDESIGN 1.3)
+  await expect(page.locator('#m2c2')).toContainText('15 مكتبًا');
+  await expect(page.locator('.financing')).toContainText('ريالًا');
   await page.getByRole('radio', { name: /Subcontracting/ }).click();
   await expect(page.locator('.alt-out')).toContainText('لا رقم في المقرر');
   await page.getByRole('radio', { name: /Overtime/ }).click();

@@ -3,14 +3,14 @@ import Tool from '../layouts/Tool.astro';
 import Icon from '../components/Icon.astro';
 import { BRANCHES, CENTER } from '../data/mindmap';
 import { allSections } from '../lib/content';
-import { splitLtr } from '../lib/parser/inline';
+import { isolateLtr, splitLtr } from '../lib/parser/inline';
 import Inlines from '../components/content/Inlines.astro';
 import { withBase } from '../lib/url';
 
 const secs = new Map(allSections().map((s) => [s.num!, s]));
 const link = (num: string) => {
   const s = secs.get(num)!;
-  return { href: withBase(`/chapter/${s.chapter}/#${s.id}`), num, title: s.titleRaw.replace(/\*\*/g, '') };
+  return { href: withBase(`/chapter/${s.chapter}/#${s.id}`), num, title: isolateLtr(s.titleRaw) };
 };
 const lectureLabel = { 1: 'م1', 2: 'م2', 3: 'م3' };
 // 3×3 grid: centre in the middle cell, branches around it (same arrangement as mindmap.png)
@@ -45,7 +45,7 @@ const pos = ['16.7,16.7', '50,16.7', '83.3,16.7', '16.7,50', '', '83.3,50', '16.
         <section class="mm-branch" data-color={b.color} id={`mm-${b.id}`} style={`--i:${i}`}>
           <h2>
             <button type="button" aria-expanded="false" aria-controls={`mm-${b.id}-p`}>
-              <span>{b.title} <span class="mm-lec">({lectureLabel[b.lecture]})</span></span>
+              <span>{isolateLtr(b.title)} <span class="mm-lec">({lectureLabel[b.lecture]})</span></span>
               <Icon name="ChevronDown" size={20} class="mm-chev" />
             </button>
           </h2>
@@ -74,10 +74,8 @@ const pos = ['16.7,16.7', '50,16.7', '83.3,16.7', '16.7,50', '', '83.3,50', '16.
   .mm > :not(svg) { position: relative; z-index: 1; }
   .mm-center {
     align-self: center; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
-    background: var(--navy); color: #fff; border-radius: 18px; padding: 26px 18px; box-shadow: var(--shadow);
+    background: var(--navy); color: var(--on-navy); border-radius: 18px; padding: 26px 18px; box-shadow: var(--shadow);
   }
-  :root[data-theme="dark"] .mm-center { color: #0F1620; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mm-center { color: #0F1620; } }
   .mm-center-t { font-family: var(--font-en); font-weight: 700; font-size: 2.2em; line-height: 1.2; }
   .mm-center-en { font-family: var(--font-en); font-size: .9em; opacity: .85; }
   .mm-center-ar { font-weight: 600; }

@@ -1,0 +1,35 @@
+---
+/** erplc_cycle.png redrawn: the five ERPLC phases as a continuous cycle. Text verbatim. */
+const phases = [
+  { ar: 'النطاق والالتزام', en: 'Scope & Commitment', box: 'term' },
+  { ar: 'التحليل والتصميم', en: 'Analysis & Design', box: 'compare' },
+  { ar: 'الاقتناء والتطوير', en: 'Acquisition & Development', box: 'link' },
+  { ar: 'التنفيذ', en: 'Implementation', box: 'example' },
+  { ar: 'التشغيل', en: 'Operation', box: 'exam' },
+];
+---
+<div class="dg dg-cycle">
+  <p class="dg-title">مراحل دورة حياة نظام <bdi dir="ltr">ERP (ERPLC)</bdi></p>
+  <div class="dg-cycle-stage">
+    <svg class="dg-ring" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><marker id="dg-arrowhead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" /></marker></defs>
+      <circle cx="50" cy="50" r="38" />
+      {/* arrowheads between the phases, counter-clockwise on screen (1 top → 2 → … → 5 → 1) */}
+      {[234, 162, 90, 18, 306].map((deg) => {
+        const r = (deg * Math.PI) / 180;
+        const x = 50 + 38 * Math.cos(r), y = 50 + 38 * Math.sin(r);
+        const dx = Math.sin(r), dy = -Math.cos(r);
+        return <path class="dg-tick" d={`M${(x - dx * 0.1).toFixed(2)} ${(y - dy * 0.1).toFixed(2)} L${(x + dx * 0.1).toFixed(2)} ${(y + dy * 0.1).toFixed(2)}`} marker-end="url(#dg-arrowhead)" />;
+      })}
+    </svg>
+    <p class="dg-cycle-center">دورة مستمرة:<br />التشغيل يبدأ دورة صيانة وتطوير جديدة</p>
+    <ol>
+      {phases.map((p, i) => (
+        <li class={`dg-node dg-phase dg-p${i + 1}`} style={`--bd:var(--${p.box}-bd);--bg:var(--${p.box}-bg)`}>
+          <strong><bdi dir="ltr">{i + 1}.</bdi> {p.ar}</strong>
+          <span class="dg-en" dir="ltr" lang="en">{p.en}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>

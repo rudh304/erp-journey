@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import { isolateLtr } from '../lib/parser/inline';
 // Preload the Arabic faces used above the fold, so text does not reflow when they swap in (CLS).
 import ar400 from '@fontsource/tajawal/files/tajawal-arabic-400-normal.woff2?url';
 import ar700 from '@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2?url';
@@ -22,16 +23,35 @@ const nav = [
   { href: '/exam', label: 'الاختبار', icon: 'ClipboardCheck', key: 'exam' },
   { href: '/progress', label: 'تقدّمي', icon: 'Trophy', key: 'progress' },
 ];
+// mobile (< 768px): bottom tab bar + a sheet with the remaining tools
+const tabs = [
+  { href: '/', label: 'الرئيسية', icon: 'House', key: 'home' },
+  { href: '/chapter/1', label: 'الفصول', icon: 'BookOpen', key: 'chapter' },
+  { href: '', label: 'الأدوات', icon: 'LayoutGrid', key: 'tools' },
+  { href: '/exam', label: 'الاختبار', icon: 'ClipboardCheck', key: 'exam' },
+  { href: '/progress', label: 'تقدّمي', icon: 'Trophy', key: 'progress' },
+];
+const tools = [
+  { href: '/intro', label: 'قبل أن تبدأ', icon: 'Compass', key: 'intro', desc: 'المقدمة ودليل الرحلة' },
+  { href: '/story', label: 'القصة والشخصيات', icon: 'MessagesSquare', key: 'story', desc: 'الفريق والخط الزمني' },
+  { href: '/map', label: 'الخريطة الذهنية', icon: 'Map', key: 'map', desc: 'المقرر كله في خريطة' },
+  { href: '/compare', label: 'المقارنات', icon: 'Scale', key: 'compare', desc: 'عشرون زوجًا يسهل الخلط بينها' },
+  { href: '/labs', label: 'المختبرات', icon: 'Calculator', key: 'labs', desc: 'MRP و MRP II ومحاكيات ERP' },
+  { href: '/glossary', label: 'القاموس', icon: 'Languages', key: 'glossary', desc: 'بحث بالعربية والإنجليزية' },
+  { href: '/flashcards', label: 'البطاقات', icon: 'Layers', key: 'flashcards', desc: 'أعرفها أم أراجعها؟' },
+  { href: '/review', label: 'المراجعة النهائية', icon: 'ListChecks', key: 'review', desc: 'كاملة أو سريعة' },
+];
+const toolKeys = tools.map((t) => t.key);
 ---
 <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="light dark" />
-    <title>{title} | مقرر ERP التفاعلي</title>
+    <title>{isolateLtr(`${title} | مقرر ERP التفاعلي`)}</title>
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline>
@@ -64,6 +84,38 @@ const nav = [
     <main id="main">
       <slot />
     </main>
+    <nav class="tabbar no-print" aria-label="التنقل الرئيسي (الجوال)">
+      {tabs.map((t) =>
+        t.key === 'tools' ? (
+          <button type="button" class="tab" data-sheet-open aria-haspopup="dialog" aria-controls="tools-sheet"
+            aria-current={toolKeys.includes(active ?? '') ? 'page' : undefined}>
+            <Icon name={t.icon} size={22} /><span>{t.label}</span>
+          </button>
+        ) : (
+          <a class="tab" href={`${base}${t.href}`} aria-current={active === t.key ? 'page' : undefined}>
+            <Icon name={t.icon} size={22} /><span>{t.label}</span>
+          </a>
+        ),
+      )}
+    </nav>
+    <dialog class="sheet" id="tools-sheet" aria-labelledby="sheet-t">
+      <div class="sheet-grip" data-sheet-grip aria-hidden="true"><span></span></div>
+      <div class="sheet-head">
+        <h2 id="sheet-t">الأدوات</h2>
+        <form method="dialog"><button class="btn icon-btn" aria-label="إغلاق"><Icon name="X" size={20} /></button></form>
+      </div>
+      <ul class="sheet-list">
+        {tools.map((t) => (
+          <li>
+            <a href={`${base}${t.href}`} aria-current={active === t.key ? 'page' : undefined}>
+              <span class="sheet-icon"><Icon name={t.icon} size={22} /></span>
+              <span class="sheet-text"><strong>{t.label}</strong><small>{t.desc}</small></span>
+              <Icon name="ChevronLeft" size={18} class="sheet-arrow" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </dialog>
     <dialog class="lightbox" aria-label="عرض المخطط مكبّرًا">
       <form method="dialog"><button class="btn icon-btn" aria-label="إغلاق"><Icon name="X" size={20} /></button></form>
       <img alt="" />
@@ -71,6 +123,7 @@ const nav = [
     <script>
       import '../scripts/theme';
       import '../scripts/page';
+      import '../scripts/tabbar';
     </script>
   </body>
 </html>

@@ -11,6 +11,7 @@
     "coverage": "astro build && tsx scripts/coverage-check.ts",
     "verify:exam": "tsx scripts/verify-exam-key.ts",
     "check:final": "tsx scripts/final-checks.ts",
+    "contrast": "tsx scripts/contrast.ts",
     "e2e": "playwright test",
     "shoot": "tsx scripts/shoot.ts http://localhost:4322 screenshots"
   },

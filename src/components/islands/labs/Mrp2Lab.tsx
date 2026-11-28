@@ -3,7 +3,8 @@ import { RotateCcw, CircleCheck, CircleAlert, Clock, Wallet, Truck } from 'lucid
 import { DEFAULT_PARTS, DEFAULT_WEEKS } from '../../../lib/labs/mrp';
 import { ALTERNATIVES, DEFAULT_RESOURCES, DEFAULT_UNIT_COST, alternativeOutcome, plan, type AlternativeId, type Resources } from '../../../lib/labs/mrp2';
 import { num } from '../../../lib/format';
-import { NumField, Table, Match, N, Calc } from './ui';
+import { NOUNS, countForm, formatCount } from '../../../lib/arabic';
+import { NumField, Table, Match, N, Calc, Count } from './ui';
 
 const icon = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -66,7 +67,7 @@ export default function Mrp2Lab() {
 
       {p.weeks.map((w) => (
         <section key={w.week} className="lab-panel" aria-labelledby={`m2c${w.week}`}>
-          <h2 id={`m2c${w.week}`}>فحص قدرة الأسبوع {w.week === 1 ? 'الأول' : 'الثاني'} ({w.desks} مكاتب)</h2>
+          <h2 id={`m2c${w.week}`}>فحص قدرة الأسبوع {w.week === 1 ? 'الأول' : 'الثاني'} (<Count v={w.desks} f={NOUNS.desk} />)</h2>
           <Table
             head={['المورد', 'طريقة الحساب', 'المطلوب', 'المتاح', w.ok ? 'النتيجة' : 'العجز']}
             rows={w.rows.map((x) => [
@@ -74,12 +75,12 @@ export default function Mrp2Lab() {
               <Calc>{x.formula}</Calc>,
               x.required,
               x.available,
-              x.shortage > 0 ? <strong className="bad"><N v={x.shortage} /> {x.key === 'desks' ? 'مكاتب' : 'ساعات'}</strong> : <span className="good">كافية</span>,
+              x.shortage > 0 ? <strong className="bad"><Count v={x.shortage} f={x.key === 'desks' ? NOUNS.desk : NOUNS.hour} /></strong> : <span className="good">كافية</span>,
             ])}
           />
           {w.ok
             ? <p className="lab-result is-ok">يمكن تنفيذ إنتاج هذا الأسبوع دون ساعات إضافية أو زيادة في الطاقة.</p>
-            : <p className="lab-result is-bad">الطاقة العادية لا تكفي إلا لإنتاج <N v={w.feasible} /> مكتبًا، بينما يطلب جدول الإنتاج <N v={w.desks} />. هذه المشكلة لا يكتشفها MRP وحده.</p>}
+            : <p className="lab-result is-bad">الطاقة العادية لا تكفي إلا لإنتاج <Count v={w.feasible} f={NOUNS.desk} />، بينما يطلب جدول الإنتاج <N v={w.desks} />. هذه المشكلة لا يكتشفها MRP وحده.</p>}
         </section>
       ))}
 
@@ -104,16 +105,16 @@ export default function Mrp2Lab() {
                   <div><dt>الأثر</dt><dd>{altInfo.impact}</dd></div>
                 </dl>
                 <div className="kpis">
-                  <div className="kpi"><Truck {...icon} /><span>موعد التسليم</span><strong className={outcome.onTime ? 'good' : 'bad'}>{outcome.onTime ? 'يُلتزم به' : `يتأخر ${outcome.deferredDesks} مكاتب`}</strong></div>
-                  <div className="kpi"><Wallet {...icon} /><span>التكلفة الإضافية</span><strong>{outcome.extraCost === null ? 'لا رقم في المقرر' : `${num(outcome.extraCost)} ريال`}</strong></div>
+                  <div className="kpi"><Truck {...icon} /><span>موعد التسليم</span><strong className={outcome.onTime ? 'good' : 'bad'}>{outcome.onTime ? 'يُلتزم به' : `يتأخر ${formatCount(outcome.deferredDesks, NOUNS.desk)}`}</strong></div>
+                  <div className="kpi"><Wallet {...icon} /><span>التكلفة الإضافية</span><strong>{outcome.extraCost === null ? 'لا رقم في المقرر' : formatCount(outcome.extraCost, NOUNS.riyal, num)}</strong></div>
                   {alt === 'postpone' && <div className="kpi"><Clock {...icon} /><span>الخطة</span><strong>{weeks[1] - outcome.deferredDesks} في الأسبوع 2، و{outcome.deferredDesks} في الأسبوع 3</strong></div>}
                 </div>
                 {alt === 'overtime' && outcome.ot && (
                   <>
                     <h3>الخطة المعدّلة</h3>
                     <Table head={['المورد', 'الوقت العادي', 'الوقت الإضافي', 'الإجمالي']} rows={[
-                      ['تشغيل الآلات', <><N v={r.machineCap} /> ساعة</>, <><N v={outcome.ot.machineHours} /> ساعات</>, <><N v={r.machineCap + outcome.ot.machineHours} /> ساعة</>],
-                      ['ساعات العمل', <><N v={r.laborCap} /> ساعة</>, <><N v={outcome.ot.laborHours} /> ساعات</>, <><N v={r.laborCap + outcome.ot.laborHours} /> ساعة</>],
+                      ['تشغيل الآلات', <Count v={r.machineCap} f={NOUNS.hour} />, <Count v={outcome.ot.machineHours} f={NOUNS.hour} />, <Count v={r.machineCap + outcome.ot.machineHours} f={NOUNS.hour} />],
+                      ['ساعات العمل', <Count v={r.laborCap} f={NOUNS.hour} />, <Count v={outcome.ot.laborHours} f={NOUNS.hour} />, <Count v={r.laborCap + outcome.ot.laborHours} f={NOUNS.hour} />],
                       ['عدد المكاتب', r.deskCap, p.weeks[1]?.shortDesks ?? 0, weeks[1]],
                     ]} />
                   </>
@@ -133,29 +134,29 @@ export default function Mrp2Lab() {
         <h3>تكلفة المواد الناقصة</h3>
         <Table head={['المكوّن', 'صافي الاحتياج', 'تكلفة الوحدة', 'التكلفة الإجمالية']}
           rows={[
-            ...p.materials.rows.map((m) => [m.name, m.net, <><N v={m.unit} frac={m.unit % 1 ? 2 : 0} /> ريال</>, <><N v={m.total} /> ريال</>]),
-            [<strong>إجمالي تكلفة المواد</strong>, '', '', <strong><N v={p.materials.total} /> ريال</strong>],
+            ...p.materials.rows.map((m) => [m.name, m.net, <Count v={m.unit} frac={m.unit % 1 ? 2 : 0} f={NOUNS.riyal} />, <Count v={m.total} f={NOUNS.riyal} />]),
+            [<strong>إجمالي تكلفة المواد</strong>, '', '', <strong><Count v={p.materials.total} f={NOUNS.riyal} /></strong>],
           ]} />
         <h3>تكلفة الطاقة والعمل الإضافي</h3>
         <Table head={['المورد الإضافي', 'الكمية', 'تكلفة الساعة', 'التكلفة']}
           rows={[
-            ['تشغيل الآلات الإضافي', <><N v={p.ot.machineHours} /> ساعات</>, <><N v={r.machineOtRate} /> ريال</>, <><N v={p.ot.machineCost} /> ريال</>],
-            ['ساعات العمل الإضافية', <><N v={p.ot.laborHours} /> ساعات</>, <><N v={r.laborOtRate} /> ريال</>, <><N v={p.ot.laborCost} /> ريال</>],
-            [<strong>إجمالي التكلفة الإضافية</strong>, '', '', <strong><N v={p.ot.total} /> ريال</strong>],
+            ['تشغيل الآلات الإضافي', <Count v={p.ot.machineHours} f={NOUNS.hour} />, <Count v={r.machineOtRate} f={NOUNS.riyal} />, <Count v={p.ot.machineCost} f={NOUNS.riyal} />],
+            ['ساعات العمل الإضافية', <Count v={p.ot.laborHours} f={NOUNS.hour} />, <Count v={r.laborOtRate} f={NOUNS.riyal} />, <Count v={p.ot.laborCost} f={NOUNS.riyal} />],
+            [<strong>إجمالي التكلفة الإضافية</strong>, '', '', <strong><Count v={p.ot.total} f={NOUNS.riyal} /></strong>],
           ]} />
         <div className="financing">
           <span>التمويل المطلوب للخطة المعدّلة</span>
           <Calc>{num(p.materials.total)} + {num(p.ot.total)} = {num(p.financing)}</Calc>
-          <span>ريال</span>
+          <span>{countForm(p.financing, NOUNS.riyal).noun}</span>
         </div>
         <h3>مخرجات MRP II</h3>
         <Table head={['المخرج', 'القرار']} rows={[
-          ['خطة شراء المواد', <>شراء المواد الناقصة بقيمة <N v={p.materials.total} /> ريال</>],
-          ['خطة الإنتاج', <>إنتاج <N v={weeks[0]} /> مكاتب في الأسبوع الأول و<N v={weeks[1]} /> في الثاني</>],
-          ['خطة الطاقة', <>إضافة <N v={p.ot.machineHours} /> ساعات تشغيل للآلات</>],
-          ['خطة العمالة', <>إضافة <N v={p.ot.laborHours} /> ساعات عمل</>],
-          ['خطة التكلفة', <>اعتماد <N v={p.ot.total} /> ريال تكلفة إضافية</>],
-          ['الخطة المالية', <>توفير <N v={p.financing} /> ريال</>],
+          ['خطة شراء المواد', <>شراء المواد الناقصة بقيمة <Count v={p.materials.total} f={NOUNS.riyal} /></>],
+          ['خطة الإنتاج', <>إنتاج <Count v={weeks[0]} f={NOUNS.desk} /> في الأسبوع الأول و<Count v={weeks[1]} f={NOUNS.desk} /> في الثاني</>],
+          ['خطة الطاقة', <>إضافة <Count v={p.ot.machineHours} f={NOUNS.hour} /> تشغيل للآلات</>],
+          ['خطة العمالة', <>إضافة <Count v={p.ot.laborHours} f={NOUNS.hour} /> عمل</>],
+          ['خطة التكلفة', <>اعتماد <Count v={p.ot.total} f={NOUNS.riyal} /> تكلفة إضافية</>],
+          ['الخطة المالية', <>توفير <Count v={p.financing} f={NOUNS.riyal} /></>],
           ['موعد التسليم', 'يمكن الالتزام بموعد العميل'],
         ]} />
       </section>

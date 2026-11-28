@@ -5,11 +5,12 @@ import Inlines from '../components/content/Inlines.astro';
 import Avatar from '../components/story/Avatar.astro';
 import StoryBadge from '../components/story/StoryBadge.astro';
 import Timeline from '../components/story/Timeline.astro';
-import { CHARACTERS } from '../data/characters';
+import { CHARACTERS, byId, type Character } from '../data/characters';
 import { MISSIONS } from '../data/missions';
 import { DECISIONS } from '../data/decisions';
 import { BOX_META } from '../data/boxes';
 import { getDoc } from '../lib/content';
+import { appearances } from '../lib/appearances';
 import { inlineText, splitLtr } from '../lib/parser/inline';
 import type { Block, BoxType } from '../lib/parser/types';
 import { withBase } from '../lib/url';
@@ -21,109 +22,241 @@ const boxes = (Object.entries(BOX_META) as [BoxType, (typeof BOX_META)[BoxType]]
   type, ...m,
   use: guide?.rows.find((r) => m.label.startsWith(inlineText(r[0])))?.[1],
 }));
-const firm = (org: string) => CHARACTERS.filter((c) => c.org.includes(org));
-const groups = [
-  { title: 'مكتب الاستشارات', people: CHARACTERS.filter((c) => c.org === 'مكتب الاستشارات') },
-  { title: 'شركة نماء للتجزئة', people: firm('نماء') },
-  { title: 'مصنع رِفد للأثاث المكتبي', people: firm('رِفد').filter((c) => c.id !== 'afaq') },
-  { title: 'العميل', people: CHARACTERS.filter((c) => c.id === 'afaq') },
-];
+
+const seen = appearances();
+const DEPTS = ['sami', 'fahad', 'noura', 'majed', 'layla', 'abeer', 'yousef'].map(byId);
+const secHref = (chapter: number, id: string) => withBase(`/chapter/${chapter}/#${id}`);
+const chapterName = { 1: 'الفصل الأول', 2: 'الفصل الثاني', 3: 'الفصل الثالث' } as Record<number, string>;
 ---
 <Tool title="الشخصيات والقصة" icon="MessagesSquare" kicker="القصة" active="story"
-  lead="تنضم متدربًا إلى مكتب استشارات، وترافق م. ريم في زيارة شركة نماء ثم مصنع رِفد. هؤلاء من ستقابلهم، وهذه محطات رحلتك.">
+  lead="تنضم متدربًا إلى مكتب استشارات، وترافق م. ريم في زيارة شركة نماء ثم مصنع رِفد. هذا فريق الرحلة، وهذه محطاتها.">
 
   <Timeline />
 
-  <section aria-labelledby="cast-t">
-    <div class="st-head"><h2 id="cast-t">الشخصيات</h2></div>
-    <p class="st-note"><Icon name="Info" size={16} />الأسماء والأدوار من المقدمة. أما «ما الذي يقلقه؟» فإضافة قصصية لتقريب الشخصية، وليست معلومة مقررة.</p>
-    {groups.map((g) => (
-      <>
-        <h3 class="st-group">{g.title}</h3>
-        <div class="cast">
-          {g.people.map((c) => (
-            <article class="person" style={`--who:${c.color}`}>
-              <div class="person-top">
-                <Avatar who={c} size={56} />
-                <div>
-                  <h4>{c.name}</h4>
-                  <p class="person-role"><Inlines nodes={splitLtr(c.role)} /></p>
-                </div>
-              </div>
-              <dl>
-                <div><dt>المؤسسة</dt><dd>{c.org}</dd></div>
-                <div><dt>أين تقابله</dt><dd>{c.where}</dd></div>
-                {c.worry && <div class="worry"><dt>ما الذي يقلقه؟ <StoryBadge /></dt><dd><Inlines nodes={splitLtr(c.worry)} /></dd></div>}
-              </dl>
-            </article>
+  <section class="st" aria-labelledby="cast-t">
+    <h2 id="cast-t">فريق الرحلة</h2>
+    <p class="st-note"><Icon name="MousePointerClick" size={16} />اضغط على أي شخصية لتعرف دورها، وما يقلقها، والأقسام التي تظهر فيها.</p>
+
+    <div class="org">
+      <section class="unit unit-namaa" aria-label="شركة نماء للتجزئة">
+        <h3><Icon name="Store" size={18} />شركة نماء للتجزئة</h3>
+        <ul class="tree"><li><button type="button" class="who" data-person="sultan" style={`--who:${byId('sultan').color}`}><Avatar who={byId('sultan')} size={44} /><span><strong>{byId('sultan').name}</strong><small>{byId('sultan').role}</small></span></button></li></ul>
+        <p class="unit-note">الفصل الأول</p>
+      </section>
+
+      <section class="unit unit-office" aria-label="مكتب الاستشارات">
+        <h3><Icon name="Briefcase" size={18} />مكتب الاستشارات</h3>
+        {['reem', 'you'].map((id) => {
+          const c = byId(id);
+          return <button type="button" class="who who-lg" data-person={id} style={`--who:${c.color}`}><Avatar who={c} size={56} /><span><strong>{c.name}</strong><small>{c.role}</small></span></button>;
+        })}
+      </section>
+
+      <section class="unit unit-rifd" aria-label="مصنع رِفد للأثاث المكتبي">
+        <h3><Icon name="Factory" size={18} />مصنع رِفد للأثاث المكتبي</h3>
+        <button type="button" class="who who-lg" data-person="khalid" style={`--who:${byId('khalid').color}`}><Avatar who={byId('khalid')} size={52} /><span><strong>{byId('khalid').name}</strong><small>{byId('khalid').role}</small></span></button>
+        <ul class="tree">
+          {DEPTS.map((c) => (
+            <li><button type="button" class="who" data-person={c.id} style={`--who:${c.color}`}><Avatar who={c} size={40} /><span><strong>{c.name}</strong><small>{c.role}</small></span></button></li>
           ))}
+        </ul>
+        <div class="client">
+          <span class="client-label">العميل</span>
+          <button type="button" class="who" data-person="afaq" style={`--who:${byId('afaq').color}`}><Avatar who={byId('afaq')} size={40} /><span><strong>{byId('afaq').name}</strong><small><Inlines nodes={splitLtr(byId('afaq').role)} /></small></span></button>
         </div>
-      </>
-    ))}
+      </section>
+    </div>
   </section>
 
-  <section aria-labelledby="missions-t">
-    <div class="st-head"><h2 id="missions-t">المهام ونقاط القرار</h2><StoryBadge /></div>
-    <div class="missions">
+  {CHARACTERS.map((c: Character) => {
+    const a = seen.get(c.id)!;
+    const byCh = [1, 2, 3].map((n) => ({ n, list: a.sections.filter((s) => s.chapter === n) })).filter((g) => g.list.length);
+    return (
+      <dialog class="drawer" id={`who-${c.id}`} aria-labelledby={`who-${c.id}-t`} style={`--who:${c.color}`}>
+        <div class="drawer-head">
+          <Avatar who={c} size={64} />
+          <div>
+            <h2 id={`who-${c.id}-t`}>{c.name}</h2>
+            <p><Inlines nodes={splitLtr(c.role)} /> · {c.org}</p>
+          </div>
+          <form method="dialog"><button class="btn icon-btn" aria-label="إغلاق"><Icon name="X" size={20} /></button></form>
+        </div>
+        {c.worry && (
+          <div class="drawer-block">
+            <h3>ما الذي يقلقه؟ <StoryBadge /></h3>
+            <p><Inlines nodes={splitLtr(c.worry)} /></p>
+          </div>
+        )}
+        <div class="drawer-block">
+          <h3>أين تقابله</h3>
+          <p>{c.where}</p>
+        </div>
+        {byCh.length > 0 && (
+          <div class="drawer-block">
+            <h3>الأقسام التي يظهر فيها</h3>
+            {byCh.map((g) => (
+              <>
+                <p class="drawer-ch">{chapterName[g.n]}</p>
+                <ul class="drawer-links">
+                  {g.list.map((s) => (
+                    <li><a href={secHref(s.chapter, s.id)}><bdi dir="ltr" class="drawer-num">{s.num}</bdi><span><Inlines nodes={splitLtr(s.title)} /></span></a></li>
+                  ))}
+                </ul>
+              </>
+            ))}
+          </div>
+        )}
+        {a.decisions.length > 0 && (
+          <div class="drawer-block">
+            <h3>نقاط القرار <StoryBadge /></h3>
+            <ul class="drawer-links">
+              {a.decisions.map((d) => (
+                <li><a href={secHref(d.chapter, `s-${d.after.replace('.', '-')}`)}><Icon name="GitFork" size={16} /><span><Inlines nodes={splitLtr(d.title)} /></span></a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </dialog>
+    );
+  })}
+
+  <section class="st" aria-labelledby="missions-t">
+    <h2 id="missions-t">المهام ونقاط القرار <StoryBadge /></h2>
+    <ol class="mlist">
       {MISSIONS.map((m) => (
-        <a class="mission" href={withBase(`/chapter/${m.chapter}/`)}>
-          <span class="m-icon"><Icon name={m.icon} size={24} /></span>
-          <span class="m-code">{m.code}</span>
-          <strong>{m.name}</strong>
-          <span class="m-place">{m.place}</span>
+        <li>
+          <a class="m-head" href={withBase(`/chapter/${m.chapter}/`)}>
+            <Icon name={m.icon} size={22} />
+            <span><span class="m-code">{m.code}</span> <strong>{m.name}</strong> <span class="m-place">· {m.place}</span></span>
+          </a>
           <ul>
             {DECISIONS.filter((d) => d.chapter === m.chapter).map((d) => (
               <li><Icon name="GitFork" size={14} /><Inlines nodes={splitLtr(d.title)} /> <span class="m-after">بعد <bdi dir="ltr">{d.after}</bdi></span></li>
             ))}
           </ul>
-        </a>
+        </li>
       ))}
-    </div>
+    </ol>
   </section>
 
-  <section aria-labelledby="boxes-t">
-    <div class="st-head"><h2 id="boxes-t">دليل المربعات الملوّنة</h2></div>
-    <div class="boxes-guide">
+  <section class="st" aria-labelledby="boxes-t">
+    <h2 id="boxes-t">دليل المربعات الملوّنة</h2>
+    <ul class="guide">
       {boxes.map((b) => (
-        <div class={`bg-item box-${b.type}`} style={`--bd:var(--${b.type}-bd);--bg:var(--${b.type}-bg);--ink:var(--${b.type}-ink)`}>
-          <span class="bg-icon"><Icon name={b.icon} size={20} /></span>
-          <div>
-            <strong>{b.label}</strong>
-            {b.use && <p><Inlines nodes={b.use} /></p>}
-          </div>
-        </div>
+        <li style={`--bd:var(--${b.type}-bd);--ink:var(--${b.type}-ink)`}>
+          <span class="guide-icon"><Icon name={b.icon} size={20} /></span>
+          <strong>{b.label}</strong>
+          <span class="guide-use">{b.use && <Inlines nodes={b.use} />}</span>
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
 </Tool>
 <style>
-  section { margin-block: 36px; }
-  .st-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .st-head h2 { margin: 0; font-size: var(--fs-h3); }
-  .st-note { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .88em; }
-  .st-group { font-size: 1em; color: var(--muted); margin-block: 20px 10px; }
-  .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .person { background: var(--surface); border: 1px solid var(--line); border-block-start: 4px solid var(--who); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
-  .person-top { display: flex; gap: 12px; align-items: center; }
-  .person h4 { margin: 0; font-size: 1.05em; }
-  .person-role { margin: 0; font-size: .85em; color: var(--muted); line-height: 1.6; }
-  .person dl { margin: 10px 0 0; display: grid; gap: 6px; font-size: .88em; }
-  .person dt { color: var(--muted); font-weight: 600; font-size: .9em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .person dd { margin: 0; }
-  .worry { background: var(--story-bg); border-radius: 8px; padding: 6px 10px; }
-  .missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-block-start: 14px; }
-  .mission { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); transition: border-color var(--dur); }
-  .mission:hover { border-color: var(--blue); }
-  .m-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; background: var(--surface-2); color: var(--navy); margin-block-end: 6px; }
-  .m-code { font-size: .82em; font-weight: 600; color: var(--accent-ink); }
+  .st { margin-block: 40px; }
+  .st > h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: var(--fs-h3); margin: 0 0 6px; }
+  .st-note { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .88em; margin-block: 0 18px; }
+
+  /* team chart: نماء | المكتب | رِفد, joined by dashed lines */
+  .org { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 56px; align-items: start; }
+  .unit { position: relative; }
+  .unit h3 { display: flex; align-items: center; gap: 6px; font-size: .9em; color: var(--muted); margin: 0 0 12px; padding-block-end: 8px; border-block-end: 2px solid var(--line); }
+  .unit h3 :global(svg) { color: var(--accent-ink); }
+  .unit-office h3 { border-color: var(--gold); }
+  /* links from the office to each company */
+  .unit-office::before, .unit-office::after {
+    content: ""; position: absolute; inset-block-start: 76px; inline-size: 56px;
+    border-block-start: 2px dashed color-mix(in srgb, var(--gold) 70%, var(--line));
+  }
+  .unit-office::before { inset-inline-start: -56px; }
+  .unit-office::after { inset-inline-end: -56px; }
+  .unit-note { color: var(--muted); font-size: .8em; margin: 8px 0 0; }
+
+  .who {
+    all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px;
+    inline-size: 100%; padding: 6px 8px; border-radius: 12px; transition: background var(--dur);
+  }
+  .who:hover { background: color-mix(in srgb, var(--who) 10%, transparent); }
+  .who:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .who > span:last-child { display: grid; min-inline-size: 0; }
+  .who strong { color: var(--text); font-size: .95em; }
+  .who:hover strong { color: var(--who); }
+  .who small { color: var(--muted); font-size: .78em; line-height: 1.5; }
+  .who-lg strong { font-size: 1.05em; }
+  .unit-office .who + .who { margin-block-start: 8px; }
+
+  /* departments hang from the general manager */
+  ul.tree { list-style: none; padding: 0; margin: 6px 0 0; padding-inline-start: 22px; border-inline-start: 2px solid var(--line); margin-inline-start: 26px; }
+  .unit-namaa ul.tree { border: 0; padding: 0; margin: 0; }
+  ul.tree li { position: relative; margin: 0; }
+  .unit-rifd ul.tree { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .unit-rifd ul.tree li::before {
+    content: ""; position: absolute; inset-inline-start: -22px; inset-block-start: 50%; inline-size: 18px; border-block-start: 2px solid var(--line);
+  }
+  .unit-rifd ul.tree li:nth-child(even)::before { display: none; }
+  .client { margin-block-start: 16px; padding-block-start: 10px; border-block-start: 1px dashed var(--line); }
+  .client-label { font-size: .75em; font-weight: 700; color: var(--muted); }
+
+  @media (max-width: 960px) {
+    .org { grid-template-columns: 1fr; gap: 28px; }
+    .unit-office { order: -1; }
+    .unit-office::before { inset-block-start: auto; inset-block-end: -28px; inset-inline-start: 34px; inline-size: 0; block-size: 28px; border-block-start: 0; border-inline-start: 2px dashed color-mix(in srgb, var(--gold) 70%, var(--line)); }
+    .unit-office::after { display: none; }
+  }
+  @media (max-width: 520px) { .unit-rifd ul.tree { grid-template-columns: 1fr; } .unit-rifd ul.tree li:nth-child(even)::before { display: block; } }
+
+  /* side drawer */
+  dialog.drawer {
+    position: fixed; inset-block: 0; inset-inline-end: 0; inset-inline-start: auto; margin: 0;
+    block-size: 100dvh; max-block-size: none; inline-size: min(440px, 92vw); max-inline-size: none;
+    border: 0; border-inline-start: 4px solid var(--who); padding: 20px 22px 40px; overflow-y: auto;
+    background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  }
+  dialog.drawer[open] { animation: drawer-in var(--dur) ease-out; }
+  @keyframes drawer-in { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  dialog.drawer::backdrop { background: var(--scrim); }
+  .drawer-head { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding-block-end: 14px; border-block-end: 1px solid var(--line); }
+  .drawer-head h2 { margin: 0; font-size: var(--fs-h4); color: var(--text); }
+  .drawer-head p { margin: 0; font-size: .85em; color: var(--muted); }
+  .drawer-block { padding-block: 14px; border-block-end: 1px solid var(--line); }
+  .drawer-block h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .85em; color: var(--muted); margin: 0 0 6px; }
+  .drawer-block > p { margin: 0; }
+  .drawer-ch { font-size: .78em; font-weight: 700; color: var(--accent-ink); margin: 10px 0 2px; }
+  ul.drawer-links { list-style: none; padding: 0; margin: 0; }
+  ul.drawer-links li { margin: 0; }
+  .drawer-links a { display: flex; gap: 10px; align-items: baseline; padding-block: 5px; text-decoration: none; color: var(--text); font-size: .92em; }
+  .drawer-links a:hover { color: var(--blue); }
+  .drawer-links :global(svg) { color: var(--story-ink); flex: none; align-self: center; }
+  .drawer-num { font-family: var(--font-mono); font-size: .9em; color: var(--accent-ink); min-inline-size: 2.8em; }
+
+  /* missions and decisions: a plain outline */
+  ol.mlist { list-style: none; padding: 0; margin: 12px 0 0; border-block-start: 1px solid var(--line); }
+  ol.mlist > li { margin: 0; padding-block: 14px; border-block-end: 1px solid var(--line); }
+  .m-head { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .m-head :global(svg) { color: var(--navy); flex: none; }
+  .m-head:hover strong { color: var(--blue); }
+  .m-code { font-size: .85em; font-weight: 600; color: var(--accent-ink); }
   .m-place { font-size: .85em; color: var(--muted); }
-  .mission ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-size: .86em; }
-  .mission li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .mission li :global(svg) { color: var(--story-ink); flex: none; }
+  ol.mlist ul { list-style: none; padding: 0; margin: 8px 0 0; padding-inline-start: 32px; display: grid; gap: 4px; font-size: .9em; }
+  ol.mlist ul li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0; }
+  ol.mlist ul :global(svg) { color: var(--story-ink); flex: none; }
   .m-after { color: var(--muted); font-size: .9em; }
-  .boxes-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin-block-start: 14px; }
-  .bg-item { display: flex; gap: 10px; align-items: flex-start; background: var(--bg); border-inline-start: 5px solid var(--bd); border-radius: 10px; padding: 10px 14px; }
-  .bg-icon { color: var(--ink); padding-block-start: 3px; }
-  .bg-item strong { color: var(--ink); }
-  .bg-item p { margin: 2px 0 0; font-size: .88em; }
+
+  /* box guide: one line per box, its colour as a short bar */
+  ul.guide { list-style: none; padding: 0; margin: 12px 0 0; border-block-start: 1px solid var(--line); }
+  ul.guide li { display: grid; grid-template-columns: 28px minmax(0, 14em) minmax(0, 1fr); gap: 12px; align-items: baseline; padding-block: 10px; border-block-end: 1px solid var(--line); margin: 0; }
+  .guide-icon { color: var(--ink); align-self: center; display: grid; place-items: center; border-inline-start: 4px solid var(--bd); padding-inline-start: 6px; }
+  ul.guide strong { color: var(--ink); font-size: .95em; }
+  .guide-use { font-size: .9em; color: var(--muted); }
+  @media (max-width: 640px) { ul.guide li { grid-template-columns: 28px 1fr; } .guide-use { grid-column: 2; } }
 </style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-person]').forEach((b) => {
+    const d = document.getElementById(`who-${b.dataset.person}`) as HTMLDialogElement | null;
+    if (!d) return;
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', () => d.showModal());
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.addEventListener('close', () => b.focus());
+  });
+</script>

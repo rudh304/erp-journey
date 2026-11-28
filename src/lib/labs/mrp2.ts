@@ -2,6 +2,7 @@
  * MRP II for the RF-101 order (section 2.20). Pure functions, unit-tested against the content.
  */
 import { DEFAULT_PARTS, DEFAULT_WEEKS, runMrp, type Part } from './mrp';
+import { NOUNS, formatCount } from '../arabic';
 
 export interface Resources {
   machinePerDesk: number; // 1.5 h
@@ -31,7 +32,7 @@ export function capacity(desks: number, r: Resources = DEFAULT_RESOURCES, week =
   const rows: CapacityRow[] = [
     { key: 'machine', label: 'ساعات تشغيل الآلات', formula: `${r.machinePerDesk} × ${desks}`, required: r.machinePerDesk * desks, available: r.machineCap, shortage: 0 },
     { key: 'labor', label: 'ساعات العمل', formula: `${r.laborPerDesk} × ${desks}`, required: r.laborPerDesk * desks, available: r.laborCap, shortage: 0 },
-    { key: 'desks', label: 'الطاقة الإنتاجية', formula: `${desks} مكاتب`, required: desks, available: r.deskCap, shortage: 0 },
+    { key: 'desks', label: 'الطاقة الإنتاجية', formula: formatCount(desks, NOUNS.desk), required: desks, available: r.deskCap, shortage: 0 },
   ];
   rows.forEach((x) => (x.shortage = round(Math.max(0, x.required - x.available))));
   const feasible = Math.min(Math.floor(r.machineCap / r.machinePerDesk), Math.floor(r.laborCap / r.laborPerDesk), r.deskCap);

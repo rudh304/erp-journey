@@ -1,0 +1,23 @@
+---
+/** l1_road.png redrawn: five stations from the problem to the value. Text copied verbatim from the image. */
+const stops = [
+  { ar: 'الأنظمة المنفصلة', en: 'Siloed Systems', role: 'المشكلة', box: 'exam' },
+  { ar: 'التكامل', en: 'Integration', role: 'الحل المطلوب', box: 'analogy' },
+  { ar: 'نظام المؤسسة', en: 'ERP System', role: 'الأداة', box: 'term' },
+  { ar: 'العمليات', en: 'BPM & BPR', role: 'طريقة العمل', box: 'compare' },
+  { ar: 'القيمة الاستراتيجية', en: 'Strategic Value', role: 'النتيجة', box: 'example' },
+];
+---
+<div class="dg dg-road">
+  <p class="dg-title">خريطة طريق المحاضرة الأولى</p>
+  <p class="dg-sub">من المشكلة إلى القيمة: كل محطة تمهّد للتي بعدها</p>
+  <ol>
+    {stops.map((s) => (
+      <li class="dg-node" style={`--bd:var(--${s.box}-bd);--bg:var(--${s.box}-bg)`}>
+        <strong>{s.ar}</strong>
+        <span class="dg-en" dir="ltr" lang="en">{s.en}</span>
+        <span class="dg-note">{s.role}</span>
+      </li>
+    ))}
+  </ol>
+</div>

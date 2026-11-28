@@ -1,28 +1,58 @@
 ---
 import Tool from '../../layouts/Tool.astro';
 import Icon from '../../components/Icon.astro';
+import LabPreview from '../../components/story/LabPreview.astro';
 import { LABS } from '../../data/labs';
 import { withBase } from '../../lib/url';
+import Inlines from '../../components/content/Inlines.astro';
+import { splitLtr } from '../../lib/parser/inline';
 ---
 <Tool title="المختبرات التفاعلية" icon="Calculator" kicker="المختبرات" active="labs"
-  lead="جرّب المفاهيم بيدك. عند القيم الافتراضية تُطابق نتائج المختبرات أرقام المحتوى حرفيًا، وعند تغييرها ترى سيناريو «ماذا لو» من عندك.">
-  <div class="cards">
+  lead="جرّب المفاهيم بيدك، بترتيب المقرر. عند القيم الافتراضية تُطابق نتائج المختبرات أرقام المحتوى حرفيًا، وعند تغييرها ترى سيناريو «ماذا لو» من عندك.">
+  <ol class="bench">
     {LABS.map((l) => (
-      <a class="card" href={withBase(`/labs/${l.slug}/`)}>
-        <span class="card-icon"><Icon name={l.icon} size={24} /></span>
-        <span class="card-kicker">القسم <bdi dir="ltr">{l.section}</bdi></span>
-        <span class="card-title">{l.title}</span>
-        <span class="card-meta">{l.desc}</span>
-      </a>
+      <li>
+        <a href={withBase(`/labs/${l.slug}/`)}>
+          <span class="bench-num"><span class="bench-sec" dir="ltr">{l.section}</span><span class="bench-sec-l">القسم</span></span>
+          <span class="bench-text">
+            <strong><Icon name={l.icon} size={20} /><Inlines nodes={splitLtr(l.title)} /></strong>
+            <span class="bench-desc"><Inlines nodes={splitLtr(l.desc)} /></span>
+            <span class="bench-go">افتح المختبر<Icon name="ArrowLeft" size={16} /></span>
+          </span>
+          <span class="bench-pv"><LabPreview slug={l.slug} /></span>
+        </a>
+      </li>
     ))}
-  </div>
+  </ol>
 </Tool>
 <style>
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-  .card { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); transition: border-color var(--dur), transform var(--dur); }
-  .card:hover { border-color: var(--blue); transform: translateY(-2px); }
-  .card-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; background: var(--surface-2); color: var(--navy); margin-block-end: 6px; }
-  .card-kicker { font-size: .82em; font-weight: 600; color: var(--accent-ink); }
-  .card-title { font-weight: 700; }
-  .card-meta { font-size: .88em; color: var(--muted); line-height: 1.7; }
+  /* one wide row per lab, in course order, joined by a dotted line through the section numbers */
+  ol.bench { list-style: none; padding: 0; margin: 8px 0 0; position: relative; border-block-start: 1px solid var(--line); }
+  ol.bench::before {
+    content: ""; position: absolute; inset-block: 40px 40px; inset-inline-start: 44px;
+    border-inline-start: 2px dotted color-mix(in srgb, var(--gold) 70%, var(--line));
+  }
+  .bench li { margin: 0; border-block-end: 1px solid var(--line); }
+  .bench a {
+    display: grid; grid-template-columns: 90px minmax(0, 1fr) 180px; gap: 24px; align-items: center;
+    padding-block: 22px; text-decoration: none; color: var(--text); transition: background var(--dur);
+  }
+  .bench a:hover { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+  .bench a:hover strong { color: var(--blue); }
+  .bench-num { position: relative; z-index: 1; display: grid; justify-items: center; background: var(--bg); padding-block: 6px; }
+  .bench a:hover .bench-num { background: transparent; }
+  .bench-sec { font-family: var(--font-mono); font-size: 1.8em; font-weight: 600; color: var(--accent-ink); line-height: 1.1; }
+  .bench-sec-l { font-size: .72em; color: var(--muted); }
+  .bench-text { display: grid; gap: 4px; }
+  .bench-text strong { display: flex; align-items: center; gap: 8px; font-size: 1.1em; }
+  .bench-text strong :global(svg) { color: var(--navy); flex: none; }
+  .bench-desc { color: var(--muted); font-size: .92em; line-height: 1.8; }
+  .bench-go { display: inline-flex; align-items: center; gap: 6px; font-size: .88em; font-weight: 600; color: var(--blue); }
+  .bench-pv { justify-self: end; inline-size: 100%; }
+  @media (max-width: 720px) {
+    ol.bench::before { inset-inline-start: 28px; }
+    .bench a { grid-template-columns: 58px minmax(0, 1fr); gap: 14px; padding-block: 18px; }
+    .bench-sec { font-size: 1.3em; }
+    .bench-pv { grid-column: 2; justify-self: start; max-inline-size: 150px; }
+  }
 </style>

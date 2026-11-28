@@ -1,0 +1,32 @@
+---
+/** pyramid.png redrawn: three management levels, the functions beneath, and how information changes. Text verbatim. */
+const levels = [
+  { ar: 'التخطيط الاستراتيجي', en: 'Strategic Planning', note: 'قرارات غير مهيكلة • مثل دخول سوق جديد', box: 'compare' },
+  { ar: 'الرقابة الإدارية (الإدارة الوسطى)', en: 'Management Control', note: 'قرارات شبه مهيكلة • رقابة وتحليل لتحسين الأداء', box: 'term' },
+  { ar: 'الرقابة التشغيلية', en: 'Operational Control', note: 'قرارات مهيكلة • تجهيز طلب، تسجيل دفعة', box: 'link' },
+];
+const functions = ['المالية', 'الموارد البشرية', 'المحاسبة', 'الإنتاج', 'التسويق'];
+---
+<div class="dg dg-pyramid">
+  <p class="dg-title">الهرم الإداري واحتياجات المعلومات</p>
+  <div class="dg-pyr-grid">
+    <div class="dg-pyr">
+      {levels.map((l, i) => (
+        <div class="dg-node dg-level" style={`--bd:var(--${l.box}-bd);--bg:var(--${l.box}-bg);--w:${62 + i * 19}%`}>
+          <strong>{l.ar}</strong>
+          <span class="dg-en" dir="ltr" lang="en">{l.en}</span>
+          <span class="dg-note">{l.note}</span>
+        </div>
+      ))}
+      <ul class="dg-funcs">
+        {functions.map((f) => <li class="dg-node" style="--bd:var(--example-bd);--bg:var(--example-bg)">{f}</li>)}
+      </ul>
+    </div>
+    <div class="dg-pyr-side">
+      <p class="dg-node" style="--bd:var(--compare-bd);--bg:var(--compare-bg)"><strong>أعلى الهرم:</strong> مؤقت، غير مجدول، ملخّص، غير متكرر، مستقبلي، خارجي، واسع النطاق</p>
+      <span class="dg-arrow-v" aria-hidden="true">↕</span>
+      <p class="dg-node" style="--bd:var(--link-bd);--bg:var(--link-bg)"><strong>أسفل الهرم:</strong> محدد مسبقًا، مجدول، مفصّل، متكرر، تاريخي، داخلي، ضيّق النطاق</p>
+      <p class="dg-sub">كلما صعدنا: تقل كمية التفاصيل وتزداد الجودة والتجميع والتحليل</p>
+    </div>
+  </div>
+</div>

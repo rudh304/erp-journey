@@ -91,3 +91,12 @@ export function inlineText(nodes: Inline[]): string {
 export function stripMarkup(s: string): string {
   return inlineText(parseInline(s));
 }
+
+/**
+ * Plain-text twin of splitLtr for places that cannot hold markup (<title>, attributes, aria labels,
+ * strings handed to islands): Latin runs are wrapped in Unicode isolates (LRI … PDI) so
+ * "MRP II" never turns into "II MRP" inside Arabic text.
+ */
+export function isolateLtr(s: string): string {
+  return splitLtr(stripMarkup(s)).map((n) => (n.t === 'ltr' ? `\u2066${n.v}\u2069` : inlineText([n]))).join('');
+}

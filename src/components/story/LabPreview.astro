@@ -1,0 +1,87 @@
+---
+/** Small, non-interactive SVG preview of each lab (decorative: the row's text says what the lab is). */
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+<svg class="lab-preview" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+  {slug === 'mrp' && (
+    <g>
+      {/* BOM tree: desk → top / legs / drawer unit (short) / packaging → body + handle */}
+      <path class="pv-line" d="M80 22 V34 M24 34 H136 M24 34 V44 M61 34 V44 M99 34 V44 M136 34 V44 M99 58 V66 M80 66 H118 M80 66 V74 M118 66 V74" />
+      <rect class="pv-node pv-strong" x="62" y="8" width="36" height="14" rx="4" />
+      <rect class="pv-node" x="12" y="44" width="24" height="14" rx="4" />
+      <rect class="pv-node" x="49" y="44" width="24" height="14" rx="4" />
+      <rect class="pv-node pv-bad" x="87" y="44" width="24" height="14" rx="4" />
+      <rect class="pv-node" x="124" y="44" width="24" height="14" rx="4" />
+      <rect class="pv-node pv-bad" x="68" y="74" width="24" height="14" rx="4" />
+      <rect class="pv-node" x="106" y="74" width="24" height="14" rx="4" />
+    </g>
+  )}
+  {slug === 'mrp2' && (
+    <g>
+      {/* capacity gauge: needle past the limit */}
+      <path class="pv-track" d="M30 80 A50 50 0 0 1 130 80" />
+      <path class="pv-ok-arc" d="M30 80 A50 50 0 0 1 104 37" />
+      <path class="pv-bad-arc" d="M104 37 A50 50 0 0 1 130 80" />
+      <line class="pv-needle" x1="80" y1="80" x2="118" y2="50" />
+      <circle class="pv-hub" cx="80" cy="80" r="5" />
+      <text class="pv-text" x="80" y="97" text-anchor="middle" direction="ltr" unicode-bidi="isolate">22.5 / 18</text>
+    </g>
+  )}
+  {slug === 'erp-event' && (
+    <g>
+      {/* one event lights the departments in sequence */}
+      <path class="pv-line" d="M22 30 H138 M22 70 H138 M138 30 V70" />
+      {[22, 61, 99, 138].map((x, i) => <rect class:list={['pv-node', { 'pv-lit': i < 4 }]} x={x - 14} y="20" width="28" height="20" rx="5" />)}
+      {[138, 99, 61, 22].map((x, i) => <rect class:list={['pv-node', { 'pv-lit': i < 2 }]} x={x - 14} y="60" width="28" height="20" rx="5" />)}
+      <circle class="pv-dot" cx="61" cy="70" r="4" />
+    </g>
+  )}
+  {slug === 'erp2' && (
+    <g>
+      {/* the factory linked to supplier, customer and carrier */}
+      <path class="pv-line" d="M80 50 L28 22 M80 50 L132 22 M80 50 L80 88" />
+      <circle class="pv-node pv-strong" cx="80" cy="50" r="15" />
+      <circle class="pv-node pv-lit" cx="28" cy="22" r="11" />
+      <circle class="pv-node" cx="132" cy="22" r="11" />
+      <circle class="pv-node" cx="80" cy="88" r="9" />
+    </g>
+  )}
+  {slug === 'transition' && (
+    <g>
+      {/* four ways from the old system to the new one */}
+      <path class="pv-line" d="M14 20 H146" />
+      <path class="pv-step" d="M14 42 H50 V36 H86 V30 H122 V24 H146" />
+      <path class="pv-line" d="M14 60 H146 M14 66 H146" />
+      <path class="pv-step pv-pilot" d="M14 86 H44 M44 86 L60 78 H146" />
+      <circle class="pv-dot" cx="146" cy="20" r="4" />
+    </g>
+  )}
+  {slug === 'triangle' && (
+    <g>
+      {/* scope, time and resources */}
+      <path class="pv-tri" d="M80 12 L144 88 H16 Z" />
+      <circle class="pv-node pv-lit" cx="80" cy="12" r="6" />
+      <circle class="pv-node" cx="144" cy="88" r="6" />
+      <circle class="pv-node" cx="16" cy="88" r="6" />
+    </g>
+  )}
+</svg>
+<style>
+  .lab-preview { inline-size: 100%; block-size: auto; max-inline-size: 168px; display: block; overflow: visible; }
+  .pv-line, .pv-step, .pv-track, .pv-tri { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pv-step { stroke: var(--blue); }
+  .pv-pilot { stroke: var(--gold); }
+  .pv-tri { stroke: var(--navy); fill: color-mix(in srgb, var(--blue) 10%, transparent); }
+  .pv-node { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+  .pv-strong { fill: var(--navy); stroke: var(--navy); }
+  .pv-lit { fill: color-mix(in srgb, var(--gold) 55%, var(--bg)); stroke: var(--gold); }
+  .pv-bad { fill: color-mix(in srgb, var(--bad) 25%, var(--bg)); stroke: var(--bad); }
+  .pv-track { stroke-width: 10; }
+  .pv-ok-arc, .pv-bad-arc { fill: none; stroke-width: 10; }
+  .pv-ok-arc { stroke: color-mix(in srgb, var(--ok) 60%, var(--bg)); }
+  .pv-bad-arc { stroke: var(--bad); }
+  .pv-needle { stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
+  .pv-hub, .pv-dot { fill: var(--gold); }
+  .pv-text { fill: var(--muted); font: 600 10px var(--font-mono); }
+</style>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw, CircleCheck, CircleAlert, FlaskConical } from 'lucide-react';
 import { DEFAULT_PARTS, DEFAULT_WEEKS, ORDER_LABEL, runMrp, shortages, type Part, type WeekResult } from '../../../lib/labs/mrp';
-import { NumField, Table, Match } from './ui';
+import { NumField, Table, Match, Count } from './ui';
+import { NOUNS, formatCount } from '../../../lib/arabic';
 
 const icon = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -76,7 +77,7 @@ export default function MrpLab() {
   const l1 = (w: WeekResult) => w.lines.filter((l) => l.level === 1);
   const l2 = (w: WeekResult) => w.lines.filter((l) => l.level === 2);
   const netCell = (l: WeekResult['lines'][number]) =>
-    l.code === 'DU-101' && l.net > 0 ? <strong>{l.net} وحدة للتجميع</strong> : l.net > 0 ? <strong className="n">{l.net}</strong> : l.net;
+    l.code === 'DU-101' && l.net > 0 ? <strong>{formatCount(l.net, NOUNS.unit)} للتجميع</strong> : l.net > 0 ? <strong className="n">{l.net}</strong> : l.net;
 
   return (
     <div className="lab">
@@ -133,7 +134,7 @@ export default function MrpLab() {
             <bdi className="calc" dir="ltr">{selLine.parentQty} × {selLine.qtyPer} = {selLine.gross}</bdi>
             {' '}، المتاح <bdi dir="ltr">{selLine.available + selLine.scheduled}</bdi>، الصافي{' '}
             <bdi className="calc" dir="ltr">max(0, {selLine.gross} − {selLine.available + selLine.scheduled}) = {selLine.net}</bdi>
-            {selLine.level === 2 && <> — مشتق من {wk.assemble} وحدة أدراج يجب تجميعها.</>}
+            {selLine.level === 2 && <> — مشتق من {formatCount(wk.assemble, NOUNS.unit)} أدراج يجب تجميعها.</>}
           </p>
         ) : (
           <p className="lab-detail">المكتب RF-101 هو المنتج النهائي (المستوى 0): الكمية المطلوبة {wk.desks} من جدول MPS.</p>
@@ -142,13 +143,13 @@ export default function MrpLab() {
 
       {res.map((w) => (
         <section key={w.week} className="lab-panel" aria-labelledby={`mrp-w${w.week}`}>
-          <h2 id={`mrp-w${w.week}`}>تشغيل MRP للأسبوع {w.week === 1 ? 'الأول' : 'الثاني'} ({w.desks} مكاتب)</h2>
+          <h2 id={`mrp-w${w.week}`}>تشغيل MRP للأسبوع {w.week === 1 ? 'الأول' : 'الثاني'} (<Count v={w.desks} f={NOUNS.desk} />)</h2>
           <h3>احتياجات المستوى الأول</h3>
           <Table
             head={['المكوّن', 'الكمية لكل مكتب', 'الاحتياج الإجمالي', w.week === 1 ? 'المخزون المتاح' : 'الرصيد المتبقي', 'صافي الاحتياج']}
             rows={l1(w).map((l) => [l.name, l.qtyPer, l.gross, l.available + l.scheduled, netCell(l)])}
           />
-          <h3>احتياجات وحدة الأدراج (المستوى الثاني): تجميع {w.assemble} وحدة أدراج</h3>
+          <h3>احتياجات وحدة الأدراج (المستوى الثاني): تجميع {formatCount(w.assemble, NOUNS.unit)} أدراج</h3>
           <Table
             head={['المكوّن', 'الكمية لكل وحدة', 'عدد وحدات الأدراج', 'الاحتياج الإجمالي', 'المتاح', 'صافي الاحتياج']}
             rows={l2(w).map((l) => [l.name, l.qtyPer, l.parentQty, l.gross, l.available + l.scheduled, netCell(l)])}
@@ -164,7 +165,7 @@ export default function MrpLab() {
           )}
           <h3>الأوامر المخططة <span className="term" dir="ltr" lang="en">Planned Orders</span></h3>
           {w.orders.filter((o) => o.kind !== 'assembly').length === 0 && (
-            <p className="lab-result is-ok">لا يوجد احتياج شراء في هذا الأسبوع؛ يكفي المخزون المتاح{w.assemble > 0 ? ` مع تجميع ${w.assemble} وحدة أدراج داخليًا` : ''}.</p>
+            <p className="lab-result is-ok">لا يوجد احتياج شراء في هذا الأسبوع؛ يكفي المخزون المتاح{w.assemble > 0 ? ` مع تجميع ${formatCount(w.assemble, NOUNS.unit)} أدراج داخليًا` : ''}.</p>
           )}
           {w.orders.length > 0 && (
             <Table head={['رمز الصنف', 'المكوّن', 'الأمر المطلوب', 'الكمية']}

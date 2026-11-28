@@ -2,16 +2,39 @@
 import { Picture } from 'astro:assets';
 import Icon from '../Icon.astro';
 import { DIAGRAMS } from '../../data/diagrams';
+import L1Road from '../diagrams/L1Road.astro';
+import Pyramid from '../diagrams/Pyramid.astro';
+import Transition from '../diagrams/Transition.astro';
+import PmTriangle from '../diagrams/PmTriangle.astro';
+import ErplcCycle from '../diagrams/ErplcCycle.astro';
 interface Props { name: string }
 const { name } = Astro.props;
 const imgs = import.meta.glob<{ default: ImageMetadata }>('/site-kit/diagrams/*.png', { eager: true });
 const img = imgs[`/site-kit/diagrams/${name}.png`]?.default;
 if (!img) throw new Error(`diagram "${name}" not found`);
 const meta = DIAGRAMS[name] ?? { caption: name, alt: name };
+// simple diagrams redrawn in HTML with theme colours; the PNG stays available in the lightbox
+const REDRAWN: Record<string, (props: Record<string, never>) => unknown> = {
+  l1_road: L1Road, pyramid: Pyramid, transition: Transition, pm_triangle: PmTriangle, erplc_cycle: ErplcCycle,
+};
+const Redrawn = REDRAWN[name];
 ---
-<figure class="diagram">
-  <button type="button" data-lightbox={img.src} data-alt={meta.alt} aria-label={`تكبير: ${meta.caption}`}>
-    <Picture src={img} alt={meta.alt} formats={['avif', 'webp']} widths={[480, 900, 1400]} sizes="(max-width: 960px) 100vw, 900px" loading="lazy" decoding="async" />
-  </button>
-  <figcaption><Icon name="ZoomIn" size={16} />{meta.caption}</figcaption>
-</figure>
+{Redrawn ? (
+  <figure class="diagram diagram-redrawn" role="group" aria-label={meta.caption}>
+    <Redrawn />
+    <figcaption>
+      <span>{meta.caption}</span>
+      <button type="button" class="dg-orig" data-lightbox={img.src} data-alt={meta.alt}><Icon name="Image" size={16} />عرض المخطط الأصلي</button>
+    </figcaption>
+  </figure>
+) : (
+  <figure class="diagram">
+    <button type="button" data-lightbox={img.src} data-alt={meta.alt} aria-label={`تكبير: ${meta.caption}`}>
+      <Picture src={img} alt={meta.alt} formats={['avif', 'webp']} widths={[480, 900, 1400]} sizes="(max-width: 960px) 100vw, 900px" loading="lazy" decoding="async" />
+    </button>
+    <figcaption><Icon name="ZoomIn" size={16} />{meta.caption}</figcaption>
+  </figure>
+)}
+<style>
+  .diagram-redrawn figcaption { justify-content: space-between; flex-wrap: wrap; }
+</style>

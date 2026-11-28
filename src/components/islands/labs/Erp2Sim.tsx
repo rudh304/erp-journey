@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AlertTriangle, ArrowLeft, Check, Factory, MessageSquareHeart, RotateCcw, Truck, User } from 'lucide-react';
 import { CRM, CUSTOMER_STATUSES, LOGISTICS, SUPPLIER_OPTIONS, SUPPLIER_POS } from '../../../data/sims';
 import { Calc, Table } from './ui';
+import { NOUNS, formatCount } from '../../../lib/arabic';
 
 const icon = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 type Tab = 'supplier' | 'customer' | 'logistics' | 'crm';
@@ -54,7 +55,7 @@ export default function Erp2Sim() {
           <div className="alt-grid" role="radiogroup" aria-label="اختر المورد">
             {SUPPLIER_OPTIONS.map((o) => (
               <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} className="alt" onClick={() => setChoice(o.id)}>
-                <span className="alt-t"><strong>{o.name}</strong><br />{o.days} أيام · {o.unit} ريالًا للجسم<br /><small>{o.verdict}</small></span>
+                <span className="alt-t"><strong>{o.name}</strong><br />{formatCount(o.days, NOUNS.day)} · {formatCount(o.unit, NOUNS.riyal)} للجسم<br /><small>{o.verdict}</small></span>
               </button>
             ))}
           </div>
@@ -72,7 +73,7 @@ export default function Erp2Sim() {
                 </>
               ) : (
                 <>
-                  <p className="lab-result is-bad">البقاء مع المورد الأساسي يوفّر <Calc>30 × (47 − 45) = 60</Calc> ريالًا، لكن التوريد يستغرق {primary.days} أيام بدل 6، وهذا <strong>قد يسبب تأخيرًا</strong> في إنتاج الأسبوع الثاني وموعد تسليم العميل.</p>
+                  <p className="lab-result is-bad">البقاء مع المورد الأساسي يوفّر <Calc>30 × (47 − 45) = 60</Calc> ريالًا، لكن التوريد يستغرق {formatCount(primary.days, NOUNS.day)} بدل 6، وهذا <strong>قد يسبب تأخيرًا</strong> في إنتاج الأسبوع الثاني وموعد تسليم العميل.</p>
                   <p className="lab-note">في المحتوى اختارت الإدارة المورد البديل: 60 ريالًا مقابل الالتزام بموعد العميل.</p>
                 </>
               )}

@@ -1,4 +1,5 @@
 ---
+import { isolateLtr } from '../lib/parser/inline';
 /** Design-system sample: chapter 1 shell with section 1.15 and its neighbours' navigation. */
 import Base from '../layouts/Base.astro';
 import ChapterShell from '../components/layout/ChapterShell.astro';
@@ -23,8 +24,8 @@ const gallery = BOX_TYPES.map((t) => all.find((b) => b.k === 'box' && b.type ===
     <Blocks blocks={ch.lead} />
     <SectionView
       section={sec}
-      prev={{ href: href(prev.num!), label: prev.titleRaw }}
-      next={{ href: href(next.num!), label: next.titleRaw }}
+      prev={{ href: href(prev.num!), label: isolateLtr(prev.titleRaw) }}
+      next={{ href: href(next.num!), label: isolateLtr(next.titleRaw) }}
     />
     <section class="section prose" aria-labelledby="gallery-t">
       <h2 id="gallery-t">معرض المربعات العشرة (أول مربع من كل نوع في المحتوى)</h2>

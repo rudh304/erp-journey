@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { num } from '../../../lib/format';
+import { countForm, type CountForms } from '../../../lib/arabic';
 
 /** Small shared building blocks for the labs. */
 
@@ -56,6 +57,12 @@ export function NumField({ label, value, onChange, step = 1, min = 0, suffix, id
 
 export function N({ v, frac = 0 }: { v: number; frac?: number }) {
   return <bdi className="n" dir="ltr">{num(v, frac)}</bdi>;
+}
+
+/** A number with its agreeing noun: <Count v={15} f={NOUNS.desk} /> → "15 مكتبًا"; 2 → "مكتبان". */
+export function Count({ v, f, frac = 0 }: { v: number; f: CountForms; frac?: number }) {
+  const { noun, withNumber } = countForm(v, f);
+  return withNumber ? <><N v={v} frac={frac} /> {noun}</> : <>{noun}</>;
 }
 
 export function Calc({ children }: { children: ReactNode }) {

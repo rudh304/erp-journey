@@ -25,6 +25,19 @@ for (const f of files) {
   if (/\.(pdf|docx?)$/i.test(rel) || rel.startsWith('sources/')) problems.push(`restricted file in dist: ${rel}`);
 }
 
+// colours live in src/styles/tokens.css only (print.css forces paper colours; characters carry identity colours)
+const SRC = path.resolve('src');
+const COLOUR = /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b|\brgba?\(|\bhsla?\(/;
+const EXEMPT = ['styles/tokens.css', 'styles/print.css', 'data/characters.ts'];
+for (const f of (fs.readdirSync(SRC, { recursive: true }) as string[]).filter((f) => /\.(css|astro|tsx)$/.test(f))) {
+  const rel = f.replace(/\\/g, '/');
+  if (EXEMPT.includes(rel)) continue;
+  fs.readFileSync(path.join(SRC, f), 'utf8').split('\n').forEach((line, i) => {
+    // skip URL fragments like href="#s-1-2" and id references
+    if (COLOUR.test(line.replace(/["'`]#[\w-]*["'`]|url\(#\w+\)|#\{|&#\w+;/g, ''))) problems.push(`hard-coded colour in src/${rel}:${i + 1}: ${line.trim().slice(0, 90)}`);
+  });
+}
+
 const pages = files.filter((f) => f.endsWith('.html')).length;
 if (problems.length) {
   console.error(problems.join('\n'));

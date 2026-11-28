@@ -6,6 +6,7 @@ import {
 import { empty, importJson, load, reset, type Progress } from '../../lib/progress';
 import { PART_LABEL } from '../../lib/exam-types';
 import { splitLtr } from '../../lib/parser/inline';
+import { NOUNS, formatCount } from '../../lib/arabic';
 import { InlineView } from './InlineView';
 
 export interface ChapterInfo { n: number; title: string; mission: string; badge: { name: string; icon: string }; sections: { num: string; id: string; title: string }[] }
@@ -51,7 +52,7 @@ export default function ProgressPanel({ chapters, decisions, cardTotal, base }: 
   const best = p.exams.reduce((m, e) => Math.max(m, pct(e.score, e.max)), 0);
 
   const badges: { name: string; Icon: LucideIcon; rule: string; earned: boolean }[] = [
-    ...chapterStats.map((c) => ({ name: c.badge.name, Icon: ICONS[c.badge.icon] ?? Award, rule: `أنهِ كل أقسام الفصل ${c.n} (${c.sections.length} قسمًا)`, earned: c.earned })),
+    ...chapterStats.map((c) => ({ name: c.badge.name, Icon: ICONS[c.badge.icon] ?? Award, rule: `أنهِ كل أقسام الفصل ${c.n} (${formatCount(c.sections.length, NOUNS.section)})`, earned: c.earned })),
     { name: 'صاحب القرار', Icon: GitFork, rule: `اتخذ نقاط القرار كلها (${decisions.length})`, earned: taken.length === decisions.length },
     { name: 'ذاكرة المصطلحات', Icon: Languages, rule: `علّم البطاقات كلها «أعرفها» (${cardTotal})`, earned: known >= cardTotal },
     { name: 'جاهز للاختبار', Icon: ClipboardCheck, rule: 'احصل على 80% أو أكثر في محاولة اختبار', earned: best >= 80 },
@@ -80,14 +81,14 @@ export default function ProgressPanel({ chapters, decisions, cardTotal, base }: 
     <div className="pg">
       <section className="pg-card pg-overall" aria-labelledby="pg-all">
         <h2 id="pg-all"><Trophy {...icon} size={22} />الإنجاز الكلي</h2>
-        <p className="pg-big"><b>{pct(doneSections, allSections)}%</b><span>{doneSections} من {allSections} قسمًا</span></p>
+        <p className="pg-big"><b>{pct(doneSections, allSections)}%</b><span>{doneSections} من {formatCount(allSections, NOUNS.section)}</span></p>
         <span className="meter" aria-hidden="true"><span style={{ inlineSize: `${pct(doneSections, allSections)}%` }} /></span>
         {p.last && <p className="pg-last">آخر موضع: <a href={p.last.href}>{p.last.title}</a></p>}
       </section>
 
       <section aria-labelledby="pg-ch">
         <h2 id="pg-ch">الفصول</h2>
-        <div className="pg-grid">
+        <div className="pg-chapters">
           {chapterStats.map((c) => {
             const I = ICONS[c.badge.icon] ?? Award;
             return (
@@ -97,7 +98,7 @@ export default function ProgressPanel({ chapters, decisions, cardTotal, base }: 
                 <span className="meter" role="progressbar" aria-valuenow={pct(c.done, c.sections.length)} aria-valuemin={0} aria-valuemax={100} aria-label={`إنجاز الفصل ${c.n}`}>
                   <span style={{ inlineSize: `${pct(c.done, c.sections.length)}%` }} />
                 </span>
-                <p className="pg-meta"><b>{pct(c.done, c.sections.length)}%</b> · {c.done} من {c.sections.length} قسمًا</p>
+                <p className="pg-meta"><b>{pct(c.done, c.sections.length)}%</b> · {c.done} من {formatCount(c.sections.length, NOUNS.section)}</p>
                 {c.next
                   ? <a className="btn" href={secHref(c.n, c.next.id)}>{c.done ? 'أكمل من' : 'ابدأ من'} <bdi dir="ltr">{c.next.num}</bdi><ArrowLeft {...icon} /></a>
                   : <p className="pg-ok">أنهيت كل أقسام هذا الفصل.</p>}

@@ -11,6 +11,7 @@ import { getChapters } from '../../lib/content';
 import { missionFor } from '../../data/missions';
 import { minutesFor } from '../../lib/stats';
 import { withBase } from '../../lib/url';
+import { isolateLtr } from '../../lib/parser/inline';
 
 export function getStaticPaths() {
   return [1, 2, 3].map((n) => ({ params: { n: String(n) } }));
@@ -42,8 +43,8 @@ const nextChapter = n < 3
       return (
         <SectionView
           section={s}
-          prev={p && { href: href(p.c, p.s.id), label: `${p.s.num} ${p.s.titleRaw}` }}
-          next={nx && { href: href(nx.c, nx.s.id), label: `${nx.s.num} ${nx.s.titleRaw}` }}
+          prev={p && { href: href(p.c, p.s.id), label: isolateLtr(`${p.s.num} ${p.s.titleRaw}`) }}
+          next={nx && { href: href(nx.c, nx.s.id), label: isolateLtr(`${nx.s.num} ${nx.s.titleRaw}`) }}
         >
           <Inserts at={s.num!} />
         </SectionView>

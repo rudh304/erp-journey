@@ -5,6 +5,7 @@ import StoryBadge from './StoryBadge.astro';
 import Inlines from '../content/Inlines.astro';
 import { byId } from '../../data/characters';
 import { splitLtr } from '../../lib/parser/inline';
+import { NOUNS, formatCount } from '../../lib/arabic';
 import type { Mission } from '../../data/missions';
 import type { Section } from '../../lib/parser/types';
 
@@ -28,17 +29,22 @@ const learn = mission.learn.map((n) => sections.find((s) => s.num === n)!);
   <dl class="mb-facts">
     <div><dt><Icon name="Target" size={18} />الهدف</dt><dd><Inlines nodes={splitLtr(mission.goal)} /></dd></div>
     <div><dt><Icon name="MapPin" size={18} />الموقع</dt><dd>{mission.place}</dd></div>
-    <div><dt><Icon name="Clock" size={18} />المدة التقديرية</dt><dd>نحو {minutes} دقيقة قراءة متأنية، موزعة على {sections.length} قسمًا</dd></div>
+    <div><dt><Icon name="Clock" size={18} />المدة التقديرية</dt><dd>نحو {formatCount(minutes, NOUNS.minute)} قراءة متأنية، موزعة على {formatCount(sections.length, NOUNS.section)}</dd></div>
   </dl>
   <h3 class="mb-learn-t">ما ستتعلمه</h3>
-  <ul class="mb-learn">
+  <ol class="mb-learn">
     {learn.map((s) => (
-      <li><a href={`#${s.id}`}><span class="toc-num">{s.num}</span><span><Inlines nodes={s.title} /></span></a></li>
+      <li data-learn={s.num}>
+        <a href={`#${s.id}`}>
+          <span class="mb-dot" dir="ltr">{s.num}</span>
+          <span class="mb-t"><Inlines nodes={s.title} /></span>
+        </a>
+      </li>
     ))}
-  </ul>
+  </ol>
 </section>
 <style>
-  .mission-brief { max-width: var(--measure); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; box-shadow: var(--shadow); margin-block: 8px 24px; }
+  .mission-brief { max-width: var(--measure); border-block: 3px solid var(--gold); border-block-end: 1px solid var(--line); padding-block: 18px; margin-block: 8px 24px; }
   .mb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .mb-head h2 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-h4); margin: 0; }
   .mb-head h2 :global(svg) { color: var(--gold); }
@@ -48,8 +54,32 @@ const learn = mission.learn.map((n) => sections.find((s) => s.num === n)!);
   .mb-facts dd { margin: 0; }
   @media (max-width: 600px) { .mb-facts div { grid-template-columns: 1fr; gap: 0; } }
   .mb-learn-t { font-size: 1em; margin: 14px 0 4px; color: var(--muted); }
-  ul.mb-learn { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; font-size: .92em; }
-  .mb-learn a { display: flex; gap: 10px; text-decoration: none; color: var(--text); padding: 3px 6px; border-radius: 6px; }
-  .mb-learn a:hover { background: var(--surface-2); }
-  .mb-learn .toc-num { color: var(--accent-ink); font-family: var(--font-mono); min-inline-size: 2.6em; direction: ltr; text-align: end; unicode-bidi: isolate; }
+  /* the sections of this mission as stops; a stop fills gold once its section is finished */
+  ol.mb-learn { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px 10px; }
+  .mb-learn li { margin: 0; }
+  .mb-learn a { display: grid; justify-items: center; gap: 6px; text-align: center; text-decoration: none; color: var(--text); }
+  .mb-dot {
+    display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 50%;
+    font-family: var(--font-mono); font-size: .85em; font-weight: 600; unicode-bidi: isolate;
+    background: var(--bg); border: 2px solid var(--line); color: var(--accent-ink); transition: background var(--dur), border-color var(--dur);
+  }
+  .mb-t { font-size: .78em; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .mb-learn a:hover .mb-dot { border-color: var(--gold); }
+  .mb-learn a:hover .mb-t { color: var(--text); }
+  .mb-learn li.done .mb-dot { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+  /* mobile: one scrollable line of stops joined by a rule */
+  @media (max-width: 720px) {
+    ol.mb-learn { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x proximity; padding-block-end: 6px; scrollbar-width: thin; }
+    .mb-learn li { flex: 0 0 104px; scroll-snap-align: start; position: relative; }
+    .mb-learn li:not(:last-child)::after { content: ""; position: absolute; inset-block-start: 26px; inset-inline-start: calc(50% + 28px); inset-inline-end: calc(-50% + 28px); border-block-start: 2px solid var(--line); }
+  }
 </style>
+<script>
+  import { load } from '../../lib/progress';
+  const paint = () => {
+    const done = load().sections;
+    document.querySelectorAll<HTMLElement>('[data-learn]').forEach((li) => li.classList.toggle('done', Boolean(done[li.dataset.learn!])));
+  };
+  paint();
+  addEventListener('progress-change', paint);
+</script>

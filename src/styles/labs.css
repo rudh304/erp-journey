@@ -1,6 +1,7 @@
 /* Labs and simulators. Logical properties only. */
-.lab { display: grid; gap: 18px; }
-.lab-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); min-inline-size: 0; }
+.lab { display: grid; gap: 0; }
+.lab-panel { padding-block: 26px; border-block-start: 1px solid var(--line); min-inline-size: 0; }
+.lab-panel:first-child { border-block-start: 0; padding-block-start: 4px; }
 .lab-panel > h2 { font-size: var(--fs-h4); margin-block: 0 10px; }
 .lab-panel h3 { font-size: 1.02em; margin-block: 18px 6px; color: var(--text); }
 .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-block-end: 6px; }
@@ -86,10 +87,8 @@ td .nf input { inline-size: 5.5em; padding: 3px 8px; }
 .flow { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: start; }
 @media (max-width: 720px) { .flow { grid-template-columns: 1fr; } }
 .flow-hub { position: sticky; inset-block-start: calc(var(--header-h) + 16px); display: grid; justify-items: center; gap: 6px; text-align: center; padding: 18px 10px; border-radius: 16px; font-weight: 600; font-size: .9em; }
-.flow-erp .flow-hub { background: var(--navy); color: #fff; }
+.flow-erp .flow-hub { background: var(--navy); color: var(--on-navy); }
 .flow-silo .flow-hub { background: var(--extra-bg); color: var(--text); border: 2px dashed var(--extra-bd); }
-:root[data-theme="dark"] .flow-erp .flow-hub { color: #0F1620; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .flow-erp .flow-hub { color: #0F1620; } }
 @media (max-width: 720px) { .flow-hub { position: static; grid-auto-flow: column; justify-content: start; } }
 ol.depts { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .dept { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; opacity: .55; transition: opacity var(--dur), border-color var(--dur), box-shadow var(--dur); }
@@ -118,7 +117,7 @@ ol.stepper { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 0
 .stepper li.is-done:not(:last-child)::before { background: var(--ok); }
 .st-dot { flex: none; inline-size: 32px; block-size: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 600; background: var(--surface-2); color: var(--muted); border: 2px solid var(--line); }
 .is-done .st-dot { background: var(--ok); color: var(--surface); border-color: var(--ok); }
-.is-now .st-dot { background: var(--gold); color: #fff; border-color: var(--gold); }
+.is-now .st-dot { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
 .st-t { display: grid; }
 .st-t small { color: var(--muted); }
 li:not(.is-done):not(.is-now) .st-t strong { color: var(--muted); font-weight: 500; }
@@ -133,9 +132,7 @@ li:not(.is-done):not(.is-now) .st-t strong { color: var(--muted); font-weight: 5
 ol.qs { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
 .q { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-block-end: 1px solid var(--line); }
 .q p { margin: 0; flex: 1 1 320px; }
-.chip[aria-checked="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-:root[data-theme="dark"] .chip[aria-checked="true"] { color: #0F1620; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip[aria-checked="true"] { color: #0F1620; } }
+.chip[aria-checked="true"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
 .quote { margin: 12px 0; padding: 10px 16px; border-inline-start: 4px solid var(--term-bd); background: var(--term-bg); border-radius: 10px; }
 .quote-l { display: block; font-size: .8em; font-weight: 700; color: var(--term-ink); }
 ol.rank { list-style: none; padding: 0; display: grid; gap: 6px; }

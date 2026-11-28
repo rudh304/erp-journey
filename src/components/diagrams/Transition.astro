@@ -1,0 +1,21 @@
+---
+/** transition.png redrawn: the four ways to move from the old system to the new ERP. Text verbatim. */
+const ways = [
+  { ar: 'المرحلية', en: 'Phased', note: 'تطبيق على مراحل • أقل إرباك • قد تطول المدة • مثال: المخزون ثم المشتريات ثم الإنتاج', box: 'example' },
+  { ar: 'التجريبية', en: 'Pilot', note: 'نسخة صغيرة في نطاق محدود قبل التعميم • مثال: فرع واحد أولًا', box: 'term' },
+  { ar: 'المتوازية', en: 'Parallel', note: 'تشغيل القديم والجديد معًا مؤقتًا ومقارنة النتائج • ازدواج عمل • الأفضل عند خطر فشل كبير', box: 'link' },
+  { ar: 'الانفجار الكبير', en: 'Big Bang (Direct Changeover)', note: 'انتقال مباشر في موعد محدد • الأعلى مخاطرة • أقل تكاليف دعم مؤقتة', box: 'exam' },
+];
+---
+<div class="dg dg-ways">
+  <p class="dg-title">أربع طرق للانتقال من النظام القديم إلى <bdi dir="ltr">ERP</bdi> الجديد</p>
+  <ul>
+    {ways.map((w) => (
+      <li class="dg-node" style={`--bd:var(--${w.box}-bd);--bg:var(--${w.box}-bg)`}>
+        <strong>{w.ar}</strong>
+        <span class="dg-en" dir="ltr" lang="en">{w.en}</span>
+        <span class="dg-note">{w.note}</span>
+      </li>
+    ))}
+  </ul>
+</div>
