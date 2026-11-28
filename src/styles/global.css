@@ -3,6 +3,8 @@
 @import "@fontsource/tajawal/500.css";
 @import "@fontsource/tajawal/700.css";
 @import "@fontsource/noto-kufi-arabic/700.css";
+@import "@fontsource/amiri/arabic-400.css";
+@import "@fontsource/amiri/arabic-700.css";
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/600.css";
 @import "@fontsource/ibm-plex-mono/400.css";
@@ -367,3 +369,9 @@ dialog.lightbox form { display: flex; justify-content: end; padding: 6px; backgr
   .sheet-arrow { color: var(--muted); flex: none; }
 }
 @media print { .tabbar, .sheet { display: none !important; } }
+
+/* ============ footer: source attribution ============ */
+.site-footer { border-block-start: 1px solid var(--line); padding: 22px 16px 26px; text-align: center; }
+.site-footer p { margin: 0; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: .88em; color: var(--muted); }
+.site-footer strong { color: var(--text); }
+.site-footer .footer-crown { color: var(--gold); flex: none; }

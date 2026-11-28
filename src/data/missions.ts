@@ -1,6 +1,6 @@
 /**
  * Mission framing for each chapter. Everything here is a story addition (shown with the
- * «مشهد قصصي» badge); the "learn" list only points at section numbers from the content.
+ * «من وحي الحكاية» badge); the "learn" list only points at section numbers from the content.
  */
 export interface Mission {
   chapter: 1 | 2 | 3;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Clapperboard, GitFork, RotateCcw, Star, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { ArrowLeft, BookOpen, Feather, GitFork, RotateCcw, Star, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { AvatarView } from './AvatarView';
 import { InlineView } from './InlineView';
 import { splitLtr } from '../../lib/parser/inline';
@@ -47,7 +47,7 @@ export default function DecisionPoint({ d, base }: { d: Decision; base: string }
     <section className="decision" aria-labelledby={`${d.id}-t`}>
       <div className="dec-head">
         <h3 id={`${d.id}-t`}><GitFork {...icon} size={22} />نقطة قرار: <T s={d.title} /></h3>
-        <span className="badge" title="إضافة قصصية لترسيخ الفهم — ليست معلومة مقررة"><Clapperboard size={14} strokeWidth={1.75} aria-hidden />مشهد قصصي</span>
+        <span className="badge" title="إضافة قصصية لترسيخ الفهم — ليست معلومة مقررة"><Feather size={14} strokeWidth={1.75} aria-hidden />من وحي الحكاية</span>
       </div>
       {d.scene.map((s, i) => <Line key={i} id={s.who} text={s.text} />)}
       <p className="dec-q" id={`${d.id}-q`}><T s={d.question} /></p>

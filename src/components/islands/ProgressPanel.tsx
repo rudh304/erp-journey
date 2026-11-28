@@ -122,7 +122,7 @@ export default function ProgressPanel({ chapters, decisions, cardTotal, base }: 
       </section>
 
       <section aria-labelledby="pg-dec">
-        <h2 id="pg-dec">نقاط القرار <span className="chip-n">{taken.length}/{decisions.length}</span> <span className="badge">مشهد قصصي</span></h2>
+        <h2 id="pg-dec">نقاط القرار <span className="chip-n">{taken.length}/{decisions.length}</span> <span className="badge">من وحي الحكاية</span></h2>
         <ul className="pg-list">
           {decisions.map((d) => {
             const o = d.options.find((x) => x.id === p.decisions[d.id]);

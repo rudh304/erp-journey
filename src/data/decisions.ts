@@ -1,5 +1,5 @@
 /**
- * Decision points (story additions, shown with the «مشهد قصصي» badge). Each option shows the
+ * Decision points (story additions, shown with the «من وحي الحكاية» badge). Each option shows the
  * character's reaction and its outcome, then links to the course concept — quoted verbatim
  * from the content (checked by tests/story.test.ts).
  */

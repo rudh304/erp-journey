@@ -20,6 +20,12 @@ const stations = [
   { icon: 'Factory', label: 'رِفد', x: 50, y: 30 },
   { icon: 'RefreshCcw', label: 'التطبيق', x: 18, y: 64 },
 ];
+// opening verse: a sky of small stars above it; the brightest sits at the «النجوم» end (inline-end)
+const stars = [
+  { x: 6, y: 18, s: 10, d: 0 }, { x: 15, y: 62, s: 7, d: 1.2 }, { x: 24, y: 30, s: 12, d: 2.1 },
+  { x: 37, y: 72, s: 6, d: .6 }, { x: 47, y: 14, s: 9, d: 1.7 }, { x: 58, y: 56, s: 7, d: 2.6 },
+  { x: 68, y: 22, s: 11, d: .3 }, { x: 79, y: 66, s: 6, d: 1.4 }, { x: 88, y: 34, s: 22, d: 0, bright: true },
+];
 const groups = [
   { title: 'افهم', icon: 'Lightbulb', tools: [
     { href: '/story/', icon: 'MessagesSquare', label: 'الشخصيات والقصة', desc: 'فريق الرحلة والخط الزمني' },
@@ -46,11 +52,32 @@ const groups = [
   </a>
 
   <div class="home">
+    <section class="prologue" aria-label="مقدمة استهلالية">
+      <div class="sky" aria-hidden="true">
+        {stars.map((st) => (
+          <svg class:list={['star', { bright: st.bright }]} viewBox="0 0 24 24" style={`inset-inline-start:${st.x}%;inset-block-start:${st.y}%;inline-size:${st.s}px;animation-delay:${st.d}s`}>
+            <path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" />
+          </svg>
+        ))}
+      </div>
+      <figure class="bayt-wrap">
+        <blockquote class="bayt">
+          <p>
+            <span class="hemi hemi-sadr">إِذا غامَرتَ في شَرَفٍ مَرومٍ</span>
+            <span class="hemi-gap" aria-hidden="true"><span></span></span>
+            <span class="hemi hemi-ajuz">فَلا تَقنَع بِما دونَ النُجومِ</span>
+          </p>
+        </blockquote>
+        <figcaption>المتنبي</figcaption>
+      </figure>
+      <p class="prologue-bridge">وبهذه الهمّة تبدأ الرحلة: لا نكتفي بأن نحفظ، بل نطمح إلى أن نفهم ونطبّق.</p>
+    </section>
+
     <section class="hero">
       <div class="hero-text">
         <p class="hero-kicker"><Icon name="GraduationCap" size={22} />مقرر نظم تخطيط موارد المؤسسة</p>
         <h1>رحلة <bdi dir="ltr" class="ltr">ERP</bdi>: من فوضى الأنظمة المنفصلة إلى مؤسسة متكاملة</h1>
-        <p class="hero-lead">ستنضم متدربًا في مكتب استشارات، وتزور <strong>شركة نماء للتجزئة</strong> و<strong>مصنع رِفد للأثاث المكتبي</strong>. في كل محطة مشكلة حقيقية، ثم المفهوم الذي يحلّها.</p>
+        <p class="hero-lead">ترافق <strong>رغد</strong>، المتدرّبة حديثة التخرج في مكتب استشارات، وهي تزور <strong>شركة نماء للتجزئة</strong> و<strong>مصنع رِفد للأثاث المكتبي</strong>. في كل محطة مشكلة حقيقية، ثم المفهوم الذي يحلّها.</p>
         <a class="btn btn-primary" href={withBase('/intro/')}><Icon name="Play" size={18} />ابدأ الرحلة</a>
       </div>
       <div class="route" aria-hidden="true">
@@ -148,6 +175,43 @@ const groups = [
   .stop.done .stop-dot { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
   .stop.here .stop-dot { border-color: var(--gold); color: var(--accent-ink); animation: pulse 2s ease-out infinite; }
   .stop.here .stop-label, .stop.done .stop-label { color: var(--accent-ink); }
+  /* ---- opening verse ---- */
+  .prologue {
+    position: relative; text-align: center; padding: 56px 16px 30px; margin-block-end: 8px; overflow: hidden;
+    border-block-end: 1px solid var(--line);
+    background: radial-gradient(ellipse 70% 90% at 50% 0%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 70%);
+  }
+  .sky { position: absolute; inset: 0 0 auto; block-size: 70%; pointer-events: none; }
+  .star { position: absolute; fill: var(--gold); opacity: .55; animation: twinkle 3.2s ease-in-out infinite; }
+  .star.bright { fill: var(--accent-ink); opacity: .9; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--gold) 60%, transparent)); animation-duration: 4s; }
+  @keyframes twinkle { 0%, 100% { opacity: .2; transform: scale(.85); } 50% { opacity: .85; transform: scale(1); } }
+  .bayt-wrap { margin: 0; position: relative; }
+  .bayt { margin: 0; }
+  .bayt p {
+    margin: 0; display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap;
+    font-family: var(--font-poetry); font-size: clamp(1.45rem, 2.6vw + .6rem, 2.3rem); line-height: 1.8; color: var(--navy);
+  }
+  .hemi { white-space: nowrap; }
+  /* the gap between the two hemistichs: a thin gold rule with a diamond */
+  .hemi-gap { display: inline-grid; place-items: center; inline-size: 64px; block-size: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .hemi-gap span { inline-size: 8px; block-size: 8px; background: var(--gold); transform: rotate(45deg); }
+  .bayt-wrap figcaption { margin-block-start: 6px; font-size: .95em; color: var(--accent-ink); font-weight: 600; }
+  .bayt-wrap figcaption::before { content: "— "; }
+  .prologue-bridge { margin: 14px auto 0; max-inline-size: 46ch; color: var(--muted); font-size: .98em; }
+  /* phones: the classical stagger, first hemistich at the start, second at the end */
+  @media (max-width: 640px) {
+    .prologue { padding-block-start: 44px; }
+    .bayt p { flex-direction: column; align-items: stretch; gap: 2px; }
+    .hemi-sadr { text-align: start; }
+    .hemi-ajuz { text-align: end; }
+    .hemi-gap { align-self: center; inline-size: 48px; margin-block: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .star { animation: none; opacity: .6; }
+    .stop.here .stop-dot { animation: none; box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 30%, transparent); }
+  }
+  @media print { .sky { display: none; } }
+
   @keyframes pulse {
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 45%, transparent); }
     100% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--gold) 0%, transparent); }

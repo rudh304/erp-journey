@@ -60,3 +60,17 @@ describe('section icons', () => {
     expect(Object.keys(SECTION_ICONS).sort()).toEqual([...nums].sort());
   });
 });
+
+describe('story scene kickers', () => {
+  it('every [story] box in the content has its own literary kicker, and none is left over', async () => {
+    const { loadDocs } = await import('../src/lib/content');
+    const { SCENE_LABELS } = await import('../src/data/scene-labels');
+    const ids: string[] = [];
+    for (const d of loadDocs()) {
+      for (const b of [...d.lead, ...d.sections.flatMap((s) => s.blocks)]) if (b.k === 'box' && b.type === 'story') ids.push(b.id);
+    }
+    expect(ids.length).toBe(19);
+    expect(Object.keys(SCENE_LABELS).sort()).toEqual([...ids].sort());
+    expect(new Set(Object.values(SCENE_LABELS)).size).toBe(ids.length); // each phrasing is unique
+  });
+});

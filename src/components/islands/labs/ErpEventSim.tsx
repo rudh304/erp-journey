@@ -103,7 +103,7 @@ export default function ErpEventSim() {
           ) : (
             <>
               <p className="lab-result is-bad">
-                <span className="badge" style={{ marginInlineEnd: 8 }}>مشهد قصصي</span>
+                <span className="badge" style={{ marginInlineEnd: 8 }}>من وحي الحكاية</span>
                 الحدث نفسه مرّ بسبعة أقسام، وأُعيد إدخاله في كل مرة. هذه هي النتائج الشائعة للصوامع الوظيفية كما وردت في القسم 1.8: <strong>تكرار البيانات، وتأخر التحديث، وتعارض الأرقام، وصعوبة تتبع المسؤولية، وظهور اختناقات تؤثر في العملية كاملة</strong>.
               </p>
               <button type="button" className="btn btn-primary" onClick={() => start('erp')}>قارنه بـ ERP<Icons.ArrowLeft {...icon} /></button>

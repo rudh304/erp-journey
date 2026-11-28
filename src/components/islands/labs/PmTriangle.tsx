@@ -3,7 +3,7 @@ import { RotateCcw, Scale } from 'lucide-react';
 
 /**
  * Project-management triangle (3.32). The three rules quoted come from the content; the
- * project manager's messages are a story scene (badge «مشهد قصصي»).
+ * project manager's messages are a story scene (badge «من وحي الحكاية»).
  */
 type Key = 'scope' | 'time' | 'res';
 const LABEL: Record<Key, string> = { scope: 'النطاق', time: 'الوقت', res: 'الموارد' };
@@ -84,7 +84,7 @@ export default function PmTriangle() {
         <div className="chat" style={{ ['--who' as string]: 'var(--navy)' }}>
           <span className="chat-avatar pm-av"><Scale size={22} strokeWidth={1.75} aria-hidden /></span>
           <div className="chat-main">
-            <p className="chat-name"><b>مدير المشروع</b> · <span className="badge">مشهد قصصي</span></p>
+            <p className="chat-name"><b>مدير المشروع</b> · <span className="badge">من وحي الحكاية</span></p>
             <div className="chat-bubble">{pm}</div>
           </div>
         </div>

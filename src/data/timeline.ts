@@ -1,7 +1,7 @@
 /**
  * Story timeline: the eight stations of the journey (from PROMPT.md). Each station covers a
  * contiguous range of sections, so its colour follows the learner's finished sections.
- * The one-line captions are story framing (shown with the «مشهد قصصي» badge).
+ * The one-line captions are story framing (shown with the «من وحي الحكاية» badge).
  */
 export interface Station {
   id: string;

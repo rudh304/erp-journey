@@ -58,6 +58,7 @@
   --font-kufi: 'Noto Kufi Arabic', 'Tajawal', sans-serif;
   --font-en: 'IBM Plex Sans', 'Tajawal', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', 'Tajawal', ui-monospace, monospace;
+  --font-poetry: 'Amiri', 'Noto Kufi Arabic', serif; /* classical verse on the home page */
 
   --fs-body: 18px;
   --fs-h1: 40px; --fs-h2: 30px; --fs-h3: 24px; --fs-h4: 20px;

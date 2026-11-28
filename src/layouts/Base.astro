@@ -84,6 +84,12 @@ const toolKeys = tools.map((t) => t.key);
     <main id="main">
       <slot />
     </main>
+    <footer class="site-footer">
+      <p>
+        <Icon name="Crown" size={16} class="footer-crown" />
+        <span>هذه الرحلة التفاعلية مستندة إلى الدليل التعليمي لـ <strong>د. منى ماجد اليامي</strong></span>
+      </p>
+    </footer>
     <nav class="tabbar no-print" aria-label="التنقل الرئيسي (الجوال)">
       {tabs.map((t) =>
         t.key === 'tools' ? (

@@ -2,15 +2,18 @@
 import Icon from '../Icon.astro';
 import Inlines from './Inlines.astro';
 import { BOX_META } from '../../data/boxes';
+import { SCENE_LABELS } from '../../data/scene-labels';
 import type { BoxType, Inline } from '../../lib/parser/types';
 interface Props { type: BoxType; title?: Inline[]; id?: string }
 const { type, title, id } = Astro.props;
 const meta = BOX_META[type];
+// story scenes carry their own kicker; every other box shows its kind from the book's guide
+const label = (type === 'story' && id && SCENE_LABELS[id]) || meta.label;
 ---
-<aside class="box" data-type={type} id={id} aria-label={meta.label}>
+<aside class="box" data-type={type} id={id} aria-label={label}>
   <div class="box-head">
     <Icon name={meta.icon} size={20} />
-    <span class="box-kind">{meta.label}</span>
+    <span class="box-kind">{label}</span>
     {title && <p class="box-title"><Inlines nodes={title} /></p>}
   </div>
   <div class="box-body"><slot /></div>

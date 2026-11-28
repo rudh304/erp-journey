@@ -1,6 +1,6 @@
 /**
  * Cast. Names, roles and companies come from 00_intro.md.
- * `worry` is a story addition (shown with the «مشهد قصصي» badge), not course content.
+ * `worry` is a story addition (shown with the «من وحي الحكاية» badge), not course content.
  */
 export interface Character {
   id: string;
@@ -14,7 +14,7 @@ export interface Character {
 }
 
 export const CHARACTERS: Character[] = [
-  { id: 'you', name: 'أنت', role: 'المتدرّب — محلل نظم معلومات إدارية حديث التخرج', org: 'مكتب الاستشارات', color: '#C08A3E', icon: 'User',
+  { id: 'you', name: 'رغد', role: 'المتدرّبة — محللة نظم معلومات إدارية حديثة التخرج', org: 'مكتب الاستشارات', color: '#C08A3E', icon: 'User',
     worry: 'أن تحفظ التعريفات دون أن تعرف متى تستخدمها.', where: 'في كل الفصول' },
   { id: 'reem', name: 'م. ريم', role: 'مستشارة أولى في نظم ERP ومشرفتك', org: 'مكتب الاستشارات', color: '#1F3A5F', icon: 'GraduationCap',
     worry: 'مشروع يُثبَّت تقنيًا ثم لا يستخدمه أحد.', where: 'تشرح وتسأل وتصحّح' },
