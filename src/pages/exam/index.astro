@@ -14,8 +14,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Tool title="الاختبار التدريبي الشامل" icon="ClipboardCheck" kicker="الاختبار" active="exam"
   lead="كل أسئلة الاختبار التدريبي: اختيار من متعدد، وصح أو خطأ، وتوصيل، وسيناريوهات، وتحليل. لا تظهر أي إجابة قبل أن تجيب، وبعدها ترى الشرح ورابط القسم الذي تراجعه.">
-  <p slot="hero" class="no-print">
-    <a href={withBase('/exam/about/')}><Icon name="FileText" size={16} /> نص الاختبار كاملًا وطريقة استخدامه (للطباعة)</a>
-  </p>
+  <div slot="hero" class="exam-modes no-print">
+    <nav aria-label="نوع الاختبار">
+      <span class="btn is-current" aria-current="page"><Icon name="ClipboardCheck" size={18} />الاختبار التدريبي</span>
+      <a class="btn" href={withBase('/selftest/')}><Icon name="BrainCircuit" size={18} />الاختبار الذاتي من أسئلة الفصول</a>
+    </nav>
+    <a class="exam-print" href={withBase('/exam/about/')}><Icon name="FileText" size={16} />نص الاختبار كاملًا وطريقة استخدامه (للطباعة)</a>
+  </div>
   <Exam client:load questions={questions} sections={sections} base={base} />
 </Tool>
+<style>
+  .exam-modes { display: grid; gap: 10px; margin-block-start: 12px; }
+  .exam-modes nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .is-current { background: var(--surface-2); border-color: var(--navy); color: var(--navy); cursor: default; }
+  .exam-print { display: inline-flex; align-items: center; gap: 6px; font-size: .9em; }
+</style>

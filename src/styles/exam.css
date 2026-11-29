@@ -96,3 +96,17 @@ ol.mq-left, ul.mq-right { list-style: none; padding: 0; margin: 0; display: grid
 .mq-grip { display: grid; place-items: center; padding-inline: 6px; color: var(--muted); cursor: grab; border-inline-start: 1px solid var(--line); }
 .mq-grip:focus-visible { outline: 3px solid var(--focus); }
 .mq-letter { flex: none; inline-size: 26px; block-size: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--compare-bg); color: var(--compare-ink); font-weight: 700; font-size: .9em; }
+
+/* ---- self-test (chapter questions) ---- */
+.st-label, .st-mine > span, .st-compare .ex-fb > span { display: block; font-size: .8em; font-weight: 700; color: var(--muted); margin-block-end: 2px; }
+.ex-q .ex-qt p, .st-grade .ex-qt p { margin: 0; }
+.st-marks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block-start: 12px; }
+.st-yes[aria-checked="true"], .st-yes:hover { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+.st-no[aria-checked="true"], .st-no:hover { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+ol.st-grade { list-style: none; padding: 0; margin: 12px 0 0; border-block-start: 1px solid var(--line); }
+.st-grade > li { padding-block: 18px; border-block-end: 1px solid var(--line); margin: 0; }
+.st-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.st-compare .ex-fb { margin: 0; }
+.st-mine { padding: 12px 16px; border-inline-start: 5px solid var(--line); }
+.st-mine p { margin: 0; white-space: pre-wrap; }
+@media (max-width: 720px) { .st-compare { grid-template-columns: 1fr; } }

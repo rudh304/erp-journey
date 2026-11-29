@@ -18,6 +18,8 @@ for (const f of files.filter((f) => /\.(html|js|css)$/.test(f))) {
   const text = fs.readFileSync(f, 'utf8');
   const hits = [...new Set(text.match(EMOJI) ?? [])];
   if (hits.length) problems.push(`emoji in ${path.relative(DIST, f)}: ${hits.join(' ')}`);
+  // NUL bytes corrupt Arabic text (seen once with streamed React SSR)
+  if (text.includes('\0')) problems.push(`NUL byte in ${path.relative(DIST, f)}`);
 }
 
 for (const f of files) {

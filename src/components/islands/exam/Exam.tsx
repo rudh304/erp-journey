@@ -132,7 +132,7 @@ export default function Exam({ questions, sections, base }: Props) {
   useEffect(() => {
     if (phase !== 'results' || !result || !attemptAt) return;
     update((p) => {
-      const entry = { at: attemptAt, mode, score: result.score, max: result.max, byPart: result.byPart, byChapter: result.byChapter };
+      const entry = { at: attemptAt, mode, score: result.score, max: result.max, byPart: result.byPart, byChapter: result.byChapter, topics: result.topics };
       const i = p.exams.findIndex((e) => e.at === attemptAt);
       if (i === -1) p.exams.push(entry); else p.exams[i] = entry;
     });
@@ -416,7 +416,7 @@ export default function Exam({ questions, sections, base }: Props) {
                     <a href={`${base}/chapter/${sec.split('.')[0]}/#s-${sec.replace('.', '-')}`}>
                       <bdi dir="ltr" className="ex-sec">{sec}</bdi> {sections[sec]}
                     </a>
-                    <span className="lab-note">{n} {n === 1 ? 'نقطة' : 'نقاط'}</span>
+                    <span className="lab-note">{formatCount(n, NOUNS.point)}</span>
                   </li>
                 ))}
               </ul>

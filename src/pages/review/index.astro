@@ -1,24 +1,188 @@
 ---
+/**
+ * Final review, organised around the flow of ideas and what needs revisiting (not a copy of the
+ * chapters): 1) the thread of ideas from 90_review.md §أ, each step linked to its sections;
+ * 2) this learner's weak spots; 3) the point-by-point review §د, foldable by chapter;
+ * 4) the terms (§ب) and comparisons (§ج), which live on their own pages.
+ */
 import Base from '../../layouts/Base.astro';
-import DocPage from '../../components/layout/DocPage.astro';
 import Icon from '../../components/Icon.astro';
-import { getDoc } from '../../lib/content';
+import Inlines from '../../components/content/Inlines.astro';
+import Blocks from '../../components/content/Blocks.astro';
+import ReviewFocus from '../../components/islands/ReviewFocus';
+import { allSections, getDoc } from '../../lib/content';
+import { getGlossary, getComparisons } from '../../lib/glossary';
+import { getSelfTest } from '../../lib/selftest';
+import { inlineText } from '../../lib/parser/inline';
+import type { Block } from '../../lib/parser/types';
+import { THREAD_REFS } from '../../data/review';
+import { NOUNS, formatCount } from '../../lib/arabic';
 import { withBase } from '../../lib/url';
+
 const doc = getDoc('90_review.md');
+const part = (prefix: string) => {
+  const s = doc.sections.find((x) => x.titleRaw.startsWith(prefix));
+  if (!s) throw new Error(`90_review.md: section "${prefix}" not found`);
+  return s;
+};
+const [secA, secB, secC, secD] = ['أ.', 'ب.', 'ج.', 'د.'].map(part);
+
+// §أ: the «story» list becomes the thread; the rest of §أ (its heading and the golden-thread box) stays as is
+const threadHead = secA.blocks.find((b): b is Extract<Block, { k: 'h' }> => b.k === 'h');
+const thread = secA.blocks.find((b): b is Extract<Block, { k: 'ol' }> => b.k === 'ol');
+const rest = secA.blocks.filter((b) => b.k === 'box');
+if (!threadHead || !thread || thread.items.length !== THREAD_REFS.length) throw new Error('90_review.md §أ: thread list changed; update src/data/review.ts');
+
+// §د: one fold per chapter heading
+const folds: { head: Extract<Block, { k: 'h' }>; blocks: Block[] }[] = [];
+for (const b of secD.blocks) {
+  if (b.k === 'h') folds.push({ head: b, blocks: [] });
+  else folds.at(-1)?.blocks.push(b);
+}
+
+const secs = new Map(allSections().filter((s) => s.num).map((s) => [s.num!, s]));
+const titles = Object.fromEntries([...secs].map(([n, s]) => [n, inlineText(s.title)]));
+const href = (num: string) => withBase(`/chapter/${secs.get(num)!.chapter}/#${secs.get(num)!.id}`);
+const items = getSelfTest().map((x) => ({ id: x.id, num: x.num, secId: x.secId, chapter: x.chapter, q: inlineText(x.q[0] ?? []) }));
+const terms = getGlossary().map((g) => ({ en: g.en, ar: g.ar, section: g.section, chapter: g.chapter }));
+const tableHead = (s: typeof secB) => s.blocks.find((b): b is Extract<Block, { k: 'table' }> => b.k === 'table')!.head.map(inlineText);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base title="المراجعة النهائية" active="review">
-  <DocPage doc={doc} icon="ListChecks" foldable>
-    <Fragment slot="kicker">المراجعة النهائية</Fragment>
-    <div slot="hero" class="review-modes no-print">
-      <span class="btn is-current" aria-current="page"><Icon name="BookOpen" size={18} />المراجعة الكاملة</span>
-      <a class="btn" href={withBase('/review/quick/')}><Icon name="Zap" size={18} />وضع المراجعة السريعة</a>
-      <button class="btn" type="button" data-fold-all><Icon name="ChevronsUpDown" size={18} />طيّ الكل / فتح الكل</button>
-    </div>
-  </DocPage>
+  <div class="doc-page review">
+    <header class="chapter-hero">
+      <span class="chapter-kicker"><Icon name="ListChecks" size={24} />المراجعة النهائية</span>
+      {doc.title && <h1><Inlines nodes={doc.title} /></h1>}
+      <p class="rv-lead">لا تعيد هذه الصفحة الفصول؛ بل ترسم <strong>خيط الأفكار</strong> الذي يربطها، وتجمع <strong>ما يحتاج مراجعتك</strong> أنت، ثم <strong>النقاط المهمة</strong> مختصرة.</p>
+      <nav class="review-modes no-print" aria-label="أنواع المراجعة">
+        <span class="btn is-current" aria-current="page"><Icon name="Route" size={18} />تسلسل الأفكار</span>
+        <a class="btn" href={withBase('/review/quick/')}><Icon name="Zap" size={18} />المراجعة السريعة</a>
+        <a class="btn" href={withBase('/selftest/')}><Icon name="BrainCircuit" size={18} />الاختبار الذاتي</a>
+      </nav>
+    </header>
+    {doc.lead.length > 0 && <div class="prose"><Blocks blocks={doc.lead} /></div>}
+
+    <section class="rv-part" id={secA.id} aria-labelledby={`${secA.id}-t`}>
+      <p class="rv-step"><span>1</span>تسلسل الأفكار</p>
+      <h2 id={`${secA.id}-t`}><Inlines nodes={secA.title} /></h2>
+      <h3><Inlines nodes={threadHead.text} /></h3>
+      <ol class="thread">
+        {thread.items.map((it, i) => (
+          <li>
+            <span class="thread-n" aria-hidden="true">{i + 1}</span>
+            <div>
+              <p><Inlines nodes={it.text} /></p>
+              <p class="thread-refs">
+                <span>راجع:</span>
+                {THREAD_REFS[i].map((n) => <a href={href(n)} title={titles[n]}><bdi dir="ltr">{n}</bdi></a>)}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="prose"><Blocks blocks={rest} /></div>
+      <p class="rv-map no-print"><a href={withBase('/map/')}><Icon name="Map" size={18} />الخريطة الذهنية التفاعلية للمقرر</a></p>
+    </section>
+
+    <section class="rv-part" aria-labelledby="rv-focus-t">
+      <p class="rv-step"><span>2</span>مواضيع تحتاج مراجعة</p>
+      <h2 id="rv-focus-t">ما يحتاج مراجعتك</h2>
+      <ReviewFocus client:load items={items} terms={terms} titles={titles} base={base} />
+    </section>
+
+    <section class="rv-part" id={secD.id} aria-labelledby={`${secD.id}-t`}>
+      <p class="rv-step"><span>3</span>النقاط المهمة</p>
+      <div class="rv-head">
+        <h2 id={`${secD.id}-t`}><Inlines nodes={secD.title} /></h2>
+        <button class="btn no-print" type="button" data-fold-all><Icon name="ChevronsUpDown" size={18} />طيّ الكل / فتح الكل</button>
+      </div>
+      {folds.map((f, i) => (
+        <details class="fold" open={i === 0}>
+          <summary><h3><Inlines nodes={f.head.text} /></h3><Icon name="ChevronDown" size={22} /></summary>
+          <div class="prose"><Blocks blocks={f.blocks} /></div>
+        </details>
+      ))}
+    </section>
+
+    <section class="rv-part" aria-labelledby="rv-more-t">
+      <p class="rv-step"><span>4</span>للتثبيت</p>
+      <h2 id="rv-more-t" class="visually-hidden">المصطلحات والمقارنات</h2>
+      <ul class="rv-links">
+        <li>
+          <a href={withBase('/glossary/')}>
+            <Icon name="Languages" size={22} />
+            <span><strong><Inlines nodes={secB.title} /></strong><small>{formatCount(getGlossary().length, NOUNS.term)} في القاموس، لكل منها: {tableHead(secB).join('، ')}</small></span>
+            <Icon name="ChevronLeft" size={18} />
+          </a>
+        </li>
+        <li>
+          <a href={withBase('/compare/')}>
+            <Icon name="Scale" size={22} />
+            <span><strong><Inlines nodes={secC.title} /></strong><small>{formatCount(getComparisons().length, NOUNS.pair)} جنبًا إلى جنب ({tableHead(secC).join('، ')})، مع وضع «اختبر نفسك»</small></span>
+            <Icon name="ChevronLeft" size={18} />
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
 </Base>
 <style>
+  .doc-page { max-inline-size: 1000px; margin-inline: auto; padding: 24px 24px 80px; }
+  @media (max-width: 720px) { .doc-page { padding: 16px 16px 64px; } }
+  .chapter-hero h1 { font-family: var(--font-ar); }
+  .rv-lead { color: var(--muted); max-inline-size: var(--measure); }
   .review-modes { display: flex; gap: 8px; flex-wrap: wrap; }
   .is-current { background: var(--surface-2); border-color: var(--navy); color: var(--navy); cursor: default; }
+
+  .rv-part { padding-block: 28px; border-block-start: 1px solid var(--line); }
+  .rv-step { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .82em; font-weight: 700; color: var(--accent-ink); }
+  .rv-step span { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 50%; background: var(--gold); color: var(--on-gold); font-family: var(--font-mono); font-size: .9em; }
+  .rv-part > h2, .rv-head h2 { margin-block: 4px 12px; font-size: var(--fs-h3); }
+  .rv-part > h3 { font-size: 1em; color: var(--muted); margin-block: 0 10px; }
+  .rv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  /* the thread of ideas: numbered steps on one line */
+  ol.thread { list-style: none; padding: 0; margin: 0 0 8px; position: relative; max-inline-size: var(--measure); }
+  ol.thread::before { content: ""; position: absolute; inset-block: 20px 20px; inset-inline-start: 19px; inline-size: 2px; background: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+  ol.thread > li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; margin: 0; padding-block: 0 18px; }
+  .thread-n {
+    position: relative; z-index: 1; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--gold); color: var(--accent-ink); font-family: var(--font-kufi); font-weight: 700;
+  }
+  ol.thread p { margin: 0; }
+  .thread-refs { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-block-start: 4px !important; font-size: .82em; color: var(--muted); }
+  .thread-refs a { font-family: var(--font-mono); text-decoration: none; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line); }
+  .thread-refs a:hover { border-color: var(--blue); }
+  .rv-map a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+
+  details.fold { border-block-end: 1px solid var(--line); }
+  details.fold > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary h3 { margin-block: .7em; font-size: 1.1em; }
+  details.fold > summary :global(svg) { flex: none; color: var(--muted); transition: transform var(--dur); }
+  details.fold:not([open]) > summary :global(svg) { transform: rotate(90deg); }
+
+  ul.rv-links { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--line); }
+  .rv-links li { margin: 0; border-block-end: 1px solid var(--line); }
+  .rv-links a { display: flex; align-items: center; gap: 14px; padding-block: 14px; text-decoration: none; color: var(--text); }
+  .rv-links a > span { display: grid; flex: 1; min-inline-size: 0; }
+  .rv-links small { color: var(--muted); font-size: .82em; }
+  .rv-links a :global(svg) { color: var(--navy); flex: none; }
+  .rv-links a:hover strong { color: var(--blue); }
+
+  /* «ما يحتاج مراجعتك» (island) */
+  .rv-part :global(.rf-group + .rf-group) { margin-block-start: 18px; }
+  .rv-part :global(.rf-group h3) { display: flex; align-items: center; gap: 8px; font-size: .95em; margin: 0 0 6px; color: var(--text); }
+  .rv-part :global(.rf-group h3 svg) { color: var(--accent-ink); }
+  .rv-part :global(.rf-group ul) { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--line); }
+  .rv-part :global(.rf-group li) { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding-block: 8px; border-block-end: 1px solid var(--line); margin: 0; }
+  .rv-part :global(.rf-group a) { text-decoration: none; color: var(--text); }
+  .rv-part :global(.rf-group a:hover) { color: var(--blue); }
+  .rv-part :global(.rf-num) { font-family: var(--font-mono); color: var(--accent-ink); margin-inline-end: 10px; }
+  .rv-part :global(.rf-meta) { font-size: .82em; color: var(--muted); white-space: nowrap; }
+  .rv-part :global(.rf-terms) { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 20px; }
+  .rv-part :global(.rf-empty p) { color: var(--muted); max-inline-size: var(--measure); }
+  .rv-part :global(.rf-actions) { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 <script>
   document.querySelector('[data-fold-all]')?.addEventListener('click', () => {

@@ -30,6 +30,9 @@ export const NOUNS = {
   question: { one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالًا', base: 'سؤال' },
   card:     { one: 'بطاقة واحدة', two: 'بطاقتان', few: 'بطاقات', many: 'بطاقة', base: 'بطاقة' },
   decision: { one: 'قرار واحد', two: 'قراران', few: 'قرارات', many: 'قرارًا', base: 'قرار' },
+  term:     { one: 'مصطلح واحد', two: 'مصطلحان', few: 'مصطلحات', many: 'مصطلحًا', base: 'مصطلح' },
+  pair:     { one: 'زوج واحد', two: 'زوجان', few: 'أزواج', many: 'زوجًا', base: 'زوج' },
+  point:    { one: 'نقطة واحدة', two: 'نقطتان', few: 'نقاط', many: 'نقطة', base: 'نقطة' },
 } satisfies Record<string, CountForms>;
 
 /**

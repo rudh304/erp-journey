@@ -8,6 +8,14 @@ export interface ExamAttempt {
   max: number;
   byPart: Record<string, [number, number]>;
   byChapter: Record<string, [number, number]>;
+  topics?: [string, number][];               // sections to review, with the number of missed points
+}
+
+export interface SelfTestAttempt {
+  at: number;
+  mode: 'self' | 'simulation';
+  known: number;
+  total: number;
 }
 
 export interface Progress {
@@ -17,10 +25,12 @@ export interface Progress {
   decisions: Record<string, string>;         // decision id → chosen option id
   cards: Record<string, 'known' | 'review'>; // glossary term → status
   exams: ExamAttempt[];
+  selftests: SelfTestAttempt[];
+  selfMissed: Record<string, number>;        // self-test question id → last time it was not known
   last?: { href: string; title: string; at: number };
 }
 
-export const empty = (): Progress => ({ v: 1, sections: {}, guesses: {}, decisions: {}, cards: {}, exams: [] });
+export const empty = (): Progress => ({ v: 1, sections: {}, guesses: {}, decisions: {}, cards: {}, exams: [], selftests: [], selfMissed: {} });
 
 export function load(): Progress {
   try {

@@ -1,0 +1,23 @@
+---
+import Tool from '../layouts/Tool.astro';
+import Icon from '../components/Icon.astro';
+import SelfTest from '../components/islands/SelfTest';
+import { getSelfTest } from '../lib/selftest';
+import { withBase } from '../lib/url';
+import { NOUNS, formatCount } from '../lib/arabic';
+
+const items = getSelfTest();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Tool title="الاختبار الذاتي" icon="BrainCircuit" kicker="الاختبار" active="exam"
+  lead={`أسئلة «سؤال تفكيري» و«سؤال ← جواب» المنثورة في الفصول الثلاثة (${formatCount(items.length, NOUNS.question)})، مجموعة في اختبار واحد. اكتب جوابك أو فكّر فيه، ثم قارن بالجواب من المحتوى وقيّم نفسك.`}>
+  <nav slot="hero" class="exam-modes no-print" aria-label="نوع الاختبار">
+    <a class="btn" href={withBase('/exam/')}><Icon name="ClipboardCheck" size={18} />الاختبار التدريبي</a>
+    <span class="btn is-current" aria-current="page"><Icon name="BrainCircuit" size={18} />الاختبار الذاتي</span>
+  </nav>
+  <SelfTest client:load items={items} base={base} />
+</Tool>
+<style>
+  .exam-modes { display: flex; gap: 8px; flex-wrap: wrap; margin-block-start: 12px; }
+  .is-current { background: var(--surface-2); border-color: var(--navy); color: var(--navy); cursor: default; }
+</style>

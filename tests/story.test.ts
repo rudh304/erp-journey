@@ -74,3 +74,26 @@ describe('story scene kickers', () => {
     expect(new Set(Object.values(SCENE_LABELS)).size).toBe(ids.length); // each phrasing is unique
   });
 });
+
+describe('review and self-test', () => {
+  it('the review thread links only to existing sections', async () => {
+    const { THREAD_REFS } = await import('../src/data/review');
+    expect(THREAD_REFS).toHaveLength(7);
+    for (const refs of THREAD_REFS) for (const r of refs) expect(sections.has(r), r).toBe(true);
+  });
+
+  it('the self-test bank holds every chapter question, each with a question and an answer', async () => {
+    const { getSelfTest } = await import('../src/lib/selftest');
+    const { inlineText } = await import('../src/lib/parser/inline');
+    const items = getSelfTest();
+    expect(items.filter((x) => x.kind === 'think')).toHaveLength(55);
+    expect(items.filter((x) => x.kind === 'quick')).toHaveLength(33);
+    expect(new Set(items.map((x) => x.id)).size).toBe(items.length);
+    for (const x of items) {
+      expect(inlineText(x.q.flat()).trim(), x.id).not.toBe('');
+      expect(inlineText(x.a.flat()).trim(), x.id).not.toBe('');
+      expect(inlineText(x.a[0]), x.id).not.toMatch(/^\s*الجواب:/);
+      expect(inlineText(x.q[0]), x.id).not.toMatch(/^\s*سؤال:/);
+    }
+  });
+});

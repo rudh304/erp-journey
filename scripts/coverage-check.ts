@@ -20,7 +20,8 @@ const DIST = path.resolve('dist');
 /** Which built pages must contain each content file. */
 const PAGES: Record<string, string[]> = {
   '00_intro.md': ['intro/index.html'],
-  '90_review.md': ['review/index.html'],
+  // the review page links to the glossary and comparisons for tables ب and ج instead of repeating them
+  '90_review.md': ['review/index.html', 'glossary/index.html', 'compare/index.html'],
   '95_exam.md': ['exam/index.html', 'exam/about/index.html'],
 };
 const pagesFor = (file: string) => PAGES[file] ?? [`chapter/${file[0]}/index.html`];
