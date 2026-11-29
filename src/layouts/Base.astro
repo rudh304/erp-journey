@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
-import { isolateLtr } from '../lib/parser/inline';
+import { isolateLtr, splitLtr } from '../lib/parser/inline';
+import Inlines from '../components/content/Inlines.astro';
+import { DEDICATION } from '../data/dedication';
 // Preload the Arabic faces used above the fold, so text does not reflow when they swap in (CLS).
 import ar400 from '@fontsource/tajawal/files/tajawal-arabic-400-normal.woff2?url';
 import ar700 from '@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2?url';
@@ -78,6 +80,9 @@ const toolKeys = tools.map((t) => t.key);
           </a>
         ))}
       </nav>
+      <button class="btn icon-btn header-mail" type="button" data-dedication-open aria-haspopup="dialog" aria-controls="dedication" aria-label="رسالة إلى الشعبة" title="رسالة إلى الشعبة">
+        <Icon name="MailOpen" size={20} />
+      </button>
       <button class="btn icon-btn" type="button" data-theme-toggle aria-label="تبديل الوضع الداكن">
         <Icon name="Moon" size={20} class="theme-moon" />
         <Icon name="Sun" size={20} class="theme-sun" />
@@ -126,6 +131,20 @@ const toolKeys = tools.map((t) => t.key);
         ))}
       </ul>
     </dialog>
+    <dialog class="dedication" id="dedication" aria-labelledby="dedication-t" data-auto={active === 'home' ? '' : undefined} data-seen-key={DEDICATION.seenKey}>
+      <form method="dialog" class="ded-x"><button class="btn icon-btn" aria-label="إغلاق"><Icon name="X" size={20} /></button></form>
+      <span class="ded-icon"><Icon name="MailOpen" size={26} /></span>
+      <h2 id="dedication-t">{DEDICATION.title}</h2>
+      {DEDICATION.paragraphs.map((t) => <p><Inlines nodes={splitLtr(t)} /></p>)}
+      <p class="ded-highlight"><Inlines nodes={splitLtr(DEDICATION.highlight)} /></p>
+      <p class="ded-prayer">{DEDICATION.prayer} <Icon name="Heart" size={16} fill="currentColor" class="ded-heart" /></p>
+      <hr class="ded-rule" />
+      <p class="ded-name">{DEDICATION.name}</p>
+      <div class="ded-actions">
+        <a class="btn btn-primary" href={`${base}/chapter/1/`} data-dedication-start><Icon name="Play" size={18} />ابدأ الرحلة</a>
+        <form method="dialog"><button class="btn">إغلاق</button></form>
+      </div>
+    </dialog>
     <dialog class="lightbox" aria-label="عرض المخطط مكبّرًا">
       <form method="dialog"><button class="btn icon-btn" aria-label="إغلاق"><Icon name="X" size={20} /></button></form>
       <img alt="" />
@@ -134,6 +153,7 @@ const toolKeys = tools.map((t) => t.key);
       import '../scripts/theme';
       import '../scripts/page';
       import '../scripts/tabbar';
+      import '../scripts/dedication';
     </script>
   </body>
 </html>

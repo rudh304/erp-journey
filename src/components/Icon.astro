@@ -1,9 +1,11 @@
 ---
-/** Lucide icon by name, rendered to static SVG at build time (no client JS). */
+/** Lucide icon by name, rendered to static SVG at build time (no client JS). `fill` fills the outline (e.g. a solid heart). */
 import * as icons from 'lucide-react';
-interface Props { name: string; size?: number; class?: string; label?: string }
-const { name, size = 20, class: cls, label } = Astro.props;
+interface Props { name: string; size?: number; class?: string; label?: string; fill?: string }
+const { name, size = 20, class: cls, label, fill } = Astro.props;
 const Cmp = (icons as unknown as Record<string, any>)[name];
 if (!Cmp) throw new Error(`Unknown Lucide icon "${name}"`);
+// pass `fill` only when set: an explicit undefined would override Lucide's default fill="none"
+const fillProp = fill ? { fill } : {};
 ---
-<Cmp size={size} strokeWidth={1.75} className={cls} aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} focusable="false" />
+<Cmp size={size} strokeWidth={1.75} className={cls} {...fillProp} aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} focusable="false" />

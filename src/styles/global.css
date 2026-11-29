@@ -379,3 +379,32 @@ dialog.lightbox form { display: flex; justify-content: end; padding: 6px; backgr
 .site-footer .footer-sep { color: var(--muted); font-weight: 700; }
 @media (max-width: 640px) { .site-footer .footer-sep { display: none; } }
 .site-footer .footer-crown { color: var(--gold); flex: none; }
+
+/* ============ «رسالة إلى الشعبة» (dedication dialog): a letter in the middle of the screen ============ */
+dialog.dedication {
+  inline-size: min(480px, calc(100vw - 32px)); max-block-size: calc(100dvh - 40px); overflow-y: auto;
+  border: 1px solid var(--line); border-radius: 16px; padding: 30px 30px 24px; margin: auto;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow), 0 24px 60px var(--edge-shade);
+  font-family: var(--font-ar); font-size: 16px; line-height: 2; text-align: center;
+}
+/* a thin inner frame, like letter paper */
+dialog.dedication::before { content: ""; position: absolute; inset: 8px; border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); border-radius: 11px; pointer-events: none; }
+dialog.dedication[open] { animation: ded-in 220ms ease-out; }
+@keyframes ded-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+dialog.dedication::backdrop { background: var(--scrim); }
+.ded-x { position: absolute; inset-block-start: 14px; inset-inline-end: 14px; margin: 0; z-index: 1; }
+.ded-icon { display: inline-grid; place-items: center; color: var(--gold); margin-block-end: 2px; }
+dialog.dedication h2 { margin: 0 0 14px; font-family: var(--font-kufi); font-weight: 700; font-size: 1.3em; line-height: 1.6; color: var(--navy); }
+dialog.dedication p { margin: 0 0 12px; }
+.ded-highlight { color: var(--accent-ink); font-weight: 600; }
+.ded-prayer { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.ded-heart { color: var(--gold); flex: none; }
+.ded-rule { inline-size: 56px; block-size: 0; border: 0; border-block-start: 2px solid var(--gold); margin: 6px auto 10px; }
+dialog.dedication .ded-name { margin: 0 0 18px; font-weight: 700; font-size: 1.05em; }
+.ded-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.ded-actions form { margin: 0; }
+@media (max-width: 640px) {
+  dialog.dedication { padding: 26px 20px 20px; font-size: 15px; line-height: 1.95; }
+}
+@media (prefers-reduced-motion: reduce) { dialog.dedication[open] { animation: none; } }
+@media print { dialog.dedication { display: none !important; } }
