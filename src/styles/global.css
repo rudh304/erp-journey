@@ -406,5 +406,28 @@ dialog.dedication .ded-name { margin: 0 0 18px; font-weight: 700; font-size: 1.0
 @media (max-width: 640px) {
   dialog.dedication { padding: 26px 20px 20px; font-size: 15px; line-height: 1.95; }
 }
-@media (prefers-reduced-motion: reduce) { dialog.dedication[open] { animation: none; } }
+/* the prayer glows softly and the heart beats; the name carries a slow gold shimmer */
+.ded-prayer { animation: ded-glow 3s ease-in-out infinite; }
+.ded-heart { animation: ded-beat 1.6s ease-in-out infinite; transform-origin: center; }
+dialog.dedication .ded-name span {
+  display: inline-block; padding-inline: 4px;
+  background: linear-gradient(100deg, var(--text) 35%, var(--gold) 50%, var(--text) 65%) 0 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: ded-shimmer 3.6s linear infinite, ded-halo 3s ease-in-out infinite;
+}
+@keyframes ded-glow {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  50% { text-shadow: 0 0 12px color-mix(in srgb, var(--gold) 75%, transparent), 0 0 26px color-mix(in srgb, var(--gold) 40%, transparent); }
+}
+/* clipped-text glow: a filter, since text-shadow would paint over the gradient glyphs */
+@keyframes ded-halo {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 60%, transparent)); }
+}
+@keyframes ded-shimmer { from { background-position: 100% 0; } to { background-position: -160% 0; } }
+@keyframes ded-beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.22); } 40% { transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.dedication[open], .ded-prayer, .ded-heart { animation: none; }
+  dialog.dedication .ded-name span { animation: none; background: none; color: var(--text); }
+}
 @media print { dialog.dedication { display: none !important; } }

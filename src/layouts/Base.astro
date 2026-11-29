@@ -139,7 +139,7 @@ const toolKeys = tools.map((t) => t.key);
       <p class="ded-highlight"><Inlines nodes={splitLtr(DEDICATION.highlight)} /></p>
       <p class="ded-prayer">{DEDICATION.prayer} <Icon name="Heart" size={16} fill="currentColor" class="ded-heart" /></p>
       <hr class="ded-rule" />
-      <p class="ded-name">{DEDICATION.name}</p>
+      <p class="ded-name"><span>{DEDICATION.name}</span></p>
       <div class="ded-actions">
         <a class="btn btn-primary" href={`${base}/chapter/1/`} data-dedication-start><Icon name="Play" size={18} />ابدأ الرحلة</a>
         <form method="dialog"><button class="btn">إغلاق</button></form>
