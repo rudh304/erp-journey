@@ -86,7 +86,7 @@ describe('review and self-test', () => {
     const { getSelfTest } = await import('../src/lib/selftest');
     const { inlineText } = await import('../src/lib/parser/inline');
     const items = getSelfTest();
-    expect(items.filter((x) => x.kind === 'think')).toHaveLength(55);
+    expect(items.filter((x) => x.kind === 'think')).toHaveLength(56); // 55 boxes + one follow-up split out (2.13)
     expect(items.filter((x) => x.kind === 'quick')).toHaveLength(33);
     expect(new Set(items.map((x) => x.id)).size).toBe(items.length);
     for (const x of items) {
@@ -95,5 +95,105 @@ describe('review and self-test', () => {
       expect(inlineText(x.a[0]), x.id).not.toMatch(/^\s*الجواب:/);
       expect(inlineText(x.q[0]), x.id).not.toMatch(/^\s*سؤال:/);
     }
+  });
+});
+
+describe('the course guide author is not a story character', () => {
+  it('«منى بنت ماجد» appears only as «د. منى بنت ماجد اليامي» (footer attribution)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const roots = ['site-kit/content', 'src'];
+    const files = roots.flatMap((r) => (fs.readdirSync(r, { recursive: true }) as string[]).map((f) => path.join(r, f)))
+      .filter((f) => /\.(md|ts|tsx|astro|json)$/.test(f));
+    const offenders: string[] = [];
+    for (const f of files) {
+      const text = fs.readFileSync(f, 'utf8').replace(/د\. منى بنت ماجد اليامي/g, '');
+      if (text.includes('منى بنت ماجد')) offenders.push(f);
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('self-test question/answer splitting', () => {
+  const T = async () => {
+    const { getSelfTest, moveQuestionTail, followUps } = await import('../src/lib/selftest');
+    const { inlineText, parseInline } = await import('../src/lib/parser/inline');
+    const items = getSelfTest();
+    const byId = (id: string) => items.find((x) => x.id === id)!;
+    const q = (id: string) => inlineText(byId(id).q.flat());
+    const a = (id: string) => inlineText(byId(id).a.flat());
+    return { items, byId, q, a, moveQuestionTail, followUps, inlineText, parseInline };
+  };
+
+  it('rule: a «…؟» at the start of the answer completes a question that had no closing mark', async () => {
+    const { moveQuestionTail, inlineText, parseInline } = await T();
+    const [q, a] = moveQuestionTail(parseInline('عدّل إجراءاته **دون تطوير خاص**'), parseInline(' أي استراتيجية؟ **Vanilla**.'));
+    expect(inlineText(q)).toBe('عدّل إجراءاته دون تطوير خاص. أي استراتيجية؟');
+    expect(inlineText(a)).toBe('Vanilla.');
+  });
+
+  it('rule: «…؟ ←» inside an answer is a second question', async () => {
+    const { followUps, inlineText, parseInline } = await T();
+    const r = followUps([parseInline('الجواب الأول.'), parseInline('وما الذي يحققه أساسًا؟ ← **تحديد الكمية**.')]);
+    expect(r.a.map(inlineText)).toEqual(['الجواب الأول.']);
+    expect(r.more.map(([x, y]) => [inlineText(x), inlineText(y)])).toEqual([['وما الذي يحققه أساسًا؟', 'تحديد الكمية.']]);
+  });
+
+  it('3.9: the strategy question ends with «أي استراتيجية؟» and the answer is «Vanilla»', async () => {
+    const { q, a } = await T();
+    expect(q('31_ch3b-b6-q1')).toBe('المصنع استخدم دورة الموافقات الموجودة في النظام وعدّل إجراءاته الداخلية لتناسبها دون تطوير برمجي خاص. أي استراتيجية؟');
+    expect(a('31_ch3b-b6-q1')).toBe('Vanilla.');
+  });
+
+  it('2.13: the merged card is two questions', async () => {
+    const { q, a } = await T();
+    expect(q('21_ch2b-b13')).toBe('كيف يساعد MRP على تقديم وعد تسليم واقعي؟');
+    expect(a('21_ch2b-b13')).not.toContain('←');
+    expect(q('21_ch2b-b13-f1')).toBe('ما الذي يحققه نظام MRP أساسًا؟');
+    expect(a('21_ch2b-b13-f1')).toMatch(/^تحديد الكمية المطلوبة/);
+  });
+
+  it('2.2, 3.10 and 2.25 make sense outside their chapter', async () => {
+    const { q } = await T();
+    expect(q('20_ch2a-b7-q1')).toBe('ما المشكلة الحقيقية في تعدد الأنظمة غير المتجانسة؟');
+    expect(q('31_ch3b-b8')).toBe('لماذا نختار استراتيجية منتصف الطريق؟');
+    expect(q('24_ch2e-b1')).toContain('مصنع رِفد');
+  });
+
+  it('no answer still hides a question, and every context override targets an existing question', async () => {
+    const { items, inlineText } = await T();
+    const { SELFTEST_CONTEXT } = await import('../src/data/selftest-context');
+    for (const x of items) expect(inlineText(x.a.flat()), x.id).not.toMatch(/؟\s*←/);
+    for (const x of items) expect(inlineText(x.q.flat()).trim(), x.id).toMatch(/[؟.]$/);
+    const ids = new Set(items.map((x) => x.id));
+    for (const k of Object.keys(SELFTEST_CONTEXT)) expect(ids.has(k), k).toBe(true);
+  });
+});
+
+describe('glossary splits and additions', () => {
+  it('every Arabic name and definition is verbatim from its section', async () => {
+    const { SPLITS, ADDITIONS } = await import('../src/data/glossary-extra');
+    for (const t of [...Object.values(SPLITS).flat(), ...ADDITIONS]) {
+      const hay = sections.get(t.section);
+      expect(hay, `${t.en}: section ${t.section}`).toBeDefined();
+      expect(hay, `${t.en} (ar) in §${t.section}`).toContain(norm(t.ar));
+      expect(hay, `${t.en} (def) in §${t.section}`).toContain(norm(t.def));
+    }
+  });
+
+  it('splits replace their combined row in the flashcards; the glossary keeps every review row', async () => {
+    const { getGlossary, getDeck } = await import('../src/lib/glossary');
+    const { SPLITS, ADDITIONS } = await import('../src/data/glossary-extra');
+    const all = getGlossary();
+    const deck = getDeck();
+    const ens = new Set(all.map((e) => e.en));
+    for (const combined of Object.keys(SPLITS)) {
+      expect(ens.has(combined), combined).toBe(true);
+      expect(deck.some((e) => e.en === combined), combined).toBe(false);
+      for (const p of SPLITS[combined]) expect(deck.some((e) => e.en === p.en), p.en).toBe(true);
+    }
+    for (const t of ADDITIONS) expect(deck.some((e) => e.en === t.en), t.en).toBe(true);
+    expect(new Set(deck.map((e) => e.en)).size).toBe(deck.length); // no duplicate cards
+    expect(all.filter((e) => !e.group && !e.extra)).toHaveLength(81); // table «ب» intact
   });
 });

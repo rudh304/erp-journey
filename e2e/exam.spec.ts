@@ -91,7 +91,41 @@ test('flashcards work with the keyboard only', async ({ page }) => {
   await page.keyboard.press('Space');
   await expect(card).toHaveClass(/is-flipped/);
   await page.keyboard.press('2'); // «أراجعها» → moves to next card
-  await expect(page.locator('.fc-pos')).toContainText('البطاقة 2 من 81');
+  await expect(page.locator('.fc-pos')).toContainText(/البطاقة 2 من [0-9]+/);
   await page.getByRole('button', { name: /التي أراجعها فقط/ }).click();
   await expect(page.locator('.fc-pos')).toContainText('البطاقة 1 من 1');
+});
+
+test('shuffled options are lettered أ، ب، ج، د in display order, and feedback names the displayed letter', async ({ page }) => {
+  await open(page, '/exam/');
+  for (const label of ['صح أو خطأ', 'التوصيل', 'أسئلة السيناريو', 'أسئلة الفهم والتحليل']) await page.getByRole('button', { name: new RegExp(label) }).click();
+  await page.getByRole('button', { name: /^ابدأ/ }).click();
+  for (let i = 0; i < 5; i++) {
+    const letters = await page.locator('.ex-opt .ex-letter').allTextContents();
+    expect(letters).toEqual(['أ', 'ب', 'ج', 'د']);
+    await page.locator('.ex-opt').first().click();
+    const fb = page.locator('.ex-fb');
+    await expect(fb).toBeVisible();
+    const correctLetter = await page.locator('.ex-opt.is-correct .ex-letter').textContent();
+    const verdict = await fb.locator('.ex-verdict').textContent();
+    if (verdict!.includes('خاطئة')) expect(verdict).toContain(`الصحيحة: (${correctLetter})`);
+    await expect(fb).toContainText(`لماذا (${correctLetter}) صحيحة؟`);
+    await page.getByRole('button', { name: /التالي/ }).click();
+  }
+});
+
+test('answer keys are fetched one question at a time, only after answering', async ({ page }) => {
+  const keyRequests: string[] = [];
+  const scripts: Promise<string>[] = [];
+  page.on('request', (r) => { if (r.url().includes('/keys/')) keyRequests.push(r.url()); });
+  page.on('response', (r) => { if (/\.m?js(\?|$)/.test(r.url())) scripts.push(r.text().catch(() => '')); });
+  await startPractice(page, ['الاختيار من متعدد']);
+  await page.waitForTimeout(500);
+  expect(keyRequests).toHaveLength(0);
+  await page.locator('.ex-opt').first().click();
+  await expect(page.locator('.ex-fb')).toBeVisible();
+  expect(keyRequests).toHaveLength(1);
+  expect(keyRequests[0]).toMatch(/\/keys\/[0-9a-f]{24}\.json$/);
+  // no script loaded by the page carries the key (a phrase from the first explanation)
+  for (const body of await Promise.all(scripts)) expect(body).not.toContain('لا تعني إعداد الخطط فقط');
 });

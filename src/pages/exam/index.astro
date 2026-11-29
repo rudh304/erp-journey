@@ -2,30 +2,42 @@
 import Tool from '../../layouts/Tool.astro';
 import Exam from '../../components/islands/exam/Exam';
 import Icon from '../../components/Icon.astro';
-import { getExam, toPublic } from '../../lib/exam';
+import Callout from '../../components/content/Callout.astro';
+import Inlines from '../../components/content/Inlines.astro';
+import { getExam, getPartTitles, toPublic } from '../../lib/exam';
 import { allSections } from '../../lib/content';
 import { withBase } from '../../lib/url';
-import { isolateLtr } from '../../lib/parser/inline';
+import { isolateLtr, parseInline } from '../../lib/parser/inline';
 
 const exam = getExam();
 const questions = exam.questions.map(toPublic);
 const sections = Object.fromEntries(allSections().map((s) => [s.num!, isolateLtr(s.titleRaw)]));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// how to use the exam, in the site's own terms (the paper version's instructions are not shown)
+const HOW_TO = [
+  'اختر **التدريب** إن أردت تصحيحًا فوريًا وشرحًا بعد كل سؤال، أو **محاكاة الاختبار** إن أردت مؤقّتًا وتصحيحًا في النهاية.',
+  'لا تظهر أي إجابة قبل أن تجيب. بعد الإجابة ترى الصحيح، وسبب صحته، وسبب خطأ الخيارات الأخرى، ورابطًا إلى القسم الذي تراجعه.',
+  'في أسئلة السيناريو والتحليل: اكتب إجابتك أولًا، ثم اكشف نموذج الإجابة، وأشّر على النقاط التي ذكرتها لتقيّم نفسك.',
+  'في النهاية ترى درجتك لكل قسم ولكل فصل، وقائمة الموضوعات التي تحتاج مراجعة.',
+  'الأسئلة متدرجة: استرجاع ← فهم ← تطبيق ← تحليل؛ فلا تتعجل في أسئلة السيناريو.',
+];
 ---
 <Tool title="الاختبار التدريبي الشامل" icon="ClipboardCheck" kicker="الاختبار" active="exam"
   lead="كل أسئلة الاختبار التدريبي: اختيار من متعدد، وصح أو خطأ، وتوصيل، وسيناريوهات، وتحليل. لا تظهر أي إجابة قبل أن تجيب، وبعدها ترى الشرح ورابط القسم الذي تراجعه.">
-  <div slot="hero" class="exam-modes no-print">
-    <nav aria-label="نوع الاختبار">
-      <span class="btn is-current" aria-current="page"><Icon name="ClipboardCheck" size={18} />الاختبار التدريبي</span>
-      <a class="btn" href={withBase('/selftest/')}><Icon name="BrainCircuit" size={18} />الاختبار الذاتي من أسئلة الفصول</a>
-    </nav>
-    <a class="exam-print" href={withBase('/exam/about/')}><Icon name="FileText" size={16} />نص الاختبار كاملًا وطريقة استخدامه (للطباعة)</a>
+  <nav slot="hero" class="exam-modes no-print" aria-label="نوع الاختبار">
+    <span class="btn is-current" aria-current="page"><Icon name="ClipboardCheck" size={18} />الاختبار التدريبي</span>
+    <a class="btn" href={withBase('/selftest/')}><Icon name="BrainCircuit" size={18} />الاختبار الذاتي من أسئلة الفصول</a>
+  </nav>
+  <div class="exam-howto">
+    <Callout type="exam" title={parseInline('طريقة استخدام الاختبار')} id="exam-howto">
+      <ul>{HOW_TO.map((t) => <li><Inlines nodes={parseInline(t)} /></li>)}</ul>
+    </Callout>
   </div>
-  <Exam client:load questions={questions} sections={sections} base={base} />
+  <Exam client:load questions={questions} sections={sections} base={base} partTitles={getPartTitles()} />
 </Tool>
 <style>
-  .exam-modes { display: grid; gap: 10px; margin-block-start: 12px; }
-  .exam-modes nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .exam-modes { display: flex; gap: 8px; flex-wrap: wrap; margin-block-start: 12px; }
   .is-current { background: var(--surface-2); border-color: var(--navy); color: var(--navy); cursor: default; }
-  .exam-print { display: inline-flex; align-items: center; gap: 6px; font-size: .9em; }
+  .exam-howto { max-inline-size: var(--measure); margin-block-end: 8px; }
 </style>

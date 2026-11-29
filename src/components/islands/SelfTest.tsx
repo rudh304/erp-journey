@@ -174,7 +174,8 @@ export default function SelfTest({ items, base }: { items: SelfItem[]; base: str
           <ol className="st-grade">
             {order.map((x, i) => (
               <li key={x.id}>
-                <p className="ex-kicker">السؤال {i + 1} · {CH[x.chapter]} · القسم <bdi dir="ltr">{x.num}</bdi></p>
+                <p className="ex-kicker">السؤال {i + 1} · {CH[x.chapter]}</p>
+                <p className="st-sec">القسم <bdi dir="ltr">{x.num}</bdi>: {x.secTitle}</p>
                 <div className="ex-qt"><Paras ps={x.q} /></div>
                 <div className="st-compare">
                   <div className="st-mine"><span>جوابك</span>{answers[x.id]?.trim() ? <p>{answers[x.id]}</p> : <p className="lab-note">لم تكتب جوابًا.</p>}</div>
@@ -226,7 +227,8 @@ export default function SelfTest({ items, base }: { items: SelfItem[]; base: str
       </div>
 
       <section className="lab-panel ex-q" aria-labelledby={`st-q-${x.id}`}>
-        <p className="ex-kicker">{KIND[x.kind]} · {CH[x.chapter]} · القسم <bdi dir="ltr">{x.num}</bdi></p>
+        <p className="ex-kicker">{KIND[x.kind]} · {CH[x.chapter]}</p>
+        <p className="st-sec">القسم <bdi dir="ltr">{x.num}</bdi>: {x.secTitle}</p>
         <h2 className="ex-qt" id={`st-q-${x.id}`} tabIndex={-1} ref={headRef}><Paras ps={x.q} /></h2>
         <label className="ex-write">
           <span>{mode === 'self' ? 'اكتب توقّعك قبل الكشف (اختياري)' : 'اكتب جوابك'}</span>

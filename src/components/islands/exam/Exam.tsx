@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Clock, Eye, Flag, ListChecks, Play, RotateCcw, Timer, Trophy,
 } from 'lucide-react';
@@ -7,6 +7,7 @@ import MatchQuestion from './MatchQuestion';
 import { parseInline } from '../../../lib/parser/inline';
 import { PART_LABEL, type PublicQuestion, type Ref } from '../../../lib/exam-types';
 import type { Key } from '../../../lib/exam-key';
+import { fetchKey } from '../../../lib/key-file';
 import { update } from '../../../lib/progress';
 import { NOUNS, formatCount } from '../../../lib/arabic';
 
@@ -17,7 +18,7 @@ const PARTS: Part[] = ['mcq', 'tf', 'match', 'scenario', 'analysis'];
 const icon = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const CH_LABEL: Record<string, string> = { '1': 'الفصل الأول', '2': 'الفصل الثاني', '3': 'الفصل الثالث' };
 
-interface Props { questions: PublicQuestion[]; sections: Record<string, string>; base: string }
+interface Props { questions: PublicQuestion[]; sections: Record<string, string>; base: string; partTitles?: Partial<Record<PublicQuestion['part'], string>> }
 
 function shuffle<T>(a: T[]): T[] {
   const b = [...a];
@@ -43,7 +44,7 @@ function points(q: PublicQuestion, k: Key, a: Answer | undefined, rubric: boolea
   }
 }
 
-export default function Exam({ questions, sections, base }: Props) {
+export default function Exam({ questions, sections, base, partTitles = {} }: Props) {
   const [phase, setPhase] = useState<'setup' | 'running' | 'results'>('setup');
   const [mode, setMode] = useState<Mode>('practice');
   const [parts, setParts] = useState<Set<Part>>(new Set(PARTS));
@@ -59,22 +60,15 @@ export default function Exam({ questions, sections, base }: Props) {
   const [flags, setFlags] = useState<Set<string>>(new Set());
   const [deadline, setDeadline] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [keyFor, setKeyFor] = useState<((id: string) => Key) | null>(null);
+  const [keys, setKeys] = useState<Record<string, Key>>({});
+  const pending = useRef(new Set<string>());
   const [attemptAt, setAttemptAt] = useState<number | null>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
 
   const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
   const current = byId.get(order[idx]);
 
-  // the key is a separate chunk, fetched only once an exam starts
-  const loadKey = useCallback(async () => {
-    if (keyFor) return;
-    const m = await import('../../../lib/exam-key');
-    setKeyFor(() => m.keyFor);
-  }, [keyFor]);
-
-  const start = async () => {
-    await loadKey();
+  const start = () => {
     const picked = questions.filter((q) => parts.has(q.part));
     const grouped = PARTS.flatMap((p) => {
       const qs = picked.filter((q) => q.part === p);
@@ -92,6 +86,18 @@ export default function Exam({ questions, sections, base }: Props) {
     setPhase('running');
   };
 
+  /* ---------- answer key: one file per question, fetched only when needed ---------- */
+  useEffect(() => {
+    const need = new Set<string>([...checked, ...revealed]);
+    if (phase === 'results') order.forEach((id) => need.add(id));
+    const missing = [...need].filter((id) => !keys[id] && !pending.current.has(id));
+    if (!missing.length) return;
+    missing.forEach((id) => pending.current.add(id));
+    Promise.all(missing.map(async (id) => [id, await fetchKey(id, base)] as const))
+      .then((got) => setKeys((k) => ({ ...k, ...Object.fromEntries(got) })))
+      .catch(() => missing.forEach((id) => pending.current.delete(id)));
+  }, [checked, revealed, phase, order, keys, base]);
+
   /* ---------- timer ---------- */
   useEffect(() => {
     if (phase !== 'running' || !deadline) return;
@@ -105,7 +111,7 @@ export default function Exam({ questions, sections, base }: Props) {
 
   /* ---------- results ---------- */
   const result = useMemo(() => {
-    if (!keyFor || !order.length) return null;
+    if (!order.length || order.some((id) => !keys[id])) return null;
     const byPart: Record<string, [number, number]> = {};
     const byChapter: Record<string, [number, number]> = {};
     const weak = new Map<string, number>();
@@ -113,7 +119,7 @@ export default function Exam({ questions, sections, base }: Props) {
     let max = 0;
     for (const id of order) {
       const q = byId.get(id)!;
-      for (const p of points(q, keyFor(id), answers[id], rubric[id])) {
+      for (const p of points(q, keys[id], answers[id], rubric[id])) {
         byPart[q.part] ??= [0, 0];
         byPart[q.part][1]++;
         const ch = chapterOf(p.ref);
@@ -126,7 +132,7 @@ export default function Exam({ questions, sections, base }: Props) {
     }
     const topics = [...weak.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en', { numeric: true }));
     return { score, max, byPart, byChapter, topics };
-  }, [keyFor, order, byId, answers, rubric]);
+  }, [keys, order, byId, answers, rubric]);
 
   // keep the saved attempt in sync (rubric self-assessment can change after finishing)
   useEffect(() => {
@@ -167,19 +173,26 @@ export default function Exam({ questions, sections, base }: Props) {
     </a>
   );
 
+  // options keep their original letter internally (it is what the key uses); on screen they are
+  // lettered by position, so a shuffled question still reads أ، ب، ج، د
+  const DISPLAY = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+  const orderOf = (q: Extract<PublicQuestion, { part: 'mcq' }>) => optOrder[q.id] ?? q.options.map((o) => o.letter);
+  const shown = (q: Extract<PublicQuestion, { part: 'mcq' }>, l: string) => DISPLAY[orderOf(q).indexOf(l)] ?? l;
+
   const feedback = (q: PublicQuestion) => {
-    if (!keyFor) return null;
-    const k = keyFor(q.id);
+    const k = keys[q.id];
+    if (!k) return null;
     const a = answers[q.id];
-    if (k.part === 'mcq') {
+    if (k.part === 'mcq' && q.part === 'mcq') {
       const ok = a === k.correct;
+      const wrong = orderOf(q).filter((l) => l !== k.correct && k.distractors[l]);
       return (
         <div className={`ex-fb ${ok ? 'is-ok' : 'is-bad'}`} role="status">
-          <p className="ex-verdict">{ok ? <><CircleCheck {...icon} />إجابة صحيحة</> : <><CircleX {...icon} />إجابة خاطئة؛ الصحيحة: ({k.correct})</>}</p>
-          <p><strong>لماذا ({k.correct}) صحيحة؟</strong> {k.why}</p>
-          {!ok && typeof a === 'string' && <p><strong>لماذا ({a}) خاطئة؟</strong> {k.distractors[a]}</p>}
+          <p className="ex-verdict">{ok ? <><CircleCheck {...icon} />إجابة صحيحة</> : <><CircleX {...icon} />إجابة خاطئة؛ الصحيحة: ({shown(q, k.correct)})</>}</p>
+          <p><strong>لماذا ({shown(q, k.correct)}) صحيحة؟</strong> {k.why}</p>
+          {!ok && typeof a === 'string' && <p><strong>لماذا ({shown(q, a)}) خاطئة؟</strong> {k.distractors[a]}</p>}
           <details className="ex-more"><summary>سبب خطأ كل خيار</summary>
-            <ul>{Object.entries(k.distractors).map(([l, r]) => <li key={l}><strong>({l})</strong> {r}</li>)}</ul>
+            <ul>{wrong.map((l) => <li key={l}><strong>({shown(q, l)})</strong> {k.distractors[l]}</li>)}</ul>
           </details>
           <blockquote className="quote"><span className="quote-l">من المحتوى</span>{k.ref.quote}</blockquote>
           {sectionLink(k.ref)}
@@ -217,8 +230,8 @@ export default function Exam({ questions, sections, base }: Props) {
   };
 
   const rubricView = (q: PublicQuestion) => {
-    if (!keyFor) return null;
-    const k = keyFor(q.id);
+    const k = keys[q.id];
+    if (!k) return null;
     if (k.part !== 'scenario' && k.part !== 'analysis') return null;
     const ticks = rubric[q.id] ?? k.rubric.map(() => false);
     return (
@@ -252,8 +265,8 @@ export default function Exam({ questions, sections, base }: Props) {
     const a = answers[q.id];
     switch (q.part) {
       case 'mcq': {
-        const letters = optOrder[q.id] ?? q.options.map((o) => o.letter);
-        const k = showFeedback && keyFor ? keyFor(q.id) : null;
+        const letters = orderOf(q);
+        const k = showFeedback ? keys[q.id] ?? null : null;
         return (
           <>
             <div className="ex-opts" role="radiogroup" aria-labelledby={`qt-${q.id}`}>
@@ -263,7 +276,7 @@ export default function Exam({ questions, sections, base }: Props) {
                 return (
                   <button key={l} type="button" role="radio" aria-checked={a === l} disabled={locked}
                     className={`ex-opt ${state}`} onClick={() => answer(q.id, l, true)}>
-                    <span className="ex-letter">{l}</span><span><InlineView nodes={o.text} /></span>
+                    <span className="ex-letter">{shown(q, l)}</span><span><InlineView nodes={o.text} /></span>
                   </button>
                 );
               })}
@@ -273,7 +286,7 @@ export default function Exam({ questions, sections, base }: Props) {
         );
       }
       case 'tf': {
-        const k = showFeedback && keyFor ? keyFor(q.id) : null;
+        const k = showFeedback ? keys[q.id] ?? null : null;
         return (
           <>
             <div className="ex-opts ex-tf" role="radiogroup" aria-labelledby={`qt-${q.id}`}>
@@ -293,7 +306,7 @@ export default function Exam({ questions, sections, base }: Props) {
       }
       case 'match': {
         const v = (a as Record<string, string>) ?? {};
-        const k = showFeedback && keyFor ? keyFor(q.id) : null;
+        const k = showFeedback ? keys[q.id] ?? null : null;
         return (
           <>
             <MatchQuestion q={q} value={v} onChange={(x) => answer(q.id, x)} locked={locked}
@@ -380,6 +393,9 @@ export default function Exam({ questions, sections, base }: Props) {
   }
 
   /* ---------- results ---------- */
+  if (phase === 'results' && !result) {
+    return <p className="lab-note" role="status">جارٍ التصحيح…</p>;
+  }
   if (phase === 'results' && result) {
     const pct = result.max ? Math.round((result.score / result.max) * 100) : 0;
     return (
@@ -471,7 +487,7 @@ export default function Exam({ questions, sections, base }: Props) {
       </div>
 
       <section className="lab-panel ex-q" aria-labelledby={`qt-${current.id}`}>
-        <p className="ex-kicker">{PART_LABEL[current.part]} · {partIndex} من {partTotal}</p>
+        <p className="ex-kicker">{partTitles[current.part] ?? PART_LABEL[current.part]} · {partIndex} من {partTotal}</p>
         <h2 className="ex-qt" id={`qt-${current.id}`} tabIndex={-1} ref={headRef}>
           {current.part === 'match' ? <InlineView nodes={current.title} /> : <InlineView nodes={current.text} />}
         </h2>

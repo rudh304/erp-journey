@@ -9,12 +9,8 @@ export class ParseError extends Error {
 
 /** Names that can speak in a story box, longest first so "م. ريم" wins over shorter matches. */
 export const SPEAKERS = [
-  'م. ريم', 'سارة', 'منى بنت ماجد', 'سامي', 'فهد', 'نورة', 'طارق', 'ليلى', 'عبير', 'يوسف',
+  'م. ريم', 'سارة', 'منى', 'سامي', 'فهد', 'نورة', 'طارق', 'ليلى', 'عبير', 'يوسف',
 ];
-
-/** Is the match of `name` at `idx` only part of a longer speaker name (e.g. "ماجد" inside "منى بنت ماجد")? */
-const insideLonger = (text: string, name: string, idx: number) =>
-  SPEAKERS.some((n) => n !== name && n.includes(name) && text.lastIndexOf(n, idx) !== -1 && text.lastIndexOf(n, idx) + n.indexOf(name) === idx);
 
 const BOX_OPEN = /^\[([a-z]+)(?::\s*(.*))?\]$/;
 const IMG = /^IMG:\s*(\S+)\s*\|\s*([\d.]+)\s*$/;
@@ -40,9 +36,9 @@ export function storyLine(raw: string): StoryLine | undefined {
   let at = -1;
   for (const name of SPEAKERS) {
     const idx = before.lastIndexOf(name);
-    // "لـ منى بنت ماجد" / "إلى منى بنت ماجد" names the listener, not the speaker
+    // "لـ منى" / "إلى منى" names the listener, not the speaker
     const addressee = /(?:لـ|إلى)\s*$/.test(before.slice(0, idx));
-    if (idx > at && !addressee && !insideLonger(before, name, idx)) {
+    if (idx > at && !addressee) {
       at = idx;
       speaker = name;
     }

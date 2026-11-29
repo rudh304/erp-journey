@@ -1,6 +1,7 @@
 import { getChapters, getDoc } from './content';
 import { inlineText, parseInline } from './parser/inline';
 import type { Block, Inline } from './parser/types';
+import { ADDITIONS, SPLITS, type ExtraTerm } from '../data/glossary-extra';
 
 export interface GlossaryEntry {
   id: string;
@@ -11,6 +12,12 @@ export interface GlossaryEntry {
   /** Section where the term is introduced (a `term` box or its first {{…}} use). */
   section?: string;
   sectionTitle?: string;
+  /** a part of a combined review row (its `en`), from src/data/glossary-extra.ts */
+  group?: string;
+  /** an addition beyond table «ب», from src/data/glossary-extra.ts */
+  extra?: boolean;
+  /** 'example': the section gives an example, not a definition; 'nearest': closest description, no explicit definition */
+  note?: 'example' | 'nearest';
 }
 
 export interface Comparison { id: string; pair: Inline[]; labels: [Inline[], Inline[]]; first: Inline[]; second: Inline[] }
@@ -71,7 +78,7 @@ export function getGlossary(): GlossaryEntry[] {
   const idx = sectionIndex();
   const table = tableAfterHeading('ب.');
   let prevChapter: 1 | 2 | 3 = 1;
-  cache = table.rows.map((r, i) => {
+  const rows: GlossaryEntry[] = table.rows.map((r, i) => {
     const en = inlineText(r[0]);
     const keys = keysOf(en);
     const hit = (list: string[]) => list.some((t) => keys.some((k) => t === k || t.split(/\s*[/(),]\s*/).includes(k)));
@@ -96,7 +103,24 @@ export function getGlossary(): GlossaryEntry[] {
       sectionTitle: home?.title,
     };
   });
+  // combined rows are followed by their parts; additions come after table «ب», in section order
+  const fromExtra = (t: ExtraTerm, id: string): GlossaryEntry => {
+    const s = idx.find((x) => x.num === t.section);
+    if (!s) throw new Error(`glossary-extra: section ${t.section} (${t.en}) not found`);
+    return { id, en: t.en, ar: t.ar, def: t.def, chapter: s.chapter as 1 | 2 | 3, section: s.num, sectionTitle: s.title, note: t.note };
+  };
+  const num = (s: string) => s.split('.').map(Number);
+  const additions = [...ADDITIONS].sort((a, b) => num(a.section)[0] - num(b.section)[0] || num(a.section)[1] - num(b.section)[1]);
+  cache = [
+    ...rows.flatMap((e) => [e, ...(SPLITS[e.en] ?? []).map((t, k) => ({ ...fromExtra(t, `${e.id}-${k + 1}`), group: e.en }))]),
+    ...additions.map((t, k) => ({ ...fromExtra(t, `x${k + 1}`), extra: true })),
+  ];
   return cache;
+}
+
+/** Flashcards: every glossary term, with combined rows replaced by their separate parts. */
+export function getDeck(): GlossaryEntry[] {
+  return getGlossary().filter((e) => !SPLITS[e.en]);
 }
 
 export function getComparisons(): Comparison[] {

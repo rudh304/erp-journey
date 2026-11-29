@@ -66,11 +66,11 @@ describe('blocks', () => {
   it('attributes story speech only after a colon', () => {
     expect(storyLine('تقول م. ريم: «سؤال».')?.speaker).toBe('م. ريم');
     expect(storyLine('ملف عنوانه «شركة نماء» على المكتب')).toBeUndefined();
-    expect(storyLine('تشرح لـ منى بنت ماجد: «ERP استثمار»')).toBeUndefined();
+    expect(storyLine('تشرح لـ منى: «ERP استثمار»')).toBeUndefined();
   });
 
-  it('a speaker name inside a longer one is not a separate speaker', () => {
-    expect(storyLine('هنا تبتسم منى بنت ماجد: «هذا بالضبط».')?.speaker).toBe('منى بنت ماجد');
+  it('recognises the speakers of story lines', () => {
+    expect(storyLine('هنا تبتسم منى: «هذا بالضبط».')?.speaker).toBe('منى');
     expect(storyLine('يقول طارق (الإنتاج): «لا يكفيني».')?.speaker).toBe('طارق');
   });
 

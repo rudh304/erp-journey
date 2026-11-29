@@ -110,3 +110,7 @@ ol.st-grade { list-style: none; padding: 0; margin: 12px 0 0; border-block-start
 .st-mine { padding: 12px 16px; border-inline-start: 5px solid var(--line); }
 .st-mine p { margin: 0; white-space: pre-wrap; }
 @media (max-width: 720px) { .st-compare { grid-template-columns: 1fr; } }
+/* the section a self-test question comes from, shown above it */
+.st-sec { margin: 2px 0 0; font-size: .92em; font-weight: 700; color: var(--navy); }
+.st-sec bdi { font-family: var(--font-mono); color: var(--accent-ink); }
+.mq-sub { font-weight: 400; font-size: .9em; }

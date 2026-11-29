@@ -18,5 +18,5 @@ export const PART_LABEL: Record<Part, string> = {
 export type PublicQuestion =
   | { id: string; part: 'mcq'; n: number; text: Inline[]; options: Option[] }
   | { id: string; part: 'tf'; n: number; text: Inline[] }
-  | { id: string; part: 'match'; n: number; group: string; title: Inline[]; headLeft: Inline[]; headRight: Inline[]; left: { n: string; text: Inline[] }[]; right: { letter: string; text: Inline[] }[] }
+  | { id: string; part: 'match'; n: number; group: string; title: Inline[]; headLeft: Inline[]; headRight: Inline[]; headNum: Inline[]; headLetter: Inline[]; left: { n: string; text: Inline[] }[]; right: { letter: string; text: Inline[] }[] }
   | { id: string; part: 'scenario' | 'analysis'; n: number; text: Inline[] };

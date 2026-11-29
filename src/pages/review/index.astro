@@ -11,7 +11,7 @@ import Inlines from '../../components/content/Inlines.astro';
 import Blocks from '../../components/content/Blocks.astro';
 import ReviewFocus from '../../components/islands/ReviewFocus';
 import { allSections, getDoc } from '../../lib/content';
-import { getGlossary, getComparisons } from '../../lib/glossary';
+import { getDeck, getGlossary, getComparisons } from '../../lib/glossary';
 import { getSelfTest } from '../../lib/selftest';
 import { inlineText } from '../../lib/parser/inline';
 import type { Block } from '../../lib/parser/types';
@@ -44,7 +44,7 @@ const secs = new Map(allSections().filter((s) => s.num).map((s) => [s.num!, s]))
 const titles = Object.fromEntries([...secs].map(([n, s]) => [n, inlineText(s.title)]));
 const href = (num: string) => withBase(`/chapter/${secs.get(num)!.chapter}/#${secs.get(num)!.id}`);
 const items = getSelfTest().map((x) => ({ id: x.id, num: x.num, secId: x.secId, chapter: x.chapter, q: inlineText(x.q[0] ?? []) }));
-const terms = getGlossary().map((g) => ({ en: g.en, ar: g.ar, section: g.section, chapter: g.chapter }));
+const terms = getDeck().map((g) => ({ en: g.en, ar: g.ar, section: g.section, chapter: g.chapter }));
 const tableHead = (s: typeof secB) => s.blocks.find((b): b is Extract<Block, { k: 'table' }> => b.k === 'table')!.head.map(inlineText);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---

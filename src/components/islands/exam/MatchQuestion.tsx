@@ -81,7 +81,7 @@ export default function MatchQuestion({ q, value, onChange, locked, correct }: P
       <p className="lab-note">اسحب كل تعريف إلى المصطلح المناسب، أو اضغط على التعريف ثم على خانة المصطلح.</p>
       <div className="mq">
         <div>
-          <h4 className="mq-h"><InlineView nodes={q.headLeft} /></h4>
+          <h4 className="mq-h"><span className="mq-sub"><InlineView nodes={q.headNum} /></span> · <InlineView nodes={q.headLeft} /></h4>
           <ol className="mq-left">
             {q.left.map((l) => (
               <Slot key={l.n} n={l.n} text={l.text} assigned={value[l.n]} rightText={value[l.n] ? textOf(value[l.n]) : undefined}
@@ -93,7 +93,7 @@ export default function MatchQuestion({ q, value, onChange, locked, correct }: P
           </ol>
         </div>
         <div>
-          <h4 className="mq-h"><InlineView nodes={q.headRight} /></h4>
+          <h4 className="mq-h"><span className="mq-sub"><InlineView nodes={q.headLetter} /></span> · <InlineView nodes={q.headRight} /></h4>
           <ul className="mq-right">
             {q.right.map((r) => (
               <Chip key={r.letter} letter={r.letter} text={r.text} selected={sel === r.letter} used={used.has(r.letter)} locked={locked}

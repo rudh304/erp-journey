@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/exam/about", "destination": "/exam/", "permanent": true },
+    { "source": "/exam/about/", "destination": "/exam/", "permanent": true }
+  ]
+}

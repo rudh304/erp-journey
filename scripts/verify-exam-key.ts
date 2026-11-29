@@ -11,6 +11,10 @@ import { allSections, getDoc } from '../src/lib/content';
 import { getExam, type Ref } from '../src/lib/exam';
 import { blocksText } from '../src/lib/stats';
 import { inlineText } from '../src/lib/parser/inline';
+import { keyFor } from '../src/lib/exam-key';
+import { keyFileName } from '../src/lib/key-file';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const norm = (s: string) => s.replace(/\*\*|\{\{|\}\}/g, '').replace(/\s+/g, '');
 const sections = new Map(allSections().map((s) => [s.num!, norm(`${inlineText(s.title)} ${blocksText(s.blocks)}`)]));
@@ -66,8 +70,22 @@ for (const q of exam.questions) {
   }
 }
 
+// the per-question key files served to the exam (/keys/<hash>.json) must match the key exactly
+const KEYS_DIR = path.resolve('dist/keys');
+let keyFiles = 0;
+if (fs.existsSync(KEYS_DIR)) {
+  for (const q of exam.questions) {
+    const file = path.join(KEYS_DIR, `${await keyFileName(q.id)}.json`);
+    if (!fs.existsSync(file)) { problems.push(`${q.id}: key file missing (${path.basename(file)})`); continue; }
+    if (JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8'))) !== JSON.stringify(keyFor(q.id))) problems.push(`${q.id}: key file differs from exam-answers.json`);
+    keyFiles++;
+  }
+  const extra = fs.readdirSync(KEYS_DIR).length - keyFiles;
+  if (extra > 0) problems.push(`dist/keys: ${extra} file(s) that belong to no question`);
+}
+
 if (problems.length) {
   console.error(`exam key: ${problems.length} problem(s)\n${problems.map((p) => `  - ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log(`exam key OK: ${exam.questions.length} items (25 MCQ, 20 T/F, 3 matching groups, 8 scenarios, 5 analysis), ${quotes} quotes verified against the content.`);
+console.log(`exam key OK: ${exam.questions.length} items (25 MCQ, 20 T/F, 3 matching groups, 8 scenarios, 5 analysis), ${quotes} quotes verified against the content${keyFiles ? `; ${keyFiles} key files in dist/keys match` : '; dist/keys not built yet (run npm run build to check the key files)'}.`);

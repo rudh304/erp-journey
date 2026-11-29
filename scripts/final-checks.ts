@@ -27,6 +27,13 @@ for (const f of files) {
   if (/\.(pdf|docx?)$/i.test(rel) || rel.startsWith('sources/')) problems.push(`restricted file in dist: ${rel}`);
 }
 
+// wording from the printed book that means nothing on the site (send answers in the chat, the paper sheet…)
+const PAPER_WORDS = ['المحادثة', 'الشات', 'سأصحح', 'أرسل إجاباتك', 'ورقة الإجابة', 'في الورقة', 'هذا الكتاب', 'للطباعة'];
+for (const f of files.filter((f) => f.endsWith('.html'))) {
+  const text = fs.readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+  for (const w of PAPER_WORDS) if (text.includes(w)) problems.push(`paper-book wording «${w}» in ${path.relative(DIST, f)}`);
+}
+
 // colours live in src/styles/tokens.css only (print.css forces paper colours; characters carry identity colours)
 const SRC = path.resolve('src');
 const COLOUR = /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b|\brgba?\(|\bhsla?\(/;

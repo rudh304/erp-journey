@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
  * Every text occurrence of each sample, on every page that has it, must sit in an LTR-direction element.
  */
 const SAMPLES = ['SO-2026-025', 'PO-RF-101-01', '4,645 + 810 = 5,455', '1,410 − 1,350 = 60'];
-const PAGES = ['/', '/story/', '/chapter/1/', '/chapter/2/', '/chapter/3/', '/review/', '/review/quick/', '/labs/erp-event/', '/labs/erp2/', '/labs/mrp2/', '/exam/about/'];
+const PAGES = ['/', '/story/', '/chapter/1/', '/chapter/2/', '/chapter/3/', '/review/', '/review/quick/', '/labs/erp-event/', '/labs/erp2/', '/labs/mrp2/'];
 
 for (const url of PAGES) {
   test(`LTR isolation on ${url}`, async ({ page }) => {

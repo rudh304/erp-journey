@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
  * REDESIGN 1.2: multi-word Latin terms must keep their order inside Arabic text.
  * For every visible "MRP II" / "ERP II" on the page, the first word must sit to the LEFT of "II".
  */
-const PAGES = ['/', '/story/', '/chapter/2/', '/chapter/3/', '/labs/', '/labs/mrp2/', '/map/', '/review/', '/progress/', '/exam/about/'];
+const PAGES = ['/', '/story/', '/chapter/2/', '/chapter/3/', '/labs/', '/labs/mrp2/', '/map/', '/review/', '/progress/'];
 
 for (const url of PAGES) {
   test(`"MRP II" / "ERP II" read left-to-right on ${url}`, async ({ page }) => {

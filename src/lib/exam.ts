@@ -15,7 +15,7 @@ export type { Option, PublicQuestion, Ref } from './exam-types';
 export type Question =
   | { id: string; part: 'mcq'; n: number; chapter: number; text: Inline[]; options: Option[]; correct: string; why: string; distractors: Record<string, string>; ref: Ref }
   | { id: string; part: 'tf'; n: number; chapter: number; text: Inline[]; correct: boolean; why: string; ref: Ref }
-  | { id: string; part: 'match'; n: number; chapter: number; group: string; title: Inline[]; headLeft: Inline[]; headRight: Inline[];
+  | { id: string; part: 'match'; n: number; chapter: number; group: string; title: Inline[]; headLeft: Inline[]; headRight: Inline[]; headNum: Inline[]; headLetter: Inline[];
       left: { n: string; text: Inline[] }[]; right: { letter: string; text: Inline[] }[]; pairs: Record<string, string>; refs: Record<string, Ref> }
   | { id: string; part: 'scenario' | 'analysis'; n: number; chapter: number; text: Inline[]; model: string; rubric: { point: string; ref: Ref }[] };
 
@@ -66,7 +66,7 @@ export function getExam() {
     group++;
     questions.push({
       id: `match-${letter}`, part: 'match', n: group, chapter: k.chapter, group: letter, title: h.text,
-      headLeft: t.head[1], headRight: t.head[3],
+      headLeft: t.head[1], headRight: t.head[3], headNum: t.head[0], headLetter: t.head[2],
       left: t.rows.map((r) => ({ n: inlineText(r[0]), text: r[1] })),
       right: t.rows.map((r) => ({ letter: inlineText(r[2]), text: r[3] })),
       pairs: k.pairs as Record<string, string>,
@@ -94,7 +94,7 @@ export function toPublic(q: Question): PublicQuestion {
   switch (q.part) {
     case 'mcq': return { id: q.id, part: q.part, n: q.n, text: q.text, options: q.options };
     case 'tf': return { id: q.id, part: q.part, n: q.n, text: q.text };
-    case 'match': return { id: q.id, part: q.part, n: q.n, group: q.group, title: q.title, headLeft: q.headLeft, headRight: q.headRight, left: q.left, right: q.right };
+    case 'match': return { id: q.id, part: q.part, n: q.n, group: q.group, title: q.title, headLeft: q.headLeft, headRight: q.headRight, headNum: q.headNum, headLetter: q.headLetter, left: q.left, right: q.right };
     default: return { id: q.id, part: q.part, n: q.n, text: q.text };
   }
 }
@@ -104,4 +104,10 @@ export function maxScore(q: Question): number {
   if (q.part === 'match') return q.left.length;
   if (q.part === 'scenario' || q.part === 'analysis') return q.rubric.length;
   return 1;
+}
+
+/** The five part headings of 95_exam.md, verbatim («القسم الأول: الاختيار من متعدد (Multiple Choice)» …). */
+export function getPartTitles(): Record<PublicQuestion['part'], string> {
+  const [mcq, tf, match, scenario, analysis] = getDoc('95_exam.md').sections.map((s) => inlineText(s.title));
+  return { mcq, tf, match, scenario, analysis };
 }

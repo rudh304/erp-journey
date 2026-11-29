@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import Fuse from 'fuse.js';
 import { Check, Copy, Search, X, ArrowLeft } from 'lucide-react';
-import { normalize } from '../../lib/arabic';
+import { NOUNS, formatCount, normalize } from '../../lib/arabic';
 import type { GlossaryEntry } from '../../lib/glossary';
 
 interface Props { entries: GlossaryEntry[]; base: string }
@@ -86,7 +86,7 @@ export default function Glossary({ entries, base }: Props) {
           ))}
         </div>
       </div>
-      <p className="g-count" role="status" aria-live="polite">{results.length} مصطلحًا</p>
+      <p className="g-count" role="status" aria-live="polite">{formatCount(results.length, NOUNS.term)}</p>
       <ul className="g-list">
         {results.map((e) => (
           <li key={e.id} className="g-item">
@@ -95,6 +95,13 @@ export default function Glossary({ entries, base }: Props) {
               <span className="g-ar">{e.ar}</span>
             </div>
             <p className="g-def">{e.def}</p>
+            {(e.group || e.note) && (
+              <p className="g-meta">
+                {e.group && <span>جزء من <span className="term" dir="ltr" lang="en">{e.group}</span></span>}
+                {e.note === 'example' && <span>مثال من المحتوى، لا تعريف</span>}
+                {e.note === 'nearest' && <span>لا تعريف صريح في المحتوى؛ هذا أقرب وصف ورد في القسم</span>}
+              </p>
+            )}
             <div className="g-actions">
               {e.section && (
                 <a href={`${base}/chapter/${e.chapter}/#s-${e.section.replace('.', '-')}`} className="g-link">

@@ -13,4 +13,6 @@ export default defineConfig({
   // inlined CSS: no render-blocking stylesheet request before first paint
   build: { format: 'directory', inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
+  // the paper version of the exam was removed: keep saved links working (vercel.json does the same with a 308)
+  redirects: { '/exam/about': '/exam/' },
 });
