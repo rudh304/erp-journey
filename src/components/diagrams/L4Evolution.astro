@@ -1,0 +1,24 @@
+---
+/** l4_evolution.png redrawn: how ERP systems extended over time, five stages joined by arrows. Text verbatim. */
+import Inlines from '../content/Inlines.astro';
+import { splitLtr } from '../../lib/parser/inline';
+const stages = [
+  { ar: 'السبعينيات مع ظهور SAP', en: '1970s', note: 'أنظمة محلية مغلقة لإدارة العمليات المالية', box: 'example' },
+  { ar: 'حلول متكاملة', en: 'Integrated Solutions', note: 'المحاسبة • التصنيع • سلسلة الإمداد • الموارد البشرية', box: 'term' },
+  { ar: 'منصات رقمية مترابطة', en: 'Oracle & Microsoft', note: 'دعم القرار في الوقت الفعلي', box: 'link' },
+  { ar: 'بيئات أذكى وأكثر مرونة', en: 'Cloud • AI • Analytics', note: 'ركيزة التحول الرقمي', box: 'analogy' },
+  { ar: 'ERP الذكي (متوقع)', en: 'Intelligent ERP', note: 'أتمتة • تحليل تنبؤي • قرارات ذاتية', box: 'future' },
+];
+---
+<div class="dg dg-evo">
+  <p class="dg-title">امتداد أنظمة <bdi dir="ltr">ERP</bdi> عبر الزمن</p>
+  <ol>
+    {stages.map((s) => (
+      <li class:list={['dg-node', { 'dg-node-future': s.box === 'future' }]} style={s.box === 'future' ? undefined : `--bd:var(--${s.box}-bd);--bg:var(--${s.box}-bg)`}>
+        <strong><Inlines nodes={splitLtr(s.ar)} /></strong>
+        <span class="dg-en" dir="ltr" lang="en">{s.en}</span>
+        <span class="dg-note">{s.note}</span>
+      </li>
+    ))}
+  </ol>
+</div>

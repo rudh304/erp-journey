@@ -1,0 +1,14 @@
+---
+/** l5_three_layers.png redrawn: the three main layers of an ERP system, top to bottom. Text verbatim. */
+import DgNode from './DgNode.astro';
+const layers = [
+  { ar: 'طبقة العرض', en: 'Presentation Layer', notes: ['متصفح • تطبيق هاتف • سطح مكتب — تستقبل المدخلات وتعرض النتائج'], box: 'term' },
+  { ar: 'طبقة المنطق التطبيقي', en: 'Application Logic Layer', notes: ['وحدات ERP • قواعد العمل Business Rules • مسارات العمل Workflows'], box: 'compare' },
+  { ar: 'طبقة البيانات', en: 'Data Layer', notes: ['قواعد بيانات مركزية • الأمان • النسخ الاحتياطي • سلامة البيانات'], box: 'example' },
+];
+---
+<div class="dg dg-stack">
+  <p class="dg-title">الطبقات الرئيسية لبنية نظام <bdi dir="ltr">ERP</bdi></p>
+  <ol>{layers.map((l) => <DgNode {...l} />)}</ol>
+  <p class="dg-foot">المنطقية: كيف تتفاعل الوظائف • المادية: أين تُشغَّل الطبقات (محليًا أو سحابيًا)</p>
+</div>

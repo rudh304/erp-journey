@@ -34,6 +34,36 @@ for (const f of files.filter((f) => f.endsWith('.html'))) {
   for (const w of PAPER_WORDS) if (text.includes(w)) problems.push(`paper-book wording «${w}» in ${path.relative(DIST, f)}`);
 }
 
+// the answer keys stay out of every page and script: only /keys/<hash>.json (fetched after answering) may hold
+// an explanation or a model answer — this covers the confidential 97_exam_4_6_key.md, moved into exam-answers-4-6.json
+{
+  const squash = (s: string) => s.replace(/\*\*/g, '').replace(/\s+/g, '');
+  const secrets = new Set<string>();
+  const collect = (v: unknown, k = '') => {
+    if (typeof v === 'string') { if (['why', 'model'].includes(k) || /^[أبجد]$/.test(k)) if (squash(v).length >= 25) secrets.add(squash(v)); }
+    else if (v && typeof v === 'object') for (const [kk, vv] of Object.entries(v)) collect(vv, kk);
+  };
+  for (const f of ['src/data/exam-answers.json', 'src/data/exam-answers-4-6.json']) collect(JSON.parse(fs.readFileSync(f, 'utf8')));
+  // and the key file's own wording (its «التعليل» cells and model answers)
+  // the key's source stays on this machine only (it is git-ignored: the repository is public)
+  const KEY_SRC = 'site-kit/content/97_exam_4_6_key.md';
+  for (const line of (fs.existsSync(KEY_SRC) ? fs.readFileSync(KEY_SRC, 'utf8') : '').split('\n')) {
+    const cells = line.startsWith('|c4-6-') ? line.split('|') : [];
+    if (cells[3] && squash(cells[3]).length >= 25) secrets.add(squash(cells[3]));
+    const model = line.match(/^- نموذج: (.+)/)?.[1];
+    if (model) secrets.add(squash(model).slice(0, 80));
+  }
+  // an explanation that only repeats the published content (a quote, or a T/F statement) is not a leak
+  const CONTENT = 'site-kit/content';
+  const corpus = squash(fs.readdirSync(CONTENT).filter((f) => f.endsWith('.md') && !f.startsWith('97_')).map((f) => fs.readFileSync(path.join(CONTENT, f), 'utf8')).join('\n').replace(/\{\{|\}\}/g, ''));
+  for (const s of [...secrets]) if (corpus.includes(s)) secrets.delete(s);
+  for (const f of files.filter((f) => /\.(html|js)$/.test(f) && !path.relative(DIST, f).replace(/\\/g, '/').startsWith('keys/'))) {
+    const text = squash(fs.readFileSync(f, 'utf8').replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))));
+    for (const s of secrets) if (text.includes(s)) { problems.push(`answer-key text leaked into ${path.relative(DIST, f)}: «${s.slice(0, 50)}…»`); break; }
+  }
+  if (fs.readdirSync(DIST, { recursive: true }).some((f) => String(f).includes('97_exam'))) problems.push('97_exam_4_6_key in dist/');
+}
+
 // colours live in src/styles/tokens.css only (print.css forces paper colours; characters carry identity colours)
 const SRC = path.resolve('src');
 const COLOUR = /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b|\brgba?\(|\bhsla?\(/;

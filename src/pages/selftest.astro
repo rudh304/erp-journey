@@ -10,7 +10,7 @@ const items = getSelfTest();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Tool title="الاختبار الذاتي" icon="BrainCircuit" kicker="الاختبار" active="exam"
-  lead={`أسئلة «سؤال تفكيري» و«سؤال ← جواب» المنثورة في الفصول الثلاثة (${formatCount(items.length, NOUNS.question)})، مجموعة في اختبار واحد. اكتب جوابك أو فكّر فيه، ثم قارن بالجواب من المحتوى وقيّم نفسك.`}>
+  lead={`أسئلة «سؤال تفكيري» و«سؤال ← جواب» المنثورة في الفصول الستة (${formatCount(items.length, NOUNS.question)})، مجموعة في اختبار واحد. اكتب جوابك أو فكّر فيه، ثم قارن بالجواب من المحتوى وقيّم نفسك.`}>
   <nav slot="hero" class="exam-modes no-print" aria-label="نوع الاختبار">
     <a class="btn" href={withBase('/exam/')}><Icon name="ClipboardCheck" size={18} />الاختبار التدريبي</a>
     <span class="btn is-current" aria-current="page"><Icon name="BrainCircuit" size={18} />الاختبار الذاتي</span>

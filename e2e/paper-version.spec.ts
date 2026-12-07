@@ -29,6 +29,6 @@ test('the exam page explains how to use it, in the site’s own terms', async ({
   await page.goto('/exam/');
   const box = page.locator('#exam-howto');
   await expect(box).toContainText('طريقة استخدام الاختبار');
-  await expect(box.locator('li')).toHaveCount(5);
+  await expect(box.locator('li')).toHaveCount(6); // + choosing the chapters (1–3 / 4–6 / الشامل)
   await expect(page.getByRole('link', { name: /للطباعة/ })).toHaveCount(0);
 });

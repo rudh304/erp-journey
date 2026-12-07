@@ -27,6 +27,8 @@ export interface Progress {
   exams: ExamAttempt[];
   selftests: SelfTestAttempt[];
   selfMissed: Record<string, number>;        // self-test question id → last time it was not known
+  labs?: Record<string, { best: number; max: number; attempts: number }>; // lab slug → best score of a full run
+  mistakes?: Record<string, number>;         // section number → mistakes made in the labs (feeds «موضوعات تحتاج مراجعة»)
   last?: { href: string; title: string; at: number };
 }
 

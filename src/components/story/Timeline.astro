@@ -1,29 +1,37 @@
 ---
-/** The story timeline. Full on /story, compact above each chapter. Coloured by finished sections. */
+/**
+ * The story timeline. Full on /story (both phases), compact above each chapter (that chapter's phase).
+ * Coloured by finished sections.
+ */
 import Icon from '../Icon.astro';
 import StoryBadge from './StoryBadge.astro';
 import Inlines from '../content/Inlines.astro';
 import { splitLtr } from '../../lib/parser/inline';
-import { STATIONS, stationSections } from '../../data/timeline';
-import { allSections } from '../../lib/content';
+import { PHASES, STATIONS, stationSections } from '../../data/timeline';
+import { allSections, phaseOf } from '../../lib/content';
 import { withBase } from '../../lib/url';
 
 interface Props { compact?: boolean; chapter?: number }
 const { compact = false, chapter } = Astro.props;
 const nums = allSections().map((s) => s.num!).filter(Boolean);
-const stations = STATIONS.map((s) => ({ ...s, nums: stationSections(s, nums) }));
+const stations = STATIONS.map((s, i) => ({ ...s, i, nums: stationSections(s, nums) }));
+const groups = PHASES
+  .filter((ph) => !compact || chapter === undefined || ph.n === phaseOf(chapter))
+  .map((ph) => ({ ...ph, list: stations.filter((s) => phaseOf(s.chapter) === ph.n) }));
 const href = (s: (typeof stations)[number]) =>
   s.chapter === chapter ? `#s-${s.from.replace('.', '-')}` : withBase(`/chapter/${s.chapter}/#s-${s.from.replace('.', '-')}`);
 ---
 <nav class:list={['timeline', { compact }]} aria-label="الخط الزمني للقصة">
   {!compact && <div class="tl-head"><h2>الخط الزمني للرحلة</h2><StoryBadge /></div>}
-  <ol>
-    {stations.map((s, i) => (
+  {groups.map((g) => (<>
+  {!compact && <h3 class="tl-phase">{g.title}</h3>}
+  <ol style={`--n:${g.list.length}`}>
+    {g.list.map((s) => (
       <li data-station={s.id} data-sections={s.nums.join(',')} class:list={{ here: s.chapter === chapter }}>
         <a href={href(s)}>
           <span class="tl-dot"><Icon name={s.icon} size={compact ? 16 : 20} /></span>
           <span class="tl-text">
-            <span class="tl-label"><span class="tl-i">{i + 1}</span><Inlines nodes={splitLtr(s.label)} /></span>
+            <span class="tl-label"><span class="tl-i">{s.i + 1}</span><Inlines nodes={splitLtr(s.label)} /></span>
             {!compact && <span class="tl-cap">{s.caption}</span>}
             <span class="tl-state" data-state>لم تبدأ</span>
           </span>
@@ -31,12 +39,14 @@ const href = (s: (typeof stations)[number]) =>
       </li>
     ))}
   </ol>
+  </>))}
 </nav>
 <style>
   .timeline { margin-block: 16px 28px; }
   .tl-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .tl-head h2 { margin: 0; font-size: var(--fs-h3); }
-  .timeline ol { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; counter-reset: none; }
+  .tl-phase { margin: 22px 0 0; font-size: .92em; color: var(--muted); }
+  .timeline ol { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; counter-reset: none; }
   .timeline li { position: relative; margin: 0; }
   /* connector to the next station (inline-end side in RTL) */
   .timeline li:not(:last-child)::after {

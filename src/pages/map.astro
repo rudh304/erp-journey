@@ -1,7 +1,7 @@
 ---
 import Tool from '../layouts/Tool.astro';
 import Icon from '../components/Icon.astro';
-import { BRANCHES, CENTER } from '../data/mindmap';
+import { BRANCHES, BRANCHES_4_6, CENTER, CENTER_4_6, type MindBranch } from '../data/mindmap';
 import { allSections } from '../lib/content';
 import { isolateLtr, splitLtr } from '../lib/parser/inline';
 import Inlines from '../components/content/Inlines.astro';
@@ -12,18 +12,28 @@ const link = (num: string) => {
   const s = secs.get(num)!;
   return { href: withBase(`/chapter/${s.chapter}/#${s.id}`), num, title: isolateLtr(s.titleRaw) };
 };
-const lectureLabel = { 1: 'م1', 2: 'م2', 3: 'م3' };
+const lectureLabel = (n: number) => `م${n}`;
 // 3×3 grid: centre in the middle cell, branches around it (same arrangement as mindmap.png)
 const cells = [...BRANCHES.slice(0, 4), null, ...BRANCHES.slice(4)];
 const pos = ['16.7,16.7', '50,16.7', '83.3,16.7', '16.7,50', '', '83.3,50', '16.7,83.3', '50,83.3', '83.3,83.3'];
+// three views: chapters 1–3 (the 3 × 3 grid above), chapters 4–6 (three branches), and the whole course
+const VIEWS = [
+  { id: 'v13', label: 'الفصول 1–3' },
+  { id: 'v46', label: 'الفصول 4–6' },
+  { id: 'all', label: 'الشامل' },
+];
+const ALL = [...BRANCHES, ...BRANCHES_4_6];
 ---
 <Tool title="الخريطة الذهنية الشاملة لمقرر ERP" icon="Map" kicker="الخريطة الذهنية" active="map"
-  lead="ERP في المركز، وحوله الفروع الثمانية للمقرر. اضغط على أي فرع ليتوسّع ويعرض روابط الأقسام التي تشرحه.">
+  lead="ERP في المركز، وحوله فروع المقرر: ثمانية للفصول 1–3، وثلاثة للفصول 4–6، أو كلها معًا في «الشامل». اضغط على أي فرع ليتوسّع ويعرض روابط الأقسام التي تشرحه.">
+  <div class="chips mm-views no-print" role="tablist" aria-label="عرض الخريطة">
+    {VIEWS.map((v, i) => <button type="button" class="chip" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`mm-${v.id}`} data-view={v.id}>{v.label}</button>)}
+  </div>
   <div class="mm-tools no-print">
     <button class="btn" type="button" data-mm-all="open"><Icon name="ChevronsDown" size={18} />وسّع كل الفروع</button>
     <button class="btn" type="button" data-mm-all="close"><Icon name="ChevronsUp" size={18} />اطوِ كل الفروع</button>
   </div>
-  <div class="mm">
+  <div class="mm" id="mm-v13" role="tabpanel">
     <svg class="mm-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {pos.filter(Boolean).map((p) => {
         // RTL grid: column 1 is on the right, so mirror x
@@ -45,7 +55,7 @@ const pos = ['16.7,16.7', '50,16.7', '83.3,16.7', '16.7,50', '', '83.3,50', '16.
         <section class="mm-branch" data-color={b.color} id={`mm-${b.id}`} style={`--i:${i}`}>
           <h2>
             <button type="button" aria-expanded="false" aria-controls={`mm-${b.id}-p`}>
-              <span>{isolateLtr(b.title)} <span class="mm-lec">({lectureLabel[b.lecture]})</span></span>
+              <span>{isolateLtr(b.title)} <span class="mm-lec">({lectureLabel(b.lecture)})</span></span>
               <Icon name="ChevronDown" size={20} class="mm-chev" />
             </button>
           </h2>
@@ -65,8 +75,50 @@ const pos = ['16.7,16.7', '50,16.7', '83.3,16.7', '16.7,50', '', '83.3,50', '16.
       ),
     )}
   </div>
+
+  {[{ id: 'v46', center: CENTER_4_6, list: BRANCHES_4_6 }, { id: 'all', center: { title: 'ERP', en: CENTER.en, ar: 'المقرر كاملًا: الفصول 1–6', refs: [...CENTER.refs, ...CENTER_4_6.refs] }, list: ALL }].map((v) => (
+    <div class={`mm mm-flow mm-${v.id}`} id={`mm-${v.id}`} role="tabpanel" hidden>
+      <div class="mm-center">
+        <span class="mm-center-t">{v.center.title}</span>
+        <span class="mm-center-en" dir="ltr" lang="en">{v.center.en}</span>
+        <span class="mm-center-ar">{v.center.ar}</span>
+        <span class="mm-center-links">
+          {v.center.refs.map(link).map((l) => <a href={l.href}><bdi dir="ltr">{l.num}</bdi> {l.title}</a>)}
+        </span>
+      </div>
+      {v.list.map((b: MindBranch) => (
+        <section class="mm-branch" data-color={b.color} id={`mm-${v.id}-${b.id}`}>
+          <h2>
+            <button type="button" aria-expanded="false" aria-controls={`mm-${v.id}-${b.id}-p`}>
+              <span><Inlines nodes={splitLtr(b.title)} /> <span class="mm-lec">({lectureLabel(b.lecture)})</span></span>
+              <Icon name="ChevronDown" size={20} class="mm-chev" />
+            </button>
+          </h2>
+          <ul class="mm-items" id={`mm-${v.id}-${b.id}-p`}>
+            {b.items.map((it) => (
+              <li>
+                <span class="mm-item-t"><Inlines nodes={splitLtr(it.text)} /></span>
+                {it.note && <span class="mm-note"><Inlines nodes={splitLtr(it.note)} /></span>}
+                <ul class="mm-links" hidden>
+                  {it.refs.map(link).map((l) => (
+                    <li><a href={l.href}><span class="mm-num">{l.num}</span>{l.title}</a></li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  ))}
 </Tool>
 <style>
+  .mm-views { margin-block-end: 12px; }
+  .mm[hidden] { display: none; }
+  /* chapters 4–6 and the whole course: the centre on top, branches flow underneath */
+  .mm-flow .mm-center { grid-column: 1 / -1; justify-self: center; min-inline-size: min(100%, 360px); }
+  .mm-all { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .mm-note { display: block; font-size: .82em; color: var(--muted); }
   .mm-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 16px; }
   .mm { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
   .mm-lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: 0; }
@@ -121,12 +173,23 @@ const pos = ['16.7,16.7', '50,16.7', '83.3,16.7', '16.7,50', '', '83.3,50', '16.
     sec.querySelector('h2 button')!.setAttribute('aria-expanded', String(open));
     sec.querySelectorAll<HTMLElement>('.mm-links').forEach((u) => (u.hidden = !open));
   }
+  // view switcher (tabs)
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')];
+  const show = (id: string) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.view === id)));
+    document.querySelectorAll<HTMLElement>('[role="tabpanel"]').forEach((p) => (p.hidden = p.id !== `mm-${id}`));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.view!)));
   document.querySelectorAll<HTMLElement>('.mm-branch').forEach((sec) => {
     sec.querySelector('h2 button')!.addEventListener('click', () => setOpen(sec, !sec.classList.contains('open')));
   });
   document.querySelectorAll<HTMLButtonElement>('[data-mm-all]').forEach((b) =>
-    b.addEventListener('click', () => document.querySelectorAll<HTMLElement>('.mm-branch').forEach((s) => setOpen(s, b.dataset.mmAll === 'open'))),
+    b.addEventListener('click', () => document.querySelectorAll<HTMLElement>('.mm:not([hidden]) .mm-branch').forEach((s) => setOpen(s, b.dataset.mmAll === 'open'))),
   );
   const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-  if (target?.classList.contains('mm-branch')) setOpen(target, true);
+  if (target?.classList.contains('mm-branch')) {
+    const panel = target.closest<HTMLElement>('[role="tabpanel"]');
+    if (panel) show(panel.id.replace(/^mm-/, ''));
+    setOpen(target, true);
+  }
 </script>

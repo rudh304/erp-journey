@@ -152,3 +152,58 @@ ol.rank { list-style: none; padding: 0; display: grid; gap: 6px; }
 .pm-svg text { font-family: var(--font-ar); font-size: 16px; font-weight: 700; fill: var(--text); }
 .pm-svg .pm-state { font-size: 14px; fill: var(--muted); }
 .pm-av { inline-size: 42px; block-size: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--summary-bg); color: var(--navy); }
+
+/* ============ the shared lab framework (chapters 4–6): src/components/islands/labs/kit.tsx ============ */
+.kit-intro { margin: 0; max-inline-size: var(--measure); }
+.kit-task h3 { margin: 0; font-size: 1.08em; }
+.kit-ok { color: var(--ok); flex: none; }
+.kit-bad { color: var(--bad); flex: none; }
+.kit-why { margin: 6px 0 0; font-size: .86em; color: var(--muted); }
+.kit-diag { margin: 6px 0 0; padding: 8px 12px; border-inline-start: 3px solid var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--bg)); border-radius: 0 8px 8px 0; font-size: .9em; }
+.kit-diag a { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: 600; }
+
+/* classify: each item with its bins as a row of choices (tap targets ≥ 44px) */
+ul.kit-items { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.kit-items > li { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.kit-items > li.is-ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.kit-items > li.is-bad { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.kit-item-t { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; }
+.kit-bins { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-bin {
+  min-block-size: 44px; padding: 6px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg);
+  color: var(--text); font: inherit; font-size: .9em; cursor: pointer; text-align: start;
+}
+.kit-bin:hover:not(:disabled) { border-color: var(--blue); }
+.kit-bin[aria-checked="true"] { border-color: var(--navy); background: color-mix(in srgb, var(--navy) 12%, var(--bg)); font-weight: 700; }
+.kit-bin:disabled { cursor: default; opacity: .85; }
+.kit-bin:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* order: numbered rows with move buttons */
+ol.kit-order { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.kit-order > li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.kit-order > li.is-ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.kit-order > li.is-bad { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.kit-order > li > .kit-diag { grid-column: 1 / -1; }
+.kit-pos { display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%; background: var(--surface-2); font-family: var(--font-mono); font-weight: 600; color: var(--accent-ink); }
+.kit-step { display: flex; gap: 8px; align-items: flex-start; }
+.kit-moves { display: flex; gap: 4px; }
+.kit-moves .icon-btn { min-inline-size: 44px; min-block-size: 44px; }
+
+/* numbers */
+ul.kit-facts { margin: 8px 0 12px; padding-inline-start: 1.2em; display: grid; gap: 4px; font-size: .92em; }
+.kit-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.kit-field .nf-l { display: flex; gap: 6px; align-items: center; }
+.kit-field input { min-block-size: 44px; }
+.kit-field.is-ok input { border-color: var(--ok); }
+.kit-field.is-bad input { border-color: var(--bad); }
+
+/* choices, hints, sliders */
+.kit-choices { display: grid; gap: 8px; margin-block-start: 10px; }
+ol.kit-hints { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+.kit-hints li { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 12%, var(--bg)); font-size: .9em; }
+.kit-hints li svg { color: var(--accent-ink); flex: none; margin-block-start: 4px; }
+.kit-range { display: grid; gap: 6px; max-inline-size: 360px; margin-block: 8px 12px; font-weight: 600; }
+.kit-range input { inline-size: 100%; min-block-size: 44px; accent-color: var(--gold); }
+.kit-sim { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 18px; margin-block: 10px 14px; }
+.kit-lever { border: 0; padding: 0; margin: 0; }
+.kit-lever legend { font-size: .9em; margin-block-end: 4px; }

@@ -1,10 +1,12 @@
 ---
 import Icon from '../Icon.astro';
 import Inlines from '../content/Inlines.astro';
-import type { Chapter } from '../../lib/content';
+import { phaseOf, type Chapter } from '../../lib/content';
+import { PHASES } from '../../data/timeline';
+import { withBase } from '../../lib/url';
 
-interface Props { chapter: Chapter; icon: string; kicker: string }
-const { chapter, icon, kicker } = Astro.props;
+interface Props { chapter: Chapter; chapters?: Chapter[]; icon: string; kicker: string }
+const { chapter, chapters = [], icon, kicker } = Astro.props;
 ---
 <div class="reading-progress" aria-hidden="true"><span></span></div>
 <div class="chapter-layout">
@@ -31,6 +33,18 @@ const { chapter, icon, kicker } = Astro.props;
   </button>
 
   <article>
+    {chapters.length > 0 && <nav class="ch-switch no-print" aria-label="الفصول">
+      {PHASES.map((ph) => (
+        <div class="ch-phase">
+          <span class="ch-phase-t">{ph.title}</span>
+          <ol>
+            {chapters.filter((c) => phaseOf(c.n) === ph.n).map((c) => (
+              <li><a href={withBase(`/chapter/${c.n}/`)} aria-current={c.n === chapter.n ? 'page' : undefined} title={c.titleRaw}>{c.n}</a></li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </nav>}
     <header class="chapter-hero">
       <span class="chapter-kicker"><Icon name={icon} size={24} />{kicker}</span>
       <h1><Inlines nodes={chapter.title} /></h1>
@@ -39,6 +53,21 @@ const { chapter, icon, kicker } = Astro.props;
     <slot />
   </article>
 </div>
+<style>
+  /* chapter switcher: the six chapters in two phases, above the chapter title */
+  .ch-switch { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-block: 0 14px; font-size: .82em; }
+  .ch-phase { display: flex; align-items: center; gap: 8px; }
+  .ch-phase-t { color: var(--muted); font-weight: 600; }
+  .ch-switch ol { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0; }
+  .ch-switch li { margin: 0; }
+  .ch-switch a {
+    display: grid; place-items: center; inline-size: 34px; block-size: 34px; border-radius: 50%;
+    font-family: var(--font-mono); font-weight: 600; text-decoration: none; color: var(--muted); border: 1.5px solid var(--line);
+  }
+  .ch-switch a:hover { border-color: var(--gold); color: var(--text); }
+  .ch-switch a[aria-current] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+  @media (max-width: 720px) { .ch-switch a { inline-size: 40px; block-size: 40px; } }
+</style>
 <script>
   import '../../scripts/chapter';
 </script>

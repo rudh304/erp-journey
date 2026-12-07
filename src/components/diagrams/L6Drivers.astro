@@ -1,0 +1,17 @@
+---
+/** l6_drivers.png redrawn: the six supply-chain drivers. Text verbatim; information (the strongest driver) is the solid panel. */
+import DgNode from './DgNode.astro';
+const drivers = [
+  { ar: 'المرافق', en: 'Facilities', notes: ['مواقع الإنتاج والتخزين'], box: 'analogy' },
+  { ar: 'المخزون', en: 'Inventory', notes: ['احتياطي × تكلفة تخزين'], box: 'link' },
+  { ar: 'النقل', en: 'Transportation', notes: ['يؤثر في الاستجابة والكفاءة'], box: 'term' },
+  { ar: 'المعلومات', en: 'Information', notes: ['أقوى محرك'], solid: true },
+  { ar: 'التوريد', en: 'Sourcing', notes: ['اختيار الموردين وإدارتهم'], box: 'example' },
+  { ar: 'التسعير', en: 'Pricing', notes: ['المحرك الأقل فهمًا'], box: 'exam' },
+];
+---
+<div class="dg dg-grid3">
+  <p class="dg-title">محركات سلسلة الإمداد الستة</p>
+  <p class="dg-sub">تحدد قدرة السلسلة على تحقيق الكفاءة والاستجابة</p>
+  <ul>{drivers.map((d) => <DgNode {...d} />)}</ul>
+</div>

@@ -14,6 +14,7 @@ import path from 'node:path';
 import { loadDocs } from '../src/lib/content';
 import { inlineText } from '../src/lib/parser/inline';
 import { getExam, getPartTitles, toPublic } from '../src/lib/exam';
+import { getMergedAway } from '../src/lib/glossary';
 import type { Block, Doc, Inline } from '../src/lib/parser/types';
 
 const DIST = path.resolve('dist');
@@ -23,9 +24,17 @@ const PAGES: Record<string, string[]> = {
   '00_intro.md': ['intro/index.html'],
   // the review page links to the glossary and comparisons for tables ب and ج instead of repeating them
   '90_review.md': ['review/index.html', 'glossary/index.html', 'compare/index.html'],
+  '92_review_4_6.md': ['review/index.html', 'glossary/index.html', 'compare/index.html'],
   // the exam: its page, plus the questions/options/matching tables that the interactive exam renders (see examText)
   '95_exam.md': ['exam/index.html'],
+  '96_exam_4_6.md': ['exam/index.html'],
 };
+
+/**
+ * Never rendered (agreed): 97_exam_4_6_key.md is the confidential answer key of the chapters 4–6
+ * exam. It is moved into src/data/exam-answers-4-6.json and served only per question, after answering.
+ */
+const SECRET_FILES = ['97_exam_4_6_key.md'];
 const pagesFor = (file: string) => PAGES[file] ?? [`chapter/${file[0]}/index.html`];
 
 /**
@@ -35,13 +44,23 @@ const pagesFor = (file: string) => PAGES[file] ?? [`chapter/${file[0]}/index.htm
  */
 const PAPER_ONLY_BOXES = ['طريقة استخدام الاختبار', 'بعد أن تنتهي'];
 const EXCLUDED_SECTION = (file: string, sectionTitle: string) => file === '95_exam.md' && sectionTitle === 'ورقة الإجابة';
+/**
+ * Merged glossary twins (agreed): a term defined in both review tables is shown once, with one
+ * definition (src/data/glossary-dedupe.ts); the other definition cell is not rendered.
+ */
+const MERGED = getMergedAway();
+const mergedCell = (file: string, text: string) => MERGED.some((m) => m.file === file && m.def === text);
+
+/** 96_exam_4_6.md opens with two «> …» lines for authors (questions only; the key is in another file). */
+const AUTHOR_NOTE = (file: string, b: Block) => file === '96_exam_4_6.md' && b.k === 'p' && b.raw.startsWith('>');
+
 const EXCLUDED = (file: string, sectionTitle: string, b: Block) =>
-  EXCLUDED_SECTION(file, sectionTitle) ||
+  EXCLUDED_SECTION(file, sectionTitle) || AUTHOR_NOTE(file, b) ||
   (file === '95_exam.md' && b.k === 'box' && !!b.title && PAPER_ONLY_BOXES.includes(inlineText(b.title).trim()));
 
 /** Everything the interactive exam renders from its data: questions, options (with their letters), matching tables, part headings. */
 function examText(): string {
-  const lines: string[] = Object.values(getPartTitles());
+  const lines: string[] = [...Object.values(getPartTitles(1)), ...Object.values(getPartTitles(2))];
   for (const q of getExam().questions.map(toPublic)) {
     switch (q.part) {
       case 'mcq': lines.push(inlineText(q.text), ...q.options.map((o) => `${o.letter}) ${inlineText(o.text)}`)); break;
@@ -49,6 +68,11 @@ function examText(): string {
         lines.push(inlineText(q.title), inlineText(q.headNum), inlineText(q.headLeft), inlineText(q.headLetter), inlineText(q.headRight));
         q.left.forEach((l) => lines.push(l.n, inlineText(l.text)));
         q.right.forEach((r) => lines.push(r.letter, inlineText(r.text)));
+        // chapters 4–6 write each side on one line: «(1) … (2) …» and «(أ) … (ب) …»
+        if (q.set === 2) {
+          lines.push(q.left.map((l) => `(${l.n}) ${inlineText(l.text)}`).join(' '));
+          lines.push(q.right.map((r) => `(${r.letter}) ${inlineText(r.text)}`).join(' '));
+        }
         break;
       default: lines.push(inlineText(q.text));
     }
@@ -84,6 +108,7 @@ function termsOf(nodes: Inline[]): string[] {
 
 function units(doc: Doc): Unit[] {
   const out: Unit[] = [];
+  const file = doc.file;
   const add = (kind: Unit['kind'], nodes: Inline[], where: string) => {
     const t = inlineText(nodes).trim();
     if (!t) return;
@@ -101,7 +126,7 @@ function units(doc: Doc): Unit[] {
           break;
         case 'table':
           b.head.forEach((c) => add('cell', c, where));
-          b.rows.flat().forEach((c) => add('cell', c, where));
+          b.rows.flat().filter((c) => !mergedCell(file, inlineText(c).trim())).forEach((c) => add('cell', c, where));
           break;
         case 'box':
           if (b.title) add('heading', b.title, `${where} [${b.type}]`);
@@ -124,6 +149,10 @@ function units(doc: Doc): Unit[] {
 
 const report: string[] = [
   '# تقرير التغطية', '', `تاريخ: ${new Date().toISOString()}`, '',
+  `> **المستثنى بالاتفاق (المسرد المدمج):** تعريف المصطلح المكرر بين جدولي المصطلحات يظهر مرة واحدة؛ التعريف غير المعروض: ${MERGED.map((m) => `${m.en} (${m.file})`).join('، ')}.`,
+  '',
+  '> **المستثنى بالاتفاق (السرّي):** `97_exam_4_6_key.md` مفتاح إجابات الفصول 4–6، لا يُعرض للطالب؛ نُقل إلى `src/data/exam-answers-4-6.json` ويُقدَّم سؤالًا سؤالًا بعد الإجابة فقط. وفي `96_exam_4_6.md` يُستثنى السطران الافتتاحيان «> …» الموجّهان للمؤلف.',
+  '',
   '> **المستثنى بالاتفاق** (النسخة الورقية من الاختبار، يحلّ محلها الاختبار التفاعلي في `/exam/`): في `95_exam.md` فقط، مربع «طريقة استخدام الاختبار» الأصلي (الإجابة في الورقة والإرسال في المحادثة)، وقسم «ورقة الإجابة» بعنوانه وجدوله الفارغ، ومربع «بعد أن تنتهي». أسئلة الاختبار وخياراته وجداول التوصيل وعناوين أقسامه تُحتسب من بيانات الاختبار التفاعلي.',
   '',
 ];
@@ -133,10 +162,11 @@ let allTotal = 0;
 let allFound = 0;
 
 for (const doc of loadDocs()) {
+  if (SECRET_FILES.includes(doc.file)) continue;
   const pages = pagesFor(doc.file);
   const texts = pages.map(pageText);
   const available = texts.filter((t): t is string => t !== null);
-  const hay = available.join('\n') + (doc.file === '95_exam.md' ? `\n${examText()}` : '');
+  const hay = available.join('\n') + (doc.file === '95_exam.md' || doc.file === '96_exam_4_6.md' ? `\n${examText()}` : '');
   const us = units(doc);
   const byKind: Record<string, [number, number]> = {};
   let found = 0;
@@ -154,8 +184,79 @@ for (const doc of loadDocs()) {
   rows.push(`|${doc.file}|${pageNote}|${cell('heading')}|${cell('text')}|${cell('cell')}|${cell('term')}|${cell('number')}|${pct}%|`);
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * Lecture notes 4–6 (site-kit/source-notes/lecture4-6-notes.md): summaries in the guide's wording,
+ * so they are checked by their «hard» tokens — every English term and every number of each
+ * block (one block per slide group, «### …») must appear in its chapter (content or built page,
+ * which includes the redrawn diagrams) — and every block must map to at least one section.
+ * ------------------------------------------------------------------------------------------- */
+const NOTES_ALLOW: Record<string, string> = {
+  'Sales of Point': 'خطأ مطبعي في الشريحة 14؛ المحتوى يعتمد Sales Order Processing (SOP) كما في الدليل',
+  'Tow-Tier Architecture': 'خطأ مطبعي في الشريحة 27 («كذا» في الملاحظات)؛ المحتوى Two-Tier',
+  'Information Flows': 'صيغة الجمع في نص الشريحة 12؛ المحتوى Information Flow',
+  'Apps Modules': 'الشريحة 18 تكتب (Apps Modules)، والمحتوى يكتبها «Apps / Modules» كما في الدليل',
+  'Material Vendor Managed Inventories': 'تسميتان متجاورتان في شكل الشريحة 3 (Material و Vendor Managed Inventories)، وكلتاهما في المحتوى والشكل المعاد رسمه',
+};
+const fold = (s: string) => s.toLowerCase().replace(/\*\*|\{\{|\}\}/g, '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[\s\-–—]+/g, '');
+const SLIDE_REFS = /\(ص[\d–\-]+\)|\[الشرائح? [\d–\- و]+\]|(?:الشريحة|الشريحتان|الشريحتين|الشرائح)\s*[\d–\- و]+|الشكل\s*\(\d+/g;
+function notesTokens(body: string): string[] {
+  const text = body.replace(SLIDE_REFS, ' ');
+  const latin = (text.match(/[A-Za-z][A-Za-z0-9&+.\-'/]*(?: [A-Za-z][A-Za-z0-9&+.\-'/]*)*/g) ?? [])
+    .flatMap((t) => t.split(/\s+-\s+|\.\s+|\s*\/\s*/))
+    .map((t) => t.replace(/[.,;:]+$/, ''))
+    .filter((t) => t.length > 1);
+  const nums = text.match(/\d+(?:[.,]\d+)*%?/g) ?? [];
+  return [...new Set([...latin, ...nums])];
+}
+const notesRows: string[] = ['|المحاضرة|الكتل|الكتل المربوطة بأقسام|الرموز (مصطلحات وأرقام)|الموجود|النسبة|', '|---|---|---|---|---|---|'];
+const notesMissing: string[] = [];
+const notesMap: string[] = [];
+const notesAllowed: string[] = [];
+let notesTotal = 0;
+let notesFound = 0;
+for (const n of [4, 5, 6]) {
+  const docs = loadDocs().filter((d) => d.file.startsWith(String(n)));
+  const secs = docs.flatMap((d) => d.sections).filter((s) => s.num);
+  const secText = new Map(secs.map((s) => [s.num!, fold(`${inlineText(s.title)} ${JSON.stringify(s.blocks)}`)]));
+  const built = pageText(`chapter/${n}/index.html`) ?? '';
+  const hay = fold(docs.map((d) => JSON.stringify(d)).join(' ')) + fold(built);
+  const blocks = fs.readFileSync(`site-kit/source-notes/lecture${n}-notes.md`, 'utf8').split(/\n(?=### )/).slice(1);
+  let mapped = 0;
+  let total = 0;
+  let found = 0;
+  for (const b of blocks) {
+    const head = b.split('\n')[0].replace(/^###\s*/, '');
+    const tokens = notesTokens(b.split('\n').slice(1).join('\n'));
+    for (const t of tokens) {
+      total++;
+      if (hay.includes(fold(t))) found++;
+      else if (NOTES_ALLOW[t]) { found++; notesAllowed.push(`- المحاضرة ${n} (${head.slice(0, 60)}): «${t}» — ${NOTES_ALLOW[t]}`); }
+      else notesMissing.push(`- المحاضرة ${n} (${head.slice(0, 60)}): «${t}»`);
+    }
+    // map the block to the sections that hold most of its tokens; blocks without tokens map by their title words
+    const words = fold(head.replace(/^.*?:\s*/, '').replace(/\(.*?\)|—.*$/g, ''));
+    const score = (num: string) => tokens.filter((t) => secText.get(num)!.includes(fold(t))).length + (words.length > 4 && secText.get(num)!.includes(words) ? 5 : 0);
+    const ranked = secs.map((s) => [s.num!, score(s.num!)] as const).filter(([, v]) => v > 0).sort((a, c) => c[1] - a[1]);
+    const best = ranked.length ? ranked.filter(([, v]) => v >= ranked[0][1] / 2).slice(0, 4).map(([num]) => num) : [];
+    if (best.length) mapped++;
+    notesMap.push(`|${n}|${head.replace(/\|/g, '/')}|${best.length ? best.join('، ') : '**غير مربوطة**'}|`);
+    if (!best.length && tokens.length) notesMissing.push(`- المحاضرة ${n}: الكتلة «${head.slice(0, 60)}» لا ترتبط بأي قسم`);
+  }
+  notesTotal += total;
+  notesFound += found;
+  notesRows.push(`|${n}|${blocks.length}|${mapped}|${total}|${found}|${total ? ((found / total) * 100).toFixed(1) : '100.0'}%|`);
+}
+missing.push(...notesMissing);
+
 const total = ((allFound / allTotal) * 100).toFixed(2);
 report.push(`**النتيجة الإجمالية: ${allFound} / ${allTotal} وحدة = ${total}%**`, '', ...rows, '');
+report.push(
+  '## تغطية ملاحظات المحاضرات 4–6 (source-notes)', '',
+  'كل مصطلح إنجليزي وكل رقم في كل كتلة من الملاحظات يجب أن يظهر في فصله (المحتوى أو الصفحة المبنية بما فيها الرسوم المعاد رسمها)، وكل كتلة تُربط بأقسامها.', '',
+  `**النتيجة: ${notesFound} / ${notesTotal} رمزًا = ${notesTotal ? ((notesFound / notesTotal) * 100).toFixed(2) : '100.00'}%**`, '', ...notesRows, '',
+  '### صيغ مقبولة (أخطاء مطبعية في الشرائح أو صيغ مختلفة)', '', ...notesAllowed, '',
+  '<details><summary>ربط الكتل بالأقسام</summary>', '', '|المحاضرة|الكتلة|الأقسام|', '|---|---|---|', ...notesMap, '', '</details>', '',
+);
 report.push(missing.length ? `## المفقود (${missing.length})` : '## لا يوجد مفقود', '', ...missing.slice(0, 500));
 fs.writeFileSync('coverage-report.md', report.join('\n'), 'utf8');
 console.log(`coverage: ${allFound}/${allTotal} = ${total}%  (${missing.length} missing) → coverage-report.md`);

@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import { isolateLtr, splitLtr } from '../lib/parser/inline';
 import Inlines from '../components/content/Inlines.astro';
 import { DEDICATION } from '../data/dedication';
+import { MISSIONS } from '../data/missions';
 // Preload the Arabic faces used above the fold, so text does not reflow when they swap in (CLS).
 import ar400 from '@fontsource/tajawal/files/tajawal-arabic-400-normal.woff2?url';
 import ar700 from '@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2?url';
@@ -39,7 +40,7 @@ const tools = [
   { href: '/intro', label: 'قبل أن تبدأ', icon: 'Compass', key: 'intro', desc: 'المقدمة ودليل الرحلة' },
   { href: '/story', label: 'القصة والشخصيات', icon: 'MessagesSquare', key: 'story', desc: 'الفريق والخط الزمني' },
   { href: '/map', label: 'الخريطة الذهنية', icon: 'Map', key: 'map', desc: 'المقرر كله في خريطة' },
-  { href: '/compare', label: 'المقارنات', icon: 'Scale', key: 'compare', desc: 'عشرون زوجًا يسهل الخلط بينها' },
+  { href: '/compare', label: 'المقارنات', icon: 'Scale', key: 'compare', desc: 'أزواج الفصول الستة التي يسهل الخلط بينها' },
   { href: '/labs', label: 'المختبرات', icon: 'Calculator', key: 'labs', desc: 'MRP و MRP II ومحاكيات ERP' },
   { href: '/glossary', label: 'القاموس', icon: 'Languages', key: 'glossary', desc: 'بحث بالعربية والإنجليزية' },
   { href: '/flashcards', label: 'البطاقات', icon: 'Layers', key: 'flashcards', desc: 'أعرفها أم أراجعها؟' },
@@ -119,6 +120,13 @@ const toolKeys = tools.map((t) => t.key);
         <h2 id="sheet-t">الأدوات</h2>
         <form method="dialog"><button class="btn icon-btn" aria-label="إغلاق"><Icon name="X" size={20} /></button></form>
       </div>
+      <nav class="sheet-chapters" aria-label="الفصول">
+        {MISSIONS.map((m) => (
+          <a href={`${base}/chapter/${m.chapter}/`} title={m.name} aria-current={active === 'chapter' && Astro.url.pathname.includes(`/chapter/${m.chapter}`) ? 'page' : undefined}>
+            <span class="sheet-ch-n">{m.chapter}</span><small>{m.name}</small>
+          </a>
+        ))}
+      </nav>
       <ul class="sheet-list">
         {tools.map((t) => (
           <li>

@@ -5,15 +5,17 @@ import Inlines from '../components/content/Inlines.astro';
 import Avatar from '../components/story/Avatar.astro';
 import StoryBadge from '../components/story/StoryBadge.astro';
 import Timeline from '../components/story/Timeline.astro';
+import HistoryTimeline from '../components/story/HistoryTimeline.astro';
 import { CHARACTERS, byId, type Character } from '../data/characters';
 import { MISSIONS } from '../data/missions';
 import { DECISIONS } from '../data/decisions';
 import { BOX_META } from '../data/boxes';
-import { getDoc } from '../lib/content';
+import { CHAPTER_NUMS, getDoc } from '../lib/content';
 import { appearances } from '../lib/appearances';
 import { inlineText, splitLtr } from '../lib/parser/inline';
 import type { Block, BoxType } from '../lib/parser/types';
 import { withBase } from '../lib/url';
+import { CHAPTER_NAME } from '../lib/arabic';
 
 // «دليل المربعات الملوّنة» rows from 00_intro.md, matched to each box type by its label
 const guideSec = getDoc('00_intro.md').sections.find((s) => s.titleRaw.includes('دليل المربعات'));
@@ -26,12 +28,12 @@ const boxes = (Object.entries(BOX_META) as [BoxType, (typeof BOX_META)[BoxType]]
 const seen = appearances();
 const DEPTS = ['sami', 'fahad', 'noura', 'majed', 'layla', 'abeer', 'yousef'].map(byId);
 const secHref = (chapter: number, id: string) => withBase(`/chapter/${chapter}/#${id}`);
-const chapterName = { 1: 'الفصل الأول', 2: 'الفصل الثاني', 3: 'الفصل الثالث' } as Record<number, string>;
 ---
 <Tool title="الشخصيات والقصة" icon="MessagesSquare" kicker="القصة" active="story"
-  lead="تنضمّ رغد، المتدرّبة حديثة التخرج، إلى مكتب استشارات، وترافق م. ريم في زيارة شركة نماء ثم مصنع رِفد. هذا فريق الرحلة، وهذه محطاتها.">
+  lead="تنضمّ رغد، المتدرّبة حديثة التخرج، إلى مكتب استشارات، وترافق م. ريم في زيارة شركة نماء ثم مصنع رِفد، ثم تعود إلى رِفد في مرحلتها الثانية: «حقائب رِفد». هذا فريق الرحلة، وهذه محطاتها.">
 
   <Timeline />
+  <HistoryTimeline heading="h2" />
 
   <section class="st" aria-labelledby="cast-t">
     <h2 id="cast-t">فريق الرحلة</h2>
@@ -64,13 +66,14 @@ const chapterName = { 1: 'الفصل الأول', 2: 'الفصل الثاني', 
           <span class="client-label">العميل</span>
           <button type="button" class="who" data-person="afaq" style={`--who:${byId('afaq').color}`}><Avatar who={byId('afaq')} size={40} /><span><strong>{byId('afaq').name}</strong><small><Inlines nodes={splitLtr(byId('afaq').role)} /></small></span></button>
         </div>
+        <p class="phase2"><Icon name="Backpack" size={18} /><span><strong>المرحلة الثانية</strong> (الفصول 4–6): خط «حقائب رِفد» المدرسية، ومتجر إلكتروني، ومركز توزيع، والفريق نفسه.</span></p>
       </section>
     </div>
   </section>
 
   {CHARACTERS.map((c: Character) => {
     const a = seen.get(c.id)!;
-    const byCh = [1, 2, 3].map((n) => ({ n, list: a.sections.filter((s) => s.chapter === n) })).filter((g) => g.list.length);
+    const byCh = CHAPTER_NUMS.map((n) => ({ n, list: a.sections.filter((s) => s.chapter === n) })).filter((g) => g.list.length);
     return (
       <dialog class="drawer" id={`who-${c.id}`} aria-labelledby={`who-${c.id}-t`} style={`--who:${c.color}`}>
         <div class="drawer-head">
@@ -96,7 +99,7 @@ const chapterName = { 1: 'الفصل الأول', 2: 'الفصل الثاني', 
             <h3>الأقسام التي يظهر فيها</h3>
             {byCh.map((g) => (
               <>
-                <p class="drawer-ch">{chapterName[g.n]}</p>
+                <p class="drawer-ch">{CHAPTER_NAME[g.n]}</p>
                 <ul class="drawer-links">
                   {g.list.map((s) => (
                     <li><a href={secHref(s.chapter, s.id)}><bdi dir="ltr" class="drawer-num">{s.num}</bdi><span><Inlines nodes={splitLtr(s.title)} /></span></a></li>
@@ -171,6 +174,9 @@ const chapterName = { 1: 'الفصل الأول', 2: 'الفصل الثاني', 
   .unit-office::before { inset-inline-start: -56px; }
   .unit-office::after { inset-inline-end: -56px; }
   .unit-note { color: var(--muted); font-size: .8em; margin: 8px 0 0; }
+  .phase2 { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; padding-block-start: 10px; border-block-start: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--line)); font-size: .84em; color: var(--muted); }
+  .phase2 :global(svg) { color: var(--accent-ink); flex: none; margin-block-start: 3px; }
+  .phase2 strong { color: var(--accent-ink); }
 
   .who {
     all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px;

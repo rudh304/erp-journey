@@ -1,0 +1,21 @@
+---
+/** l5_tiers.png redrawn: the four tier architectures as columns of layers. Text verbatim. */
+const cols = [
+  { ar: 'أحادية الطبقة', en: 'Single-Tier', parts: ['واجهة + تطبيق + قاعدة بيانات على جهاز/خادم واحد'], note: 'بسيطة ورخيصة • غير قابلة للتوسع', box: 'link' },
+  { ar: 'ثنائية الطبقة', en: 'Two-Tier', parts: ['العميل: واجهة المستخدم', 'الخادم: التطبيق + قاعدة البيانات'], note: 'أسرع من الأحادية • توسع وتكامل محدودان', box: 'term' },
+  { ar: 'ثلاثية الطبقات', en: 'Three-Tier', parts: ['طبقة الويب', 'طبقة التطبيقات', 'طبقة قاعدة البيانات'], note: 'الأكثر شيوعًا • مرنة وموثوقة • أكثر تعقيدًا', box: 'compare' },
+  { ar: 'متعددة الطبقات', en: 'N-Tier', parts: ['الويب', 'التطبيقات', 'التكامل / الأمان / التقارير', 'قاعدة البيانات'], note: 'مرونة وتوسع عاليان • أعقد وتحتاج خبرة', box: 'example' },
+];
+---
+<div class="dg dg-cols">
+  <p class="dg-title">أنواع البنى الطبقية لـ <bdi dir="ltr">ERP</bdi></p>
+  <ul>
+    {cols.map((c) => (
+      <li class="dg-col">
+        <div class="dg-node dg-node-future"><strong>{c.ar}</strong><span class="dg-en" dir="ltr" lang="en">{c.en}</span></div>
+        {c.parts.map((p) => <div class="dg-node dg-part" style={`--bd:var(--${c.box}-bd);--bg:var(--${c.box}-bg)`}><span>{p}</span></div>)}
+        <p class="dg-note">{c.note}</p>
+      </li>
+    ))}
+  </ul>
+</div>

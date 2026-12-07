@@ -13,3 +13,6 @@ sources/
 
 # generated reports (rebuild with npm run coverage / tsx scripts/exam-key-report.ts)
 exam-key-report.md
+
+# confidential answer key of chapters 4–6 (its content lives in src/data/exam-answers-4-6.json); the repository is public
+site-kit/content/97_exam_4_6_key.md

@@ -1,17 +1,14 @@
 import { useMemo, useState } from 'react';
 import Fuse from 'fuse.js';
 import { Check, Copy, Search, X, ArrowLeft } from 'lucide-react';
-import { NOUNS, formatCount, normalize } from '../../lib/arabic';
+import { CHAPTER_NAME, NOUNS, formatCount, normalize } from '../../lib/arabic';
 import type { GlossaryEntry } from '../../lib/glossary';
 
 interface Props { entries: GlossaryEntry[]; base: string }
 
-const CHAPTERS = [
-  { v: 0, label: 'كل الفصول' },
-  { v: 1, label: 'الفصل الأول' },
-  { v: 2, label: 'الفصل الثاني' },
-  { v: 3, label: 'الفصل الثالث' },
-];
+const CHAPTERS = [{ v: 0, label: 'كل الفصول' }, ...[1, 2, 3, 4, 5, 6].map((v) => ({ v, label: CHAPTER_NAME[v] }))];
+/** «يرد في الفصول 3 و4» / «يرد في الفصل 5» */
+const inChapters = (cs: number[]) => (cs.length === 1 ? `يرد في الفصل ${cs[0]}` : `يرد في الفصول ${cs.slice(0, -1).join('، ')} و${cs[cs.length - 1]}`);
 const icon = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
 async function copyText(text: string): Promise<boolean> {
@@ -50,7 +47,7 @@ export default function Glossary({ entries, base }: Props) {
 
   const results = useMemo(() => {
     const pool = q.trim() ? fuse.search(normalize(q)).map((r) => entries.find((e) => e.id === r.item.id)!) : entries;
-    return ch ? pool.filter((e) => e.chapter === ch) : pool;
+    return ch ? pool.filter((e) => e.chapters.includes(ch)) : pool;
   }, [q, ch, fuse, entries]);
 
   const onCopy = async (e: GlossaryEntry) => {
@@ -81,7 +78,7 @@ export default function Glossary({ entries, base }: Props) {
           {CHAPTERS.map((c) => (
             <button key={c.v} type="button" className="chip" aria-pressed={ch === c.v} onClick={() => setCh(c.v)}>
               {c.label}
-              <span className="chip-n">{c.v ? entries.filter((e) => e.chapter === c.v).length : entries.length}</span>
+              <span className="chip-n">{c.v ? entries.filter((e) => e.chapters.includes(c.v)).length : entries.length}</span>
             </button>
           ))}
         </div>
@@ -92,16 +89,17 @@ export default function Glossary({ entries, base }: Props) {
           <li key={e.id} className="g-item">
             <div className="g-head">
               <span className="term g-en" dir="ltr" lang="en">{e.en}</span>
+              {e.illustrative && <span className="badge g-extra">(مصطلح إضافي للتوضيح)</span>}
               <span className="g-ar">{e.ar}</span>
+              {e.arAlso && <span className="g-ar-also">ويُسمّى أيضًا: {e.arAlso}</span>}
             </div>
             <p className="g-def">{e.def}</p>
-            {(e.group || e.note) && (
-              <p className="g-meta">
+            <p className="g-meta">
+              <span className="g-chs">{inChapters(e.chapters)}</span>
                 {e.group && <span>جزء من <span className="term" dir="ltr" lang="en">{e.group}</span></span>}
                 {e.note === 'example' && <span>مثال من المحتوى، لا تعريف</span>}
                 {e.note === 'nearest' && <span>لا تعريف صريح في المحتوى؛ هذا أقرب وصف ورد في القسم</span>}
-              </p>
-            )}
+            </p>
             <div className="g-actions">
               {e.section && (
                 <a href={`${base}/chapter/${e.chapter}/#s-${e.section.replace('.', '-')}`} className="g-link">

@@ -1,0 +1,18 @@
+---
+/** l456_mindmap.png redrawn: chapters 4–6 in three columns (choose → build → extend). Text verbatim; the interactive map is on /map. */
+import { BRANCHES_4_6 } from '../../data/mindmap';
+import Inlines from '../content/Inlines.astro';
+import { splitLtr } from '../../lib/parser/inline';
+---
+<div class="dg dg-mm">
+  <p class="dg-title">الخريطة الذهنية للفصول من الرابع إلى السادس</p>
+  <p class="dg-sub">نختار ← نبني ← نمتد</p>
+  <ul>
+    {BRANCHES_4_6.map((b) => (
+      <li class="dg-node dg-mm-col" style={`--bd:var(--${b.color}-bd);--bg:var(--${b.color}-bg)`}>
+        <strong><Inlines nodes={splitLtr(b.title)} /></strong>
+        <ul>{b.items.map((it) => <li><Inlines nodes={splitLtr(it.text)} /></li>)}</ul>
+      </li>
+    ))}
+  </ul>
+</div>

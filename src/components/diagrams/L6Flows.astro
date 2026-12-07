@@ -1,0 +1,16 @@
+---
+/** l6_flows.png redrawn: the three flows — financial (above), product (the chain), information (below). Text verbatim. */
+import DgNode from './DgNode.astro';
+import Inlines from '../content/Inlines.astro';
+import { splitLtr } from '../../lib/parser/inline';
+const chain = [['المورد', 'Supplier'], ['المصنع', 'Manufacturer'], ['الموزّع', 'Distributor'], ['متجر التجزئة', 'Retailer'], ['العميل', 'Customer']];
+---
+<div class="dg dg-flows">
+  <p class="dg-title">التدفقات الثلاثة في سلسلة الإمداد</p>
+  <p class="dg-flow-band" style="--bd:var(--link-bd);--bg:var(--link-bg)"><Inlines nodes={splitLtr('التدفقات المالية Financial Flows: الائتمان • جداول الدفع • ترتيبات الشحن • ملكية البضائع')} /></p>
+  <div class="dg-row">
+    <ol>{chain.map(([ar, en], i) => <DgNode ar={ar} en={en} n={i + 1} box="example" />)}</ol>
+  </div>
+  <p class="dg-foot"><Inlines nodes={splitLtr('تدفق المنتج Product Flow (ويشمل الإرجاع وخدمات ما بعد البيع)')} /></p>
+  <p class="dg-flow-band" style="--bd:var(--term-bd);--bg:var(--term-bg)"><Inlines nodes={splitLtr('تدفق المعلومات Information Flow: أوامر العملاء • تحديثات حالة التسليم')} /></p>
+</div>

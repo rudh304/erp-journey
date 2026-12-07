@@ -14,7 +14,8 @@ export type Inline =
   | { t: 'term'; v: string }
   | { t: 'bold'; c: Inline[] };
 
-export interface ListItem { text: Inline[]; sub: Inline[][] }
+/** `id`: a question line that starts with its own identifier («c4-6-mcq-1. …» in 96_exam_4_6.md). */
+export interface ListItem { text: Inline[]; sub: Inline[][]; id?: string }
 
 /** A line inside a story box: narration, or a quoted line attributed to a character. */
 export interface StoryLine { speaker?: string; narration: Inline[]; quote?: Inline[]; after?: Inline[] }

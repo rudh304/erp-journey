@@ -5,48 +5,47 @@ import {
 import { InlineView } from '../InlineView';
 import MatchQuestion from './MatchQuestion';
 import { parseInline } from '../../../lib/parser/inline';
-import { PART_LABEL, type PublicQuestion, type Ref } from '../../../lib/exam-types';
+import { PART_LABEL, SET_LABEL, type ExamSet, type PublicQuestion, type Ref } from '../../../lib/exam-types';
 import type { Key } from '../../../lib/exam-key';
 import { fetchKey } from '../../../lib/key-file';
+import { shownLetter, shuffle } from '../../../lib/exam-shuffle';
 import { update } from '../../../lib/progress';
-import { NOUNS, formatCount } from '../../../lib/arabic';
+import { CHAPTER_NAME, NOUNS, formatCount } from '../../../lib/arabic';
 
 type Part = PublicQuestion['part'];
 type Mode = 'practice' | 'simulation';
 type Answer = string | boolean | Record<string, string>;
 const PARTS: Part[] = ['mcq', 'tf', 'match', 'scenario', 'analysis'];
 const icon = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const CH_LABEL: Record<string, string> = { '1': 'الفصل الأول', '2': 'الفصل الثاني', '3': 'الفصل الثالث' };
+const SETS: (ExamSet | 0)[] = [1, 2, 0];
+/** Scores may be fractional (weighted rubric points such as 1.5); show at most one decimal. */
+const fmt = (n: number) => String(Math.round(n * 10) / 10);
 
-interface Props { questions: PublicQuestion[]; sections: Record<string, string>; base: string; partTitles?: Partial<Record<PublicQuestion['part'], string>> }
+type PartTitles = Partial<Record<PublicQuestion['part'], string>>;
+interface Props { questions: PublicQuestion[]; sections: Record<string, string>; base: string; partTitles?: Partial<Record<ExamSet, PartTitles>> }
 
-function shuffle<T>(a: T[]): T[] {
-  const b = [...a];
-  for (let i = b.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [b[i], b[j]] = [b[j], b[i]];
-  }
-  return b;
-}
 const chapterOf = (r: Ref) => r.section.split('.')[0];
 
 /* ---------- scoring ---------- */
-interface Point { ok: boolean; ref: Ref }
+/** One scored point; `w` is its weight (rubric points of chapters 4–6 may weigh 0.5, 1.5, 2 or 3). */
+interface Point { ok: boolean; ref: Ref; w: number }
 function points(q: PublicQuestion, k: Key, a: Answer | undefined, rubric: boolean[] | undefined): Point[] {
   switch (k.part) {
-    case 'mcq': return [{ ok: a === k.correct, ref: k.ref }];
-    case 'tf': return [{ ok: a === k.correct, ref: k.ref }];
+    case 'mcq': return [{ ok: a === k.correct, ref: k.ref, w: 1 }];
+    case 'tf': return [{ ok: a === k.correct, ref: k.ref, w: 1 }];
     case 'match': {
       const v = (a as Record<string, string>) ?? {};
-      return Object.entries(k.pairs).map(([n, l]) => ({ ok: v[n] === l, ref: k.refs[n] }));
+      return Object.entries(k.pairs).map(([n, l]) => ({ ok: v[n] === l, ref: k.refs[n], w: 1 }));
     }
-    default: return k.rubric.map((r, i) => ({ ok: Boolean(rubric?.[i]), ref: r.ref }));
+    default: return k.rubric.map((r, i) => ({ ok: Boolean(rubric?.[i]), ref: r.ref, w: r.w ?? 1 }));
   }
 }
 
 export default function Exam({ questions, sections, base, partTitles = {} }: Props) {
   const [phase, setPhase] = useState<'setup' | 'running' | 'results'>('setup');
   const [mode, setMode] = useState<Mode>('practice');
+  const [set, setSet] = useState<ExamSet | 0>(0);
+  const inSet = (q: PublicQuestion) => !set || q.set === set;
   const [parts, setParts] = useState<Set<Part>>(new Set(PARTS));
   const [doShuffle, setDoShuffle] = useState(true);
   const [minutes, setMinutes] = useState(60);
@@ -69,7 +68,7 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
   const current = byId.get(order[idx]);
 
   const start = () => {
-    const picked = questions.filter((q) => parts.has(q.part));
+    const picked = questions.filter((q) => parts.has(q.part) && inSet(q));
     const grouped = PARTS.flatMap((p) => {
       const qs = picked.filter((q) => q.part === p);
       return doShuffle ? shuffle(qs) : qs;
@@ -121,13 +120,13 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
       const q = byId.get(id)!;
       for (const p of points(q, keys[id], answers[id], rubric[id])) {
         byPart[q.part] ??= [0, 0];
-        byPart[q.part][1]++;
+        byPart[q.part][1] += p.w;
         const ch = chapterOf(p.ref);
         byChapter[ch] ??= [0, 0];
-        byChapter[ch][1]++;
-        max++;
-        if (p.ok) { score++; byPart[q.part][0]++; byChapter[ch][0]++; }
-        else weak.set(p.ref.section, (weak.get(p.ref.section) ?? 0) + 1);
+        byChapter[ch][1] += p.w;
+        max += p.w;
+        if (p.ok) { score += p.w; byPart[q.part][0] += p.w; byChapter[ch][0] += p.w; }
+        else weak.set(p.ref.section, (weak.get(p.ref.section) ?? 0) + p.w);
       }
     }
     const topics = [...weak.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en', { numeric: true }));
@@ -175,9 +174,8 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
 
   // options keep their original letter internally (it is what the key uses); on screen they are
   // lettered by position, so a shuffled question still reads أ، ب، ج، د
-  const DISPLAY = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
   const orderOf = (q: Extract<PublicQuestion, { part: 'mcq' }>) => optOrder[q.id] ?? q.options.map((o) => o.letter);
-  const shown = (q: Extract<PublicQuestion, { part: 'mcq' }>, l: string) => DISPLAY[orderOf(q).indexOf(l)] ?? l;
+  const shown = (q: Extract<PublicQuestion, { part: 'mcq' }>, l: string) => shownLetter(orderOf(q), l);
 
   const feedback = (q: PublicQuestion) => {
     const k = keys[q.id];
@@ -248,13 +246,13 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
                   next[i] = e.target.checked;
                   setRubric((x) => ({ ...x, [q.id]: next }));
                 }} />
-                <span>{r.point}</span>
+                <span>{r.point}{r.w !== undefined && r.w !== 1 && <> <span className="chip-n">({fmt(r.w)})</span></>}</span>
               </label>
               {sectionLink(r.ref)}
             </li>
           ))}
         </ul>
-        <p className="lab-note">درجتك الذاتية: {ticks.filter(Boolean).length} من {k.rubric.length}</p>
+        <p className="lab-note">درجتك الذاتية: {fmt(k.rubric.reduce((a, r, i) => a + (ticks[i] ? r.w ?? 1 : 0), 0))} من {fmt(k.rubric.reduce((a, r) => a + (r.w ?? 1), 0))}</p>
       </div>
     );
   };
@@ -349,10 +347,20 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
 
   /* ---------- setup ---------- */
   if (phase === 'setup') {
-    const count = questions.filter((q) => parts.has(q.part)).length;
+    const count = questions.filter((q) => parts.has(q.part) && inSet(q)).length;
     return (
       <section className="lab-panel ex-setup" aria-labelledby="ex-setup-t">
         <h2 id="ex-setup-t">إعداد الاختبار</h2>
+        <fieldset className="ex-field">
+          <legend>الفصول</legend>
+          <div className="chips" role="radiogroup" aria-label="الفصول">
+            {SETS.map((v) => (
+              <button key={v} type="button" role="radio" className="chip" aria-checked={set === v} aria-pressed={set === v} onClick={() => setSet(v)}>
+                {SET_LABEL[v]} <span className="chip-n">{questions.filter((q) => !v || q.set === v).length}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <fieldset className="ex-field">
           <legend>الوضع</legend>
           <div className="alt-grid" role="radiogroup" aria-label="الوضع">
@@ -370,7 +378,7 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
             {PARTS.map((p) => (
               <button key={p} type="button" className="chip" aria-pressed={parts.has(p)}
                 onClick={() => setParts((s) => { const n = new Set(s); if (n.has(p)) n.delete(p); else n.add(p); return n; })}>
-                {PART_LABEL[p]} <span className="chip-n">{questions.filter((q) => q.part === p).length}</span>
+                {PART_LABEL[p]} <span className="chip-n">{questions.filter((q) => q.part === p && inSet(q)).length}</span>
               </button>
             ))}
           </div>
@@ -401,7 +409,7 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
     return (
       <div className="lab ex-results">
         <section className="lab-panel" aria-labelledby="ex-res-t">
-          <h2 id="ex-res-t" tabIndex={-1} ref={headRef}><Trophy {...icon} size={22} /> النتيجة: {result.score} من {result.max} ({pct}%)</h2>
+          <h2 id="ex-res-t" tabIndex={-1} ref={headRef}><Trophy {...icon} size={22} /> النتيجة: {fmt(result.score)} من {fmt(result.max)} ({pct}%)</h2>
           <p className="lab-note">أسئلة السيناريو والتحليل تُحتسب بتقييمك الذاتي لقائمة النقاط أدناه؛ كل تأشيرة تحدّث الدرجة مباشرة.</p>
           <div className="ex-grids">
             <div>
@@ -409,7 +417,7 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
               <ul className="ex-bars">
                 {PARTS.filter((p) => result.byPart[p]).map((p) => {
                   const [s, m] = result.byPart[p];
-                  return <li key={p}><span>{PART_LABEL[p]}</span><span className="meter"><span style={{ inlineSize: `${(s / m) * 100}%` }} /></span><b>{s}/{m}</b></li>;
+                  return <li key={p}><span>{PART_LABEL[p]}</span><span className="meter"><span style={{ inlineSize: `${(s / m) * 100}%` }} /></span><b>{fmt(s)}/{fmt(m)}</b></li>;
                 })}
               </ul>
             </div>
@@ -418,7 +426,7 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
               <ul className="ex-bars">
                 {Object.keys(result.byChapter).sort().map((c) => {
                   const [s, m] = result.byChapter[c];
-                  return <li key={c}><span>{CH_LABEL[c] ?? c}</span><span className="meter"><span style={{ inlineSize: `${(s / m) * 100}%` }} /></span><b>{s}/{m}</b></li>;
+                  return <li key={c}><span>{CHAPTER_NAME[Number(c)] ?? c}</span><span className="meter"><span style={{ inlineSize: `${(s / m) * 100}%` }} /></span><b>{fmt(s)}/{fmt(m)}</b></li>;
                 })}
               </ul>
             </div>
@@ -487,7 +495,7 @@ export default function Exam({ questions, sections, base, partTitles = {} }: Pro
       </div>
 
       <section className="lab-panel ex-q" aria-labelledby={`qt-${current.id}`}>
-        <p className="ex-kicker">{partTitles[current.part] ?? PART_LABEL[current.part]} · {partIndex} من {partTotal}</p>
+        <p className="ex-kicker">{partTitles[current.set]?.[current.part] ?? PART_LABEL[current.part]}{!set && <> · {SET_LABEL[current.set]}</>} · {partIndex} من {partTotal}</p>
         <h2 className="ex-qt" id={`qt-${current.id}`} tabIndex={-1} ref={headRef}>
           {current.part === 'match' ? <InlineView nodes={current.title} /> : <InlineView nodes={current.text} />}
         </h2>

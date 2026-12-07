@@ -1,5 +1,5 @@
 import { parseInline } from './inline';
-import { BOX_TYPES, type Block, type BoxType, type Doc, type Inline, type Section, type StoryLine } from './types';
+import { BOX_TYPES, type Block, type BoxType, type Doc, type ListItem, type Section, type StoryLine } from './types';
 
 export class ParseError extends Error {
   constructor(file: string, line: number, msg: string) {
@@ -15,7 +15,10 @@ export const SPEAKERS = [
 const BOX_OPEN = /^\[([a-z]+)(?::\s*(.*))?\]$/;
 const IMG = /^IMG:\s*(\S+)\s*\|\s*([\d.]+)\s*$/;
 const SECTION_NUM = /^(\d+\.\d+)\s+(.*)$/;
-const ANSWER = /^\*\*الجواب:\*\*/;
+/** Where a think box's hidden answer starts; chapters 5–6 also give a suggested model answer for practice. */
+const ANSWER = /^\*\*(?:الجواب|نموذج مقترح \(للتدريب\)|إجابة مقترحة \(للتدريب\)):\*\*/;
+/** A numbered question that carries its own id: «c4-6-mcq-1. نص السؤال» (96_exam_4_6.md). */
+const ITEM_ID = /^(c\d+-\d+-[a-z]+-\d+)\.\s+(.*)$/;
 
 function cells(line: string): string[] {
   return line.trim().slice(1, -1).split('|').map((c) => c.trim());
@@ -149,11 +152,11 @@ function parseLines(lines: { n: number; s: string }[], ctx: Ctx, inStory: boolea
 
     // ---- lists ----
     const isUl = (s: string) => s.startsWith('- ');
-    const olm = (s: string) => s.match(/^(\d+)\.\s+(.*)$/);
+    const olm = (s: string) => s.match(/^(\d+)\.\s+(.*)$/) ?? s.match(ITEM_ID);
     if (isUl(line) || olm(line)) {
       const ordered = !isUl(line);
-      const items: { text: Inline[]; sub: Inline[][] }[] = [];
-      const start = ordered ? Number(olm(line)![1]) : 1;
+      const items: ListItem[] = [];
+      const start = ordered ? Number(olm(line)![1].match(/\d+$/)![0]) : 1;
       while (i < lines.length) {
         const l = lines[i].s.trimEnd();
         if (l.startsWith('-- ')) {
@@ -162,7 +165,8 @@ function parseLines(lines: { n: number; s: string }[], ctx: Ctx, inStory: boolea
         } else if (!ordered && isUl(l)) {
           items.push({ text: parseInline(l.slice(2)), sub: [] });
         } else if (ordered && olm(l)) {
-          items.push({ text: parseInline(olm(l)![2]), sub: [] });
+          const m = olm(l)!;
+          items.push({ text: parseInline(m[2]), sub: [], ...(ITEM_ID.test(l) ? { id: m[1] } : {}) });
         } else break;
         i++;
       }

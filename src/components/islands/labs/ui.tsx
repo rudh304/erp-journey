@@ -5,7 +5,7 @@ import { countForm, type CountForms } from '../../../lib/arabic';
 /** Small shared building blocks for the labs. */
 
 /** Accept Western or Arabic-Indic digits and the Arabic decimal separator. */
-function parseNum(s: string): number {
+export function parseNum(s: string): number {
   const western = s
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))

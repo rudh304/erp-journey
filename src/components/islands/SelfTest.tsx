@@ -3,12 +3,12 @@ import { ArrowLeft, ArrowRight, Check, Clock, Eye, Flag, Play, RotateCcw, Timer,
 import { InlineView } from './InlineView';
 import type { SelfItem } from '../../lib/selftest';
 import { update } from '../../lib/progress';
-import { NOUNS, formatCount } from '../../lib/arabic';
+import { CHAPTER_NAME, NOUNS, formatCount } from '../../lib/arabic';
 
 type Mode = 'self' | 'simulation';
 type Phase = 'setup' | 'run' | 'grade' | 'results';
 const icon = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const CH: Record<number, string> = { 1: 'الفصل الأول', 2: 'الفصل الثاني', 3: 'الفصل الثالث' };
+const CH = CHAPTER_NAME;
 const KIND: Record<SelfItem['kind'], string> = { think: 'أسئلة تفكيرية', quick: 'أسئلة سريعة' };
 const COUNTS = [10, 20, 40, 0]; // 0 = all
 
@@ -21,7 +21,8 @@ const Paras = ({ ps }: { ps: SelfItem['q'] }) => <>{ps.map((p, i) => <p key={i}>
 
 export default function SelfTest({ items, base }: { items: SelfItem[]; base: string }) {
   const [mode, setMode] = useState<Mode>('self');
-  const [chapters, setChapters] = useState(new Set([1, 2, 3]));
+  const allChapters = [...new Set(items.map((x) => x.chapter))].sort((a, b) => a - b);
+  const [chapters, setChapters] = useState(new Set(allChapters));
   const [kinds, setKinds] = useState(new Set<SelfItem['kind']>(['think', 'quick']));
   const [count, setCount] = useState(20);
   const [doShuffle, setDoShuffle] = useState(true);
@@ -85,7 +86,7 @@ export default function SelfTest({ items, base }: { items: SelfItem[]; base: str
         <fieldset className="ex-field">
           <legend>الفصول</legend>
           <div className="chips">
-            {[1, 2, 3].map((c) => (
+            {allChapters.map((c) => (
               <button key={c} type="button" className="chip" aria-pressed={chapters.has(c)} onClick={() => setChapters((s) => toggle(s, c))}>
                 {CH[c]} <span className="chip-n">{items.filter((x) => x.chapter === c && kinds.has(x.kind)).length}</span>
               </button>
@@ -129,7 +130,7 @@ export default function SelfTest({ items, base }: { items: SelfItem[]; base: str
     const known = order.filter((x) => marks[x.id]).length;
     const missed = order.filter((x) => !marks[x.id]);
     const pct = order.length ? Math.round((known / order.length) * 100) : 0;
-    const chs = [1, 2, 3].filter((c) => order.some((x) => x.chapter === c));
+    const chs = allChapters.filter((c) => order.some((x) => x.chapter === c));
     return (
       <div className="lab ex-results">
         <section className="lab-panel" aria-labelledby="st-res-t">

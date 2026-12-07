@@ -1,0 +1,13 @@
+---
+/** l5_po_flow.png redrawn: a purchase request through the three layers. Text verbatim (inventory: «سجل مواد قيد التوريد»). */
+import DgNode from './DgNode.astro';
+const steps = [
+  { ar: 'طبقة العرض', en: 'Presentation', notes: ['يدخل الموظف عبر المتصفح أو الجوال', 'يملأ نموذج طلب الشراء', 'الواجهة لا تعالج البيانات'], box: 'term' },
+  { ar: 'المنطق التطبيقي', en: 'Application Server', notes: ['التحقق من الصلاحيات', 'مطابقة الميزانية', 'إرسال للمدير عبر Workflow', 'إنشاء أمر الشراء تلقائيًا عند الموافقة'], box: 'compare' },
+  { ar: 'طبقة البيانات', en: 'Central Database', notes: ['حفظ تفاصيل الطلب', 'المخزون: سجل مواد قيد التوريد', 'المحاسبة: التزام مالي', 'نسخة احتياطية تلقائية'], box: 'example' },
+];
+---
+<div class="dg dg-row dg-row-3">
+  <p class="dg-title">رحلة «طلب الشراء» عبر الطبقات الثلاث</p>
+  <ol>{steps.map((s, i) => <DgNode {...s} n={i + 1} />)}</ol>
+</div>

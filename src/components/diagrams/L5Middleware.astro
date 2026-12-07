@@ -1,0 +1,16 @@
+---
+/** l5_middleware.png redrawn: ERP → Middleware → CRM, then a direct link vs middleware. Text verbatim. */
+import DgNode from './DgNode.astro';
+---
+<div class="dg dg-row dg-row-3">
+  <p class="dg-title">التكامل عبر البرمجيات الوسيطة <bdi dir="ltr">(Middleware)</bdi></p>
+  <ol>
+    <DgNode ar="نظام ERP" en="Inventory" notes={['يرسل: «تم بيع 100 وحدة»']} box="term" />
+    <DgNode ar="Middleware" en="Translator / Broker" notes={['يحوّل الرسالة إلى صيغة قياسية XML أو JSON']} solid />
+    <DgNode ar="نظام CRM" en="Customers" notes={['يفهم الرسالة دون برمجة معقدة']} box="example" />
+  </ol>
+  <ul class="dg-pair">
+    <DgNode ar="بدون وسيط" en="Direct custom link" notes={['معالجة جداول • أكواد خاصة • صعوبة عند التحديث']} box="exam" />
+    <DgNode ar="مع وسيط" en="Middleware" notes={['واجهات عامة • تكاملات أكثر • صيانة أقل • عمليات أعقد']} box="analogy" />
+  </ul>
+</div>

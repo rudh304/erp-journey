@@ -1,0 +1,23 @@
+---
+/** l6_eai_taif.png redrawn: Taif University systems linked through EAI (a hub). Text verbatim. */
+import DgNode from './DgNode.astro';
+const links = [
+  ['SIS ↔ LMS', 'إضافة للمقرر تلقائيًا • نقل الدرجات'],
+  ['SIS ↔ FMS', 'فاتورة تلقائية • تحديث حالة الطالب'],
+  ['HR ↔ LMS', 'تسجيل هيئة التدريس • تحديث الملفات'],
+];
+---
+<div class="dg dg-hub">
+  <p class="dg-title">مثال جامعة الطائف: التكامل عبر <bdi dir="ltr">EAI</bdi></p>
+  <div class="dg-hub-grid">
+    <DgNode tag="div" ar="نظام سجلات الطلاب" en="SIS" box="term" />
+    <DgNode tag="div" ar="EAI" en="Enterprise Application Integration" solid>
+      {links.map(([pair, what]) => <span class="dg-note"><bdi dir="ltr">{pair}</bdi>: {what}</span>)}
+    </DgNode>
+    <div class="dg-hub-side">
+      <DgNode tag="div" ar="إدارة التعلم" en="LMS (Blackboard)" box="example" />
+      <DgNode tag="div" ar="الشؤون المالية" en="FMS" box="link" />
+      <DgNode tag="div" ar="الموارد البشرية" en="HR" box="compare" />
+    </div>
+  </div>
+</div>

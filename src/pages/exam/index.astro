@@ -4,7 +4,9 @@ import Exam from '../../components/islands/exam/Exam';
 import Icon from '../../components/Icon.astro';
 import Callout from '../../components/content/Callout.astro';
 import Inlines from '../../components/content/Inlines.astro';
-import { getExam, getPartTitles, toPublic } from '../../lib/exam';
+import { getExam, getExamTitles, getPartTitles, toPublic } from '../../lib/exam';
+import { SET_LABEL } from '../../lib/exam-types';
+import { NOUNS, formatCount } from '../../lib/arabic';
 import { allSections } from '../../lib/content';
 import { withBase } from '../../lib/url';
 import { isolateLtr, parseInline } from '../../lib/parser/inline';
@@ -13,9 +15,13 @@ const exam = getExam();
 const questions = exam.questions.map(toPublic);
 const sections = Object.fromEntries(allSections().map((s) => [s.num!, isolateLtr(s.titleRaw)]));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const titles = getExamTitles();
+const parts = { 1: getPartTitles(1), 2: getPartTitles(2) };
+const PART_ORDER = ['mcq', 'tf', 'match', 'scenario', 'analysis'] as const;
 
 // how to use the exam, in the site's own terms (the paper version's instructions are not shown)
 const HOW_TO = [
+  'اختر **الفصول**: «الفصول 1–3» أو «الفصول 4–6» أو «الشامل» (الكل معًا).',
   'اختر **التدريب** إن أردت تصحيحًا فوريًا وشرحًا بعد كل سؤال، أو **محاكاة الاختبار** إن أردت مؤقّتًا وتصحيحًا في النهاية.',
   'لا تظهر أي إجابة قبل أن تجيب. بعد الإجابة ترى الصحيح، وسبب صحته، وسبب خطأ الخيارات الأخرى، ورابطًا إلى القسم الذي تراجعه.',
   'في أسئلة السيناريو والتحليل: اكتب إجابتك أولًا، ثم اكشف نموذج الإجابة، وأشّر على النقاط التي ذكرتها لتقيّم نفسك.',
@@ -34,10 +40,29 @@ const HOW_TO = [
       <ul>{HOW_TO.map((t) => <li><Inlines nodes={parseInline(t)} /></li>)}</ul>
     </Callout>
   </div>
-  <Exam client:load questions={questions} sections={sections} base={base} partTitles={getPartTitles()} />
+  <section class="exam-toc" aria-labelledby="exam-toc-t">
+    <h2 id="exam-toc-t">محتويات الاختبار</h2>
+    <div class="exam-toc-cols">
+      {([1, 2] as const).map((set) => (
+        <div>
+          <h3>{titles[set]} <span class="chip-n">{SET_LABEL[set]}</span></h3>
+          <ul>
+            {PART_ORDER.map((part) => <li>{parts[set][part]} — {formatCount(exam.questions.filter((q) => q.set === set && q.part === part).length, NOUNS.question)}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+  <Exam client:load questions={questions} sections={sections} base={base} partTitles={parts} />
 </Tool>
 <style>
   .exam-modes { display: flex; gap: 8px; flex-wrap: wrap; margin-block-start: 12px; }
   .is-current { background: var(--surface-2); border-color: var(--navy); color: var(--navy); cursor: default; }
   .exam-howto { max-inline-size: var(--measure); margin-block-end: 8px; }
+  .exam-toc { margin-block: 8px 18px; }
+  .exam-toc h2 { font-size: var(--fs-h4); margin: 0 0 6px; }
+  .exam-toc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+  .exam-toc h3 { font-size: .95em; margin: 6px 0 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .exam-toc ul { margin: 0; padding-inline-start: 1.1em; font-size: .86em; color: var(--muted); }
+  @media (max-width: 720px) { .exam-toc-cols { grid-template-columns: 1fr; } }
 </style>

@@ -5,9 +5,12 @@ import type { Comparison } from '../../lib/glossary';
 
 interface Props { items: Comparison[] }
 type Hide = 'none' | 'first' | 'second' | 'random';
+const SETS = [{ v: 0, label: 'كل المقارنات' }, { v: 1, label: 'الفصول 1–3' }, { v: 2, label: 'الفصول 4–6' }];
 const icon = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
-export default function Comparisons({ items }: Props) {
+export default function Comparisons({ items: all }: Props) {
+  const [set, setSet] = useState(0);
+  const items = set ? all.filter((c) => c.set === set) : all;
   const [hide, setHide] = useState<Hide>('none');
   const [seed, setSeed] = useState(1);
   const [shown, setShown] = useState<Set<string>>(new Set());
@@ -24,6 +27,13 @@ export default function Comparisons({ items }: Props) {
 
   return (
     <div className="cmp">
+      <div className="chips" role="group" aria-label="الفصول">
+        {SETS.map((x) => (
+          <button key={x.v} type="button" className="chip" aria-pressed={set === x.v} onClick={() => { setSet(x.v); setShown(new Set()); }}>
+            {x.label} <span className="chip-n">{x.v ? all.filter((c) => c.set === x.v).length : all.length}</span>
+          </button>
+        ))}
+      </div>
       <div className="chips" role="group" aria-label="وضع اختبر نفسك">
         <button type="button" className="chip" aria-pressed={hide === 'none'} onClick={() => setMode('none')}><Eye {...icon} size={16} />عرض كامل</button>
         <button type="button" className="chip" aria-pressed={hide === 'first'} onClick={() => setMode('first')}><EyeOff {...icon} size={16} />أخفِ العمود الأول</button>

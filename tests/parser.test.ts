@@ -74,6 +74,21 @@ describe('blocks', () => {
     expect(storyLine('يقول طارق (الإنتاج): «لا يكفيني».')?.speaker).toBe('طارق');
   });
 
+  it('reads question lines that carry their own id, with their options', () => {
+    const d = parseDoc('96_x.md', ['## القسم', 'c4-6-mcq-2. سؤال؟', '-- أ) خيار', '-- ب) خيار', '', 'c4-6-tf-1. عبارة.', 'c4-6-tf-2. عبارة أخرى.'].join('\n'));
+    const [q, tf] = d.sections[0].blocks as any[];
+    expect(q).toMatchObject({ k: 'ol', start: 2, items: [{ id: 'c4-6-mcq-2' }] });
+    expect(q.items[0].sub).toHaveLength(2);
+    expect(tf.items.map((i: any) => i.id)).toEqual(['c4-6-tf-1', 'c4-6-tf-2']);
+  });
+
+  it('parses a table inside a box (the compare table of 5.19)', () => {
+    const d = parseDoc('51_x.md', ['## 5.19 قسم', '[compare: جدول]', '|w=1,2|', '|أ|ب|', '|1|2|', '[/]'].join('\n'));
+    const box = d.sections[0].blocks[0] as any;
+    expect(box.body[0]).toMatchObject({ k: 'table', weights: [1, 2] });
+    expect(box.body[0].rows).toHaveLength(1);
+  });
+
   it('rejects unclosed boxes', () => {
     expect(() => parseDoc('x.md', '[exam]\nنص')).toThrow(/not closed/);
   });
@@ -88,14 +103,14 @@ describe('real content', () => {
     return n;
   };
 
-  it('parses all 17 files', () => expect(docs).toHaveLength(17));
+  it('parses all 28 files', () => expect(docs).toHaveLength(28));
 
   it('finds every box', () => {
-    expect([count('think'), count('term'), count('exam'), count('story')]).toEqual([55, 53, 50, 19]);
+    expect([count('think'), count('term'), count('exam'), count('story')]).toEqual([80, 64, 59, 45]);
   });
 
   it('has contiguous section numbers per chapter', () => {
-    for (const [ch, last] of [[1, 34], [2, 25], [3, 44]]) {
+    for (const [ch, last] of [[1, 34], [2, 25], [3, 44], [4, 32], [5, 31], [6, 13]]) {
       const nums = docs.filter((d) => d.file.startsWith(String(ch))).flatMap((d) => d.sections.map((s) => s.num));
       expect(nums).toEqual(Array.from({ length: last }, (_, i) => `${ch}.${i + 1}`));
     }

@@ -5,8 +5,9 @@ async function open(page: Page, url: string) {
   await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 }
 
-async function startPractice(page: Page, parts: string[]) {
+async function startPractice(page: Page, parts: string[], set = 'الفصول 1–3') {
   await open(page, '/exam/');
+  await page.getByRole('radio', { name: new RegExp(set) }).click();
   // keep only the requested parts, in content order, without shuffling
   for (const label of ['الاختيار من متعدد', 'صح أو خطأ', 'التوصيل', 'أسئلة السيناريو', 'أسئلة الفهم والتحليل']) {
     if (!parts.includes(label)) await page.getByRole('button', { name: new RegExp(label) }).click();
@@ -69,6 +70,7 @@ test('scenario: model answer needs a written answer first; rubric ticks score', 
 test('simulation: timer, no feedback until the end, results by part and chapter with review topics', async ({ page }) => {
   await open(page, '/exam/');
   await page.getByRole('radio', { name: /محاكاة اختبار/ }).click();
+  await page.getByRole('radio', { name: /الفصول 1–3/ }).click();
   for (const label of ['التوصيل', 'أسئلة السيناريو', 'أسئلة الفهم والتحليل']) await page.getByRole('button', { name: new RegExp(label) }).click();
   await page.getByRole('button', { name: /^ابدأ/ }).click();
   await expect(page.getByRole('timer')).toBeVisible();
@@ -82,6 +84,32 @@ test('simulation: timer, no feedback until the end, results by part and chapter 
   // saved to progress
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('erp-course-progress-v1') ?? '{}'));
   expect(saved.exams?.length).toBe(1);
+});
+
+test('chapters 4–6: the filter picks 96_exam_4_6 questions; the key arrives only after answering', async ({ page }) => {
+  const keyRequests: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/keys/')) keyRequests.push(r.url()); });
+  await open(page, '/exam/');
+  expect(await page.content()).not.toContain('بل تختار نظامًا» ستعتمد عليه، وتختار جهة');
+  await expect(page.getByRole('radio', { name: /الفصول 4–6/ })).toContainText('45');
+  await expect(page.getByRole('radio', { name: /الشامل/ })).toContainText('106');
+  await startPractice(page, ['الاختيار من متعدد'], 'الفصول 4–6');
+  await expect(page.locator('.ex-q')).toContainText('تتبنى مؤسسة نظام ERP');
+  expect(keyRequests).toHaveLength(0);
+  await page.getByRole('radio', { name: /اختيار نظام تعتمد عليه/ }).click();
+  const fb = page.locator('.ex-fb');
+  await expect(fb).toContainText('إجابة صحيحة');
+  await expect(fb.getByRole('link', { name: /راجع القسم 4.1/ })).toHaveAttribute('href', /\/chapter\/4\/#s-4-1$/);
+  expect(keyRequests).toHaveLength(1);
+});
+
+test('chapters 4–6 scenario: weighted marks (1.5 and 0.5) in the self-score', async ({ page }) => {
+  await startPractice(page, ['أسئلة السيناريو'], 'الفصول 4–6');
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /التالي/ }).click();
+  await page.locator('textarea').fill('Middleware بين المتجر وERP، وWAN لمركز التوزيع، وإكسترانت لشركة الشحن.');
+  await page.getByRole('button', { name: /اكشف نموذج الإجابة/ }).click();
+  await page.locator('.ex-rubric input').first().check();
+  await expect(page.getByText('درجتك الذاتية: 1.5 من 5')).toBeVisible();
 });
 
 test('flashcards work with the keyboard only', async ({ page }) => {

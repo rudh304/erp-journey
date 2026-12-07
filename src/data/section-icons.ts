@@ -27,4 +27,24 @@ export const SECTION_ICONS: Record<string, string> = {
   '3.31': 'Users', '3.32': 'Triangle', '3.33': 'Gauge', '3.34': 'Handshake', '3.35': 'Sprout',
   '3.36': 'Merge', '3.37': 'Megaphone', '3.38': 'HardDriveDownload', '3.39': 'Banknote', '3.40': 'Hourglass',
   '3.41': 'UserCog', '3.42': 'EyeOff', '3.43': 'Swords', '3.44': 'FlagTriangleRight',
+  /* chapter 4 */
+  '4.1': 'Library', '4.2': 'UserCheck', '4.3': 'ListOrdered', '4.4': 'ScrollText', '4.5': 'Gavel',
+  '4.6': 'Handshake', '4.7': 'BadgeCheck', '4.8': 'TriangleAlert', '4.9': 'ShoppingCart', '4.10': 'Briefcase',
+  '4.11': 'Award', '4.12': 'SlidersHorizontal', '4.13': 'Building2', '4.14': 'ChartColumn', '4.15': 'ChartPie',
+  '4.16': 'Layers', '4.17': 'Ruler', '4.18': 'Database', '4.19': 'Factory', '4.20': 'AppWindow',
+  '4.21': 'CodeXml', '4.22': 'Scale', '4.23': 'History', '4.24': 'Telescope', '4.25': 'Globe',
+  '4.26': 'Earth', '4.27': 'ShieldAlert', '4.28': 'Landmark', '4.29': 'KeyRound', '4.30': 'Link',
+  '4.31': 'Blocks', '4.32': 'FlagTriangleRight',
+  /* chapter 5 */
+  '5.1': 'Library', '5.2': 'LayoutGrid', '5.3': 'DraftingCompass', '5.4': 'Split', '5.5': 'Workflow',
+  '5.6': 'Server', '5.7': 'Combine', '5.8': 'ShoppingCart', '5.9': 'Layers', '5.10': 'Cloud',
+  '5.11': 'FilePen', '5.12': 'Package', '5.13': 'CalendarDays', '5.14': 'GraduationCap', '5.15': 'CircleHelp',
+  '5.16': 'Lightbulb', '5.17': 'Blocks', '5.18': 'Network', '5.19': 'Layers3', '5.20': 'Target',
+  '5.21': 'Database', '5.22': 'DatabaseZap', '5.23': 'ServerCog', '5.24': 'Plug', '5.25': 'Shuffle',
+  '5.26': 'AppWindow', '5.27': 'Monitor', '5.28': 'Router', '5.29': 'Handshake', '5.30': 'ChartColumn',
+  '5.31': 'FlagTriangleRight',
+  /* chapter 6 */
+  '6.1': 'Library', '6.2': 'Waypoints', '6.3': 'Link2', '6.4': 'Target', '6.5': 'Scale',
+  '6.6': 'Gauge', '6.7': 'ArrowLeftRight', '6.8': 'RefreshCw', '6.9': 'GitMerge', '6.10': 'School',
+  '6.11': 'Store', '6.12': 'Timer', '6.13': 'FlagTriangleRight',
 };

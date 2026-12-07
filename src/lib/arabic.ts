@@ -33,6 +33,8 @@ export const NOUNS = {
   term:     { one: 'مصطلح واحد', two: 'مصطلحان', few: 'مصطلحات', many: 'مصطلحًا', base: 'مصطلح' },
   pair:     { one: 'زوج واحد', two: 'زوجان', few: 'أزواج', many: 'زوجًا', base: 'زوج' },
   point:    { one: 'نقطة واحدة', two: 'نقطتان', few: 'نقاط', many: 'نقطة', base: 'نقطة' },
+  order:    { one: 'طلب واحد', two: 'طلبان', few: 'طلبات', many: 'طلبًا', base: 'طلب' },
+  shipment: { one: 'شحنة واحدة', two: 'شحنتان', few: 'شحنات', many: 'شحنة', base: 'شحنة' },
 } satisfies Record<string, CountForms>;
 
 /**
@@ -55,3 +57,8 @@ export function formatCount(n: number, forms: CountForms, fmt: (n: number) => st
   const { noun, withNumber } = countForm(n, forms);
   return withNumber ? `${fmt(n)} ${noun}` : noun;
 }
+
+/** «الفصل الأول» … «الفصل السادس», by chapter number. */
+export const CHAPTER_NAME: Record<number, string> = {
+  1: 'الفصل الأول', 2: 'الفصل الثاني', 3: 'الفصل الثالث', 4: 'الفصل الرابع', 5: 'الفصل الخامس', 6: 'الفصل السادس',
+};

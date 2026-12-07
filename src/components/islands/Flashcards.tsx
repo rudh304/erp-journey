@@ -36,7 +36,7 @@ export default function Flashcards({ entries }: Props) {
     const byId = new Map(entries.map((e) => [e.id, e]));
     return order
       .map((id) => byId.get(id)!)
-      .filter((e) => (chapter ? e.chapter === chapter : true))
+      .filter((e) => (chapter ? e.chapters.includes(chapter) : true))
       .filter((e) => (mode === 'all' ? true : mode === 'review' ? status[e.en] === 'review' : !status[e.en]));
     // the deck is fixed while answering; re-filter only when the filters change
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,7 +82,7 @@ export default function Flashcards({ entries }: Props) {
           ))}
         </div>
         <div className="chips" role="group" aria-label="الفصل">
-          {[0, 1, 2, 3].map((c) => (
+          {[0, 1, 2, 3, 4, 5, 6].map((c) => (
             <button key={c} type="button" className="chip" aria-pressed={chapter === c} onClick={() => setFilter(() => setChapter(c))}>
               {c ? `الفصل ${c}` : 'كل الفصول'}
             </button>

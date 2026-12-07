@@ -5,8 +5,14 @@ import type { Block, Doc, Inline, Section } from './parser/types';
 
 export const CONTENT_DIR = path.resolve(process.cwd(), 'site-kit/content');
 
+/** The chapters, in reading order: 1–3 (lectures 1–3) and 4–6 (phase two: «حقائب رِفد»). */
+export const CHAPTER_NUMS = [1, 2, 3, 4, 5, 6] as const;
+export type ChapterNum = (typeof CHAPTER_NUMS)[number];
+/** Which half of the course a chapter belongs to (the exam and review filters use the same split). */
+export const phaseOf = (n: number): 1 | 2 => (n <= 3 ? 1 : 2);
+
 export interface Chapter {
-  n: 1 | 2 | 3;
+  n: ChapterNum;
   slug: string;
   title: Inline[];
   titleRaw: string;
@@ -28,7 +34,7 @@ export function loadDocs(): Doc[] {
 function load() {
   if (cache) return cache;
   const docs = loadDocs();
-  const chapters: Chapter[] = ([1, 2, 3] as const).map((n) => {
+  const chapters: Chapter[] = CHAPTER_NUMS.map((n) => {
     const parts = docs.filter((d) => d.file.startsWith(String(n)));
     const first = parts[0];
     if (!first?.title) throw new Error(`chapter ${n}: first file has no # title`);

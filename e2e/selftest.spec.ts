@@ -43,8 +43,9 @@ test('simulation mode: timer, written answers, model answers only at grading', a
 
 test('review page: thread of ideas first, with links into the chapters', async ({ page }) => {
   await open(page, '/review/');
-  const steps = page.locator('ol.thread > li');
+  const steps = page.locator('.rv-part:not(.rv-phase2) ol.thread > li');
   await expect(steps).toHaveCount(7);
+  await expect(page.locator('.rv-phase2 ol.thread > li')).toHaveCount(3); // chapters 4–6: choose, build, extend
   await expect(steps.first().locator('.thread-refs a').first()).toHaveAttribute('href', /\/chapter\/1\/#s-1-/);
   await expect(page.getByRole('link', { name: /ب\. جدول المصطلحات/ })).toHaveAttribute('href', /\/glossary\/$/);
 });

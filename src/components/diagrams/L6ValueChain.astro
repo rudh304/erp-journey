@@ -1,0 +1,18 @@
+---
+/** l6_value_chain.png redrawn: Porter's value chain, support activities above the primary ones. Text verbatim. */
+import DgNode from './DgNode.astro';
+const support = [['البنية التحتية للشركة', 'Firm Infrastructure'], ['إدارة الموارد البشرية', 'HRM'], ['تطوير التكنولوجيا', 'Technology Development'], ['المشتريات', 'Procurement']];
+const primary = [['اللوجستيات الداخلية', 'Inbound Logistics'], ['العمليات', 'Operations'], ['اللوجستيات الخارجية', 'Outbound Logistics'], ['التسويق والمبيعات', 'Marketing & Sales'], ['الخدمات', 'Service']];
+---
+<div class="dg dg-bands">
+  <p class="dg-title">سلسلة القيمة — مايكل بورتر</p>
+  <section class="dg-band" style="--bd:var(--compare-bd);--bg:var(--compare-bg)">
+    <p class="dg-band-t"><strong>الأنشطة الداعمة</strong> <span class="dg-en" dir="ltr" lang="en">Support Activities</span></p>
+    <ul>{support.map(([ar, en]) => <DgNode ar={ar} en={en} box="compare" />)}</ul>
+  </section>
+  <section class="dg-band dg-row" style="--bd:var(--term-bd);--bg:var(--term-bg)">
+    <p class="dg-band-t"><strong>الأنشطة الأساسية</strong> <span class="dg-en" dir="ltr" lang="en">Primary Activities</span></p>
+    <ol>{primary.map(([ar, en]) => <DgNode ar={ar} en={en} box="term" />)}</ol>
+  </section>
+  <p class="dg-foot"><bdi dir="ltr">SCM</bdi> نتاج فرعي لمفهوم سلسلة القيمة</p>
+</div>

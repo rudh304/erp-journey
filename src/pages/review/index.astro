@@ -15,7 +15,7 @@ import { getDeck, getGlossary, getComparisons } from '../../lib/glossary';
 import { getSelfTest } from '../../lib/selftest';
 import { inlineText } from '../../lib/parser/inline';
 import type { Block } from '../../lib/parser/types';
-import { THREAD_REFS } from '../../data/review';
+import { THREAD_REFS, THREAD_REFS_4_6 } from '../../data/review';
 import { NOUNS, formatCount } from '../../lib/arabic';
 import { withBase } from '../../lib/url';
 
@@ -38,6 +38,24 @@ const folds: { head: Extract<Block, { k: 'h' }>; blocks: Block[] }[] = [];
 for (const b of secD.blocks) {
   if (b.k === 'h') folds.push({ head: b, blocks: [] });
   else folds.at(-1)?.blocks.push(b);
+}
+
+// chapters 4–6 (92_review_4_6.md): the same parts, shown after the chapters 1–3 review
+const doc2 = getDoc('92_review_4_6.md');
+const part2 = (prefix: string) => {
+  const s = doc2.sections.find((x) => x.titleRaw.startsWith(prefix));
+  if (!s) throw new Error(`92_review_4_6.md: section "${prefix}" not found`);
+  return s;
+};
+const [sec2A, sec2B, sec2C, sec2D] = ['أ.', 'ب.', 'ج.', 'د.'].map(part2);
+const thread2Head = sec2A.blocks.find((b): b is Extract<Block, { k: 'h' }> => b.k === 'h');
+const thread2 = sec2A.blocks.find((b): b is Extract<Block, { k: 'ol' }> => b.k === 'ol');
+const map2 = sec2A.blocks.filter((b) => b.k === 'img');
+if (!thread2Head || !thread2 || thread2.items.length !== THREAD_REFS_4_6.length) throw new Error('92_review_4_6.md §أ: thread list changed; update src/data/review.ts');
+const folds2: { head: Extract<Block, { k: 'h' }>; blocks: Block[] }[] = [];
+for (const b of sec2D.blocks) {
+  if (b.k === 'h') folds2.push({ head: b, blocks: [] });
+  else folds2.at(-1)?.blocks.push(b);
 }
 
 const secs = new Map(allSections().filter((s) => s.num).map((s) => [s.num!, s]));
@@ -104,8 +122,39 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       ))}
     </section>
 
+    <section class="rv-part rv-phase2" id={sec2A.id} aria-labelledby="rv-p2-t">
+      <p class="rv-step"><span>4</span>المرحلة الثانية: الفصول 4–6</p>
+      {doc2.title && <h2 id="rv-p2-t"><Inlines nodes={doc2.title} /></h2>}
+      <h3><Inlines nodes={sec2A.title} /></h3>
+      <div class="prose"><Blocks blocks={map2} /></div>
+      <h3><Inlines nodes={thread2Head.text} /></h3>
+      <ol class="thread">
+        {thread2.items.map((it, i) => (
+          <li>
+            <span class="thread-n" aria-hidden="true">{i + 4}</span>
+            <div>
+              <p><Inlines nodes={it.text} /></p>
+              <p class="thread-refs">
+                <span>راجع:</span>
+                {THREAD_REFS_4_6[i].map((n) => <a href={href(n)} title={titles[n]}><bdi dir="ltr">{n}</bdi></a>)}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="rv-head" id={sec2D.id}>
+        <h3><Inlines nodes={sec2D.title} /></h3>
+      </div>
+      {folds2.map((f, i) => (
+        <details class="fold" open={i === 0}>
+          <summary><h3><Inlines nodes={f.head.text} /></h3><Icon name="ChevronDown" size={22} /></summary>
+          <div class="prose"><Blocks blocks={f.blocks} /></div>
+        </details>
+      ))}
+    </section>
+
     <section class="rv-part" aria-labelledby="rv-more-t">
-      <p class="rv-step"><span>4</span>للتثبيت</p>
+      <p class="rv-step"><span>5</span>للتثبيت</p>
       <h2 id="rv-more-t" class="visually-hidden">المصطلحات والمقارنات</h2>
       <ul class="rv-links">
         <li>
@@ -119,6 +168,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <a href={withBase('/compare/')}>
             <Icon name="Scale" size={22} />
             <span><strong><Inlines nodes={secC.title} /></strong><small>{formatCount(getComparisons().length, NOUNS.pair)} جنبًا إلى جنب ({tableHead(secC).join('، ')})، مع وضع «اختبر نفسك»</small></span>
+            <Icon name="ChevronLeft" size={18} />
+          </a>
+        </li>
+        <li>
+          <a href={withBase('/glossary/')}>
+            <Icon name="Languages" size={22} />
+            <span><strong><Inlines nodes={sec2B.title} /></strong><small>مدمجة في القاموس نفسه، والمصطلح المكرر بتعريف واحد ({tableHead(sec2B).join('، ')})</small></span>
+            <Icon name="ChevronLeft" size={18} />
+          </a>
+        </li>
+        <li>
+          <a href={withBase('/compare/')}>
+            <Icon name="Scale" size={22} />
+            <span><strong><Inlines nodes={sec2C.title} /></strong><small>في صفحة المقارنات، مع تصفية «الفصول 4–6» ({tableHead(sec2C).join('، ')})</small></span>
             <Icon name="ChevronLeft" size={18} />
           </a>
         </li>
@@ -138,6 +201,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .rv-step { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .82em; font-weight: 700; color: var(--accent-ink); }
   .rv-step span { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 50%; background: var(--gold); color: var(--on-gold); font-family: var(--font-mono); font-size: .9em; }
   .rv-part > h2, .rv-head h2 { margin-block: 4px 12px; font-size: var(--fs-h3); }
+  .rv-phase2 > h3, .rv-phase2 .rv-head h3 { font-size: 1.05em; margin-block: 18px 10px; }
   .rv-part > h3 { font-size: 1em; color: var(--muted); margin-block: 0 10px; }
   .rv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 

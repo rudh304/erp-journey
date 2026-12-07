@@ -1,0 +1,27 @@
+---
+/** l4_steps.png redrawn: the ten steps of buying an ERP system, two rows of five (reading order). Text verbatim. */
+const steps = [
+  { ar: 'البحث عن الموردين وجمع المعلومات', en: 'Research & Information', box: 'term' },
+  { ar: 'تقييم العروض التوضيحية عالية المستوى', en: 'High-Level Demonstration', box: 'term' },
+  { ar: 'تقييم الاحتياجات والمتطلبات', en: 'Needs (Current systems / BPR)', box: 'link' },
+  { ar: 'إعداد طلب العطاء أو المقترح', en: 'RFB / RFP', box: 'link' },
+  { ar: 'إرسال الطلب إلى الموردين المختارين', en: 'Send to shortlist', box: 'link' },
+  { ar: 'تحليل العروض واختيار الأنسب', en: 'Bid · Functional · Technical · References', box: 'example' },
+  { ar: 'حساب التكلفة الإجمالية للملكية', en: 'TCO (same period)', box: 'example' },
+  { ar: 'تقييم التوسع والمكونات الإضافية', en: 'Scalability & Add-ons', box: 'example' },
+  { ar: 'التفاوض مع المورد', en: 'License · Pricing · Support · Scope', box: 'analogy' },
+  { ar: 'شراء النظام', en: 'Purchase (no verbal promises)', box: 'summary' },
+];
+---
+<div class="dg dg-steps">
+  <p class="dg-title">الخطوات العشر لعملية شراء نظام <bdi dir="ltr">ERP</bdi></p>
+  <p class="dg-sub">من البحث حتى الشراء: كل خطوة تبني على السابقة</p>
+  <ol>
+    {steps.map((s, i) => (
+      <li class="dg-node" style={`--bd:var(--${s.box}-bd);--bg:var(--${s.box}-bg)`}>
+        <strong><span class="dg-step-n">{i + 1}.</span> {s.ar}</strong>
+        <span class="dg-en" dir="ltr" lang="en">{s.en}</span>
+      </li>
+    ))}
+  </ol>
+</div>

@@ -66,6 +66,49 @@ const { slug } = Astro.props;
       <circle class="pv-node" cx="16" cy="88" r="6" />
     </g>
   )}
+  {['selection', 'change', 'eai'].includes(slug) && (
+    <g>
+      {/* ordered steps with one out of place */}
+      {[0, 1, 2, 3, 4].map((i) => <rect class:list={['pv-node', { 'pv-lit': i < 2, 'pv-bad': i === 3 }]} x={128 - i * 28} y={36} width="22" height="22" rx="5" />)}
+      <path class="pv-step" d="M128 70 H24" />
+      <text class="pv-text" x="80" y="92" text-anchor="middle" direction="ltr" unicode-bidi="isolate">{slug === 'selection' ? 'TCO · 1–10' : slug === 'eai' ? 'IMS → PMS' : '1 → 4'}</text>
+    </g>
+  )}
+  {['outsourcing', 'tiers', 'build-arch', 'integration'].includes(slug) && (
+    <g>
+      {/* items sorted into bins */}
+      {[0, 1, 2].map((c) => <rect class="pv-node" x={14 + c * 48} y="40" width="40" height="46" rx="6" />)}
+      <rect class="pv-node pv-lit" x="20" y="48" width="28" height="9" rx="3" />
+      <rect class="pv-node pv-lit" x="68" y="48" width="28" height="9" rx="3" />
+      <rect class="pv-node pv-bad" x="68" y="62" width="28" height="9" rx="3" />
+      <rect class="pv-node pv-strong" x="116" y="48" width="28" height="9" rx="3" />
+      <rect class="pv-node" x="58" y="10" width="44" height="14" rx="4" />
+    </g>
+  )}
+  {slug === 'choose-arch' && (
+    <g>
+      {/* one, two, three and N tiers */}
+      {[1, 2, 3, 4].map((n, c) => Array.from({ length: n }, (_, k) => <rect class:list={['pv-node', { 'pv-strong': k === 0 }]} x={18 + c * 34} y={82 - (k + 1) * 16} width="26" height="12" rx="3" />))}
+    </g>
+  )}
+  {slug === 'season' && (
+    <g>
+      {/* cost vs service */}
+      <path class="pv-track" d="M20 40 H140 M20 70 H140" />
+      <path class="pv-ok-arc" d="M20 40 H100" />
+      <path class="pv-bad-arc" d="M20 70 H80" />
+      <circle class="pv-dot" cx="100" cy="40" r="6" />
+      <circle class="pv-dot" cx="80" cy="70" r="6" />
+    </g>
+  )}
+  {slug === 'metrics' && (
+    <g>
+      <text class="pv-text" x="80" y="40" text-anchor="middle" direction="ltr" unicode-bidi="isolate" style="font-size:20px">95%</text>
+      <text class="pv-text" x="40" y="74" text-anchor="middle" direction="ltr" unicode-bidi="isolate">20 d</text>
+      <text class="pv-text" x="120" y="74" text-anchor="middle" direction="ltr" unicode-bidi="isolate">90%</text>
+      <path class="pv-line" d="M24 84 H136" />
+    </g>
+  )}
 </svg>
 <style>
   .lab-preview { inline-size: 100%; block-size: auto; max-inline-size: 168px; display: block; overflow: visible; }

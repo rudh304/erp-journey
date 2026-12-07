@@ -7,31 +7,31 @@ import MissionBrief from '../../components/story/MissionBrief.astro';
 import MissionReport from '../../components/story/MissionReport.astro';
 import Inserts from '../../components/story/Inserts.astro';
 import Timeline from '../../components/story/Timeline.astro';
-import { getChapters } from '../../lib/content';
+import { CHAPTER_NUMS, getChapters, type ChapterNum } from '../../lib/content';
 import { missionFor } from '../../data/missions';
 import { minutesFor } from '../../lib/stats';
 import { withBase } from '../../lib/url';
+import { CHAPTER_NAME } from '../../lib/arabic';
 import { isolateLtr } from '../../lib/parser/inline';
 
 export function getStaticPaths() {
-  return [1, 2, 3].map((n) => ({ params: { n: String(n) } }));
+  return CHAPTER_NUMS.map((n) => ({ params: { n: String(n) } }));
 }
 
 const chapters = getChapters();
-const n = Number(Astro.params.n) as 1 | 2 | 3;
+const n = Number(Astro.params.n) as ChapterNum;
 const ch = chapters[n - 1];
 const mission = missionFor(n);
 const minutes = minutesFor([...ch.lead, ...ch.sections.flatMap((s) => s.blocks)]);
 const flat = chapters.flatMap((c) => c.sections.map((s) => ({ c: c.n, s })));
 const href = (c: number, id: string) => (c === n ? `#${id}` : withBase(`/chapter/${c}/#${id}`));
-const icons = { 1: 'Network', 2: 'TrendingUp', 3: 'RefreshCcw' };
-const kickers = { 1: 'الفصل الأول', 2: 'الفصل الثاني', 3: 'الفصل الثالث' };
-const nextChapter = n < 3
+const icons = Object.fromEntries(chapters.map((c) => [c.n, missionFor(c.n).icon]));
+const nextChapter = n < CHAPTER_NUMS.length
   ? { href: withBase(`/chapter/${n + 1}/`), label: `ابدأ ${missionFor(n + 1).code}` }
   : { href: withBase('/review/'), label: 'إلى المراجعة النهائية' };
 ---
 <Base title={ch.titleRaw} active="chapter" kufi>
-  <ChapterShell chapter={ch} icon={icons[n]} kicker={`${mission.code}: ${mission.name} · ${kickers[n]}`}>
+  <ChapterShell chapter={ch} chapters={chapters} icon={icons[n]} kicker={`${mission.code}: ${mission.name} · ${CHAPTER_NAME[n]}`}>
     <Timeline slot="hero" compact chapter={n} />
     <MissionBrief mission={mission} sections={ch.sections} minutes={minutes} />
     <div class="prose"><Blocks blocks={ch.lead} /></div>

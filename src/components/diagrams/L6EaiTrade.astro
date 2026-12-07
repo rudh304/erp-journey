@@ -1,0 +1,15 @@
+---
+/** l6_eai_trade.png redrawn: the trading company's purchase cycle across IMS, PMS, IRS, SMS and FMS via EAI. Text verbatim. */
+import DgNode from './DgNode.astro';
+const steps = [
+  { ar: 'اكتشاف الحاجة', en: 'IMS → PMS', notes: ['الرصيد تحت حد إعادة الطلب: رمز الصنف والكمية المقترحة'], box: 'link' },
+  { ar: 'أمر الشراء', en: 'IRS + SMS → PMS', notes: ['وصف الصنف ووحدة الشراء + الموردون المعتمدون', '← أمر الشراء إلى المخزون والمالية'], box: 'term' },
+  { ar: 'الاستلام', en: 'IMS → PMS + FMS', notes: ['الكمية المستلمة والمقبولة وتحديث الرصيد'], box: 'analogy' },
+  { ar: 'الفاتورة', en: 'FMS', notes: ['مطابقة الفاتورة مع أمر الشراء ومحضر الاستلام ثم الجدولة'], box: 'example' },
+];
+---
+<div class="dg dg-row dg-row-4">
+  <p class="dg-title">تكليف المؤسسة التجارية: دورة الشراء عبر <bdi dir="ltr">EAI</bdi></p>
+  <ol>{steps.map((s, i) => <DgNode {...s} n={i + 1} />)}</ol>
+  <p class="dg-foot"><bdi dir="ltr">SCM</bdi>: قرارات إعادة التوريد واختيار المورد • <bdi dir="ltr">ERP</bdi>: تسجيل المعاملات • <bdi dir="ltr">EAI</bdi>: الربط برمز الصنف ورقم أمر الشراء</p>
+</div>

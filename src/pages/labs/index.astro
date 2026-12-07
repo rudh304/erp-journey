@@ -6,27 +6,43 @@ import { LABS } from '../../data/labs';
 import { withBase } from '../../lib/url';
 import Inlines from '../../components/content/Inlines.astro';
 import { splitLtr } from '../../lib/parser/inline';
+import { PHASES } from '../../data/timeline';
 ---
 <Tool title="المختبرات التفاعلية" icon="Calculator" kicker="المختبرات" active="labs"
-  lead="جرّب المفاهيم بيدك، بترتيب المقرر. عند القيم الافتراضية تُطابق نتائج المختبرات أرقام المحتوى حرفيًا، وعند تغييرها ترى سيناريو «ماذا لو» من عندك.">
+  lead="جرّب المفاهيم بيدك، بترتيب المقرر. عند القيم الافتراضية تُطابق نتائج المختبرات أرقام المحتوى حرفيًا. مختبرات المرحلة الثانية تحديات: تجيب أولًا، ثم يتحقق النظام من كل خطوة ويشرح خطأك ويحيلك إلى القسم.">
+  {PHASES.map((ph) => (<>
+  <h2 class="bench-phase">{ph.title}{ph.n === 2 && <span class="bench-phase-note">تحديات: توقّع ← نفّذ ← تحقّق ← افهم الخطأ</span>}</h2>
   <ol class="bench">
-    {LABS.map((l) => (
+    {LABS.filter((l) => l.phase === ph.n).map((l) => (
       <li>
         <a href={withBase(`/labs/${l.slug}/`)}>
           <span class="bench-num"><span class="bench-sec" dir="ltr">{l.section}</span><span class="bench-sec-l">القسم</span></span>
           <span class="bench-text">
             <strong><Icon name={l.icon} size={20} /><Inlines nodes={splitLtr(l.title)} /></strong>
             <span class="bench-desc"><Inlines nodes={splitLtr(l.desc)} /></span>
-            <span class="bench-go">افتح المختبر<Icon name="ArrowLeft" size={16} /></span>
+            <span class="bench-go">افتح المختبر<Icon name="ArrowLeft" size={16} />{l.minutes && <span class="bench-meta" data-best={l.slug}>نحو {l.minutes} دقيقة · {l.level}</span>}</span>
           </span>
           <span class="bench-pv"><LabPreview slug={l.slug} /></span>
         </a>
       </li>
     ))}
   </ol>
+  </>))}
 </Tool>
+<script>
+  // best score and attempts of each challenge lab, from this browser's progress
+  import { load } from '../../lib/progress';
+  const labs = load().labs ?? {};
+  document.querySelectorAll<HTMLElement>('[data-best]').forEach((el) => {
+    const r = labs[el.dataset.best!];
+    if (r) el.textContent += ` · أفضل نتيجة ${r.best} / ${r.max} · المحاولات: ${r.attempts}`;
+  });
+</script>
 <style>
   /* one wide row per lab, in course order, joined by a dotted line through the section numbers */
+  .bench-phase { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: var(--fs-h4); margin: 28px 0 8px; }
+  .bench-phase-note { font-size: .7em; font-weight: 500; color: var(--muted); }
+  .bench-meta { margin-inline-start: 10px; font-weight: 500; color: var(--muted); }
   ol.bench { list-style: none; padding: 0; margin: 8px 0 0; position: relative; border-block-start: 1px solid var(--line); }
   ol.bench::before {
     content: ""; position: absolute; inset-block: 40px 40px; inset-inline-start: 44px;

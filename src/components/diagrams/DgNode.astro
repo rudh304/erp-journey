@@ -1,0 +1,18 @@
+---
+/**
+ * One box of a redrawn diagram: Arabic title, English label, note lines. `box` picks the box colours
+ * from the tokens (term, link, …); `solid` is the navy panel used for the focal node of a diagram.
+ * Latin runs inside Arabic text are isolated (splitLtr), so «نظام ERP» reads correctly in RTL.
+ */
+import Inlines from '../content/Inlines.astro';
+import { splitLtr } from '../../lib/parser/inline';
+interface Props { ar: string; en?: string; notes?: string[]; box?: string; solid?: boolean; n?: number; tag?: 'li' | 'div' }
+const { ar, en, notes = [], box = 'term', solid = false, n, tag = 'li' } = Astro.props;
+const Tag = tag;
+---
+<Tag class:list={['dg-node', { 'dg-node-future': solid }]} style={solid ? undefined : `--bd:var(--${box}-bd);--bg:var(--${box}-bg)`}>
+  <strong>{n !== undefined && <span class="dg-step-n">{n}.</span>} <Inlines nodes={splitLtr(ar)} /></strong>
+  {en && <span class="dg-en" dir="ltr" lang="en">{en}</span>}
+  {notes.map((t) => <span class="dg-note"><Inlines nodes={splitLtr(t)} /></span>)}
+  <slot />
+</Tag>

@@ -21,8 +21,8 @@ test('decision point: outcome and course concept appear only after choosing, and
   await d.screenshot({ path: 'screenshots/decision-d1-1.png' });
 
   await open(page, '/progress/');
-  await expect(page.locator('#pg-dec')).toContainText('1/8');
-  await expect(page.locator('.pg-list')).toContainText('أفضل خيار');
+  await expect(page.locator('#pg-dec')).toContainText('1/14');
+  await expect(page.locator('section', { has: page.locator('#pg-dec') }).locator('.pg-list')).toContainText('أفضل خيار');
 });
 
 test('progress: finishing sections fills the timeline; reset clears everything (keyboard only)', async ({ page }) => {

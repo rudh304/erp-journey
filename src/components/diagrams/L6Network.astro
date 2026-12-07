@@ -1,0 +1,24 @@
+---
+/** l6_network.png redrawn: how information and material move in the supply chain (slide 3 figure). Text verbatim. */
+import DgNode from './DgNode.astro';
+import Inlines from '../content/Inlines.astro';
+import { splitLtr } from '../../lib/parser/inline';
+const tiers = [
+  { ar: 'العملاء', en: 'Customers', box: 'link', link: '↓ الطلبات Orders  ↑ المواد Material' },
+  { ar: 'مراكز خدمة العملاء', en: 'Customer Service Centers', box: 'term', link: '↓ طلبات الشحن Shipment Requests' },
+  { ar: 'مراكز التوزيع', en: 'Distribution Centers', box: 'analogy', link: '↓ طلبات إعادة التزويد Replenishment Requests  ↑ المواد Material' },
+  { ar: 'الموردون', en: 'Suppliers', box: 'example', link: '' },
+];
+---
+<div class="dg dg-stack dg-network">
+  <p class="dg-title">كيف تتحرك المعلومات والمواد في سلسلة الإمداد</p>
+  <ol>
+    {tiers.map((t) => (
+      <>
+        <DgNode ar={t.ar} en={t.en} box={t.box} />
+        {t.link && <li class="dg-link"><Inlines nodes={splitLtr(t.link)} /></li>}
+      </>
+    ))}
+  </ol>
+  <p class="dg-foot">مسار جانبي: المورد يزوّد العميل مباشرة ضمن ترتيب يدير فيه المورد المخزون <bdi dir="ltr">(Vendor Managed Inventories)</bdi></p>
+</div>

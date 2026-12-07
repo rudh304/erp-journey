@@ -358,6 +358,12 @@ dialog.lightbox form { display: flex; justify-content: end; padding: 6px; backgr
   .sheet-grip span { inline-size: 40px; block-size: 4px; border-radius: 4px; background: var(--line); }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; touch-action: none; }
   .sheet-head h2 { font-size: var(--fs-h4); margin: 4px 0; }
+  /* the six chapters as a row of numbered stops */
+  .sheet-chapters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-block: 8px 12px; border-block-end: 1px solid var(--line); }
+  .sheet-chapters a { display: grid; justify-items: center; gap: 4px; min-block-size: 44px; text-decoration: none; color: var(--muted); text-align: center; }
+  .sheet-ch-n { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; border: 1.5px solid var(--line); font-family: var(--font-mono); font-weight: 600; color: var(--text); }
+  .sheet-chapters small { font-size: .68rem; line-height: 1.3; }
+  .sheet-chapters a[aria-current="page"] .sheet-ch-n { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
   .sheet-list { list-style: none; padding: 0; margin: 4px 0 0; }
   .sheet-list li { margin: 0; border-block-end: 1px solid var(--line); }
   .sheet-list li:last-child { border-block-end: 0; }

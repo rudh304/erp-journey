@@ -7,6 +7,21 @@ import Pyramid from '../diagrams/Pyramid.astro';
 import Transition from '../diagrams/Transition.astro';
 import PmTriangle from '../diagrams/PmTriangle.astro';
 import ErplcCycle from '../diagrams/ErplcCycle.astro';
+import L4Steps from '../diagrams/L4Steps.astro';
+import L4Tiers from '../diagrams/L4Tiers.astro';
+import L4Evolution from '../diagrams/L4Evolution.astro';
+import L5ThreeLayers from '../diagrams/L5ThreeLayers.astro';
+import L5PoFlow from '../diagrams/L5PoFlow.astro';
+import L5WhyArch from '../diagrams/L5WhyArch.astro';
+import L5Tiers from '../diagrams/L5Tiers.astro';
+import L5Middleware from '../diagrams/L5Middleware.astro';
+import L6Network from '../diagrams/L6Network.astro';
+import L6ValueChain from '../diagrams/L6ValueChain.astro';
+import L6Drivers from '../diagrams/L6Drivers.astro';
+import L6Flows from '../diagrams/L6Flows.astro';
+import L6EaiTaif from '../diagrams/L6EaiTaif.astro';
+import L6EaiTrade from '../diagrams/L6EaiTrade.astro';
+import L456Mindmap from '../diagrams/L456Mindmap.astro';
 interface Props { name: string }
 const { name } = Astro.props;
 const imgs = import.meta.glob<{ default: ImageMetadata }>('/site-kit/diagrams/*.png', { eager: true });
@@ -16,6 +31,10 @@ const meta = DIAGRAMS[name] ?? { caption: name, alt: name };
 // simple diagrams redrawn in HTML with theme colours; the PNG stays available in the lightbox
 const REDRAWN: Record<string, (props: Record<string, never>) => unknown> = {
   l1_road: L1Road, pyramid: Pyramid, transition: Transition, pm_triangle: PmTriangle, erplc_cycle: ErplcCycle,
+  l4_steps: L4Steps, l4_tiers: L4Tiers, l4_evolution: L4Evolution,
+  l5_three_layers: L5ThreeLayers, l5_po_flow: L5PoFlow, l5_why_architecture: L5WhyArch, l5_tiers: L5Tiers, l5_middleware: L5Middleware,
+  l6_network: L6Network, l6_value_chain: L6ValueChain, l6_drivers: L6Drivers, l6_flows: L6Flows, l6_eai_taif: L6EaiTaif, l6_eai_trade: L6EaiTrade,
+  l456_mindmap: L456Mindmap,
 };
 const Redrawn = REDRAWN[name];
 ---

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DECISIONS } from '../src/data/decisions';
 import { CHARACTERS } from '../src/data/characters';
-import { BRANCHES } from '../src/data/mindmap';
+import { BRANCHES, BRANCHES_4_6 } from '../src/data/mindmap';
 import { MISSIONS } from '../src/data/missions';
 import { allSections } from '../src/lib/content';
 import { blocksText } from '../src/lib/stats';
@@ -11,7 +11,7 @@ const sections = new Map(allSections().map((s) => [s.num!, norm(blocksText(s.blo
 
 describe('decision points', () => {
   it('2–3 per chapter, anchored to existing sections', () => {
-    for (const ch of [1, 2, 3]) {
+    for (const ch of [1, 2, 3, 4, 5, 6]) {
       const n = DECISIONS.filter((d) => d.chapter === ch).length;
       expect(n).toBeGreaterThanOrEqual(2);
       expect(n).toBeLessThanOrEqual(3);
@@ -39,17 +39,29 @@ describe('decision points', () => {
 
 describe('links into the content', () => {
   it('mind-map and mission references point to existing sections', () => {
-    for (const b of BRANCHES) for (const it of b.items) for (const r of it.refs) expect(sections.has(r), `${b.id}: ${r}`).toBe(true);
+    for (const b of [...BRANCHES, ...BRANCHES_4_6]) for (const it of b.items) for (const r of it.refs) expect(sections.has(r), `${b.id}: ${r}`).toBe(true);
+    expect(BRANCHES_4_6.map((b) => b.items.length)).toEqual([8, 8, 8]);
     for (const m of MISSIONS) for (const r of m.learn) expect(sections.has(r), `${m.code}: ${r}`).toBe(true);
   });
 });
 
 describe('story timeline', () => {
-  it('eight stations that cover every chapter section exactly once, in order', async () => {
+  it('fourteen stations (8 + 6) that cover every chapter section exactly once, in order', async () => {
     const { STATIONS, stationSections } = await import('../src/data/timeline');
     const nums = allSections().map((s) => s.num!).filter(Boolean);
-    expect(STATIONS).toHaveLength(8);
+    expect(STATIONS).toHaveLength(14);
     expect(STATIONS.flatMap((s) => stationSections(s, nums))).toEqual(nums);
+  });
+});
+
+describe('history timeline', () => {
+  it('every event quotes its section verbatim, in date order', async () => {
+    const { HISTORY, HISTORY_AFTER } = await import('../src/data/history');
+    expect(sections.has(HISTORY_AFTER)).toBe(true);
+    for (const e of HISTORY) expect(sections.get(e.section), `${e.year} §${e.section}`).toContain(norm(e.quote));
+    const years = HISTORY.map((e) => Number(e.year.slice(0, 4)));
+    expect([...years].sort((a, b) => a - b)).toEqual(years);
+    expect(HISTORY.map((e) => e.year)).toEqual(['1972', '1975', '1977', '1996', '1997–2007', '2002', '2004', '2005']);
   });
 });
 
@@ -69,7 +81,7 @@ describe('story scene kickers', () => {
     for (const d of loadDocs()) {
       for (const b of [...d.lead, ...d.sections.flatMap((s) => s.blocks)]) if (b.k === 'box' && b.type === 'story') ids.push(b.id);
     }
-    expect(ids.length).toBe(19);
+    expect(ids.length).toBe(45);
     expect(Object.keys(SCENE_LABELS).sort()).toEqual([...ids].sort());
     expect(new Set(Object.values(SCENE_LABELS)).size).toBe(ids.length); // each phrasing is unique
   });
@@ -86,7 +98,7 @@ describe('review and self-test', () => {
     const { getSelfTest } = await import('../src/lib/selftest');
     const { inlineText } = await import('../src/lib/parser/inline');
     const items = getSelfTest();
-    expect(items.filter((x) => x.kind === 'think')).toHaveLength(56); // 55 boxes + one follow-up split out (2.13)
+    expect(items.filter((x) => x.kind === 'think')).toHaveLength(81); // 55 + 25 boxes, plus one follow-up split out (2.13)
     expect(items.filter((x) => x.kind === 'quick')).toHaveLength(33);
     expect(new Set(items.map((x) => x.id)).size).toBe(items.length);
     for (const x of items) {
@@ -194,6 +206,34 @@ describe('glossary splits and additions', () => {
     }
     for (const t of ADDITIONS) expect(deck.some((e) => e.en === t.en), t.en).toBe(true);
     expect(new Set(deck.map((e) => e.en)).size).toBe(deck.length); // no duplicate cards
-    expect(all.filter((e) => !e.group && !e.extra)).toHaveLength(81); // table «ب» intact
+    expect(all.filter((e) => e.from === '90')).toHaveLength(81); // table «ب» of 90_review.md intact
+    expect(all.filter((e) => e.from === '92')).toHaveLength(73 - 7); // table «ب» of 92_review_4_6.md (73 rows) minus its 7 merged twins
+  });
+
+  it('the merged glossary has no duplicate term, and every entry lists the chapters it appears in', async () => {
+    const { getGlossary, getMergedAway, keysOf } = await import('../src/lib/glossary');
+    const { NOT_DUPLICATES } = await import('../src/data/glossary-dedupe');
+    const all = getGlossary().filter((e) => !e.group);
+    const seen = new Map<string, string>();
+    for (const e of all) {
+      if (NOT_DUPLICATES.includes(e.en)) continue;
+      for (const k of keysOf(e.en)) {
+        expect(seen.get(k), `«${k}» in ${e.en} and ${seen.get(k)}`).toBeUndefined();
+        seen.set(k, e.en);
+      }
+    }
+    expect(getMergedAway().map((m) => m.en).sort()).toEqual(['Best Practices', 'Business Rules', 'Configuration', 'Legacy Systems', 'SCM', 'TCO', 'Value Chain']);
+    const tco = all.find((e) => e.en === 'TCO')!;
+    expect(tco.chapters).toEqual(expect.arrayContaining([3, 4]));
+    expect(tco.def).toContain('خلال فترة محددة');
+    for (const e of all) expect(e.chapters.length, e.en).toBeGreaterThan(0);
+    expect(all.filter((e) => e.illustrative).map((e) => e.en)).toEqual(['Market Share', 'White-collar crime']);
+  });
+
+  it('comparisons: 20 for chapters 1–3 and 27 for chapters 4–6 (as in 92_review_4_6.md)', async () => {
+    const { getComparisons } = await import('../src/lib/glossary');
+    const c = getComparisons();
+    expect(c.filter((x) => x.set === 1)).toHaveLength(20);
+    expect(c.filter((x) => x.set === 2)).toHaveLength(27);
   });
 });

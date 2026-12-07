@@ -6,6 +6,7 @@
 .dg-title { margin: 0; text-align: center; font-weight: 700; font-size: 1.15em; color: var(--navy); }
 .dg-sub { margin: 2px 0 0; text-align: center; font-size: .88em; color: var(--muted); }
 .dg ol, .dg ul { list-style: none; padding: 0; margin: 0; }
+.prose .dg ol, .prose .dg ul { list-style: none; padding: 0; } /* .prose ol (decimal) loads later */
 .dg li { margin: 0; }
 .dg-node {
   display: grid; justify-items: center; align-content: center; gap: 2px; text-align: center;
@@ -84,3 +85,122 @@
 .dg-orig { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .82em; color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: zoom-in; }
 .dg-orig:hover { color: var(--blue); }
 @media print { .dg-orig { display: none; } }
+
+/* ---------- chapter 4 ---------- */
+.dg-step-n { font-family: var(--font-mono); color: var(--accent-ink); }
+/* l4_steps: ten steps, two rows of five in reading order; arrows point to the next step */
+.dg-steps ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 24px; margin-block-start: 16px; }
+.dg-steps li { position: relative; padding: 10px 8px; }
+.dg-steps strong { font-size: .9em; }
+.dg-steps .dg-en { font-size: .76em; }
+.dg-steps li:not(:nth-child(5n))::after {
+  content: "←"; position: absolute; inset-inline-end: -21px; inset-block-start: 50%; transform: translateY(-50%); color: var(--muted);
+}
+@media (max-width: 900px) { .dg-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dg-steps li::after { display: none; } }
+@media (max-width: 520px) {
+  .dg-steps ol { grid-template-columns: 1fr; gap: 24px; max-inline-size: 360px; margin-inline: auto; }
+  .dg-steps li:not(:last-child)::after { display: block; content: "↓"; inset: auto 50% -22px auto; transform: translateX(50%); }
+}
+
+/* l4_tiers: three tiers side by side, a note underneath */
+.dg-tiers ul { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 16px; margin-block-start: 14px; }
+.dg-who { font-family: var(--font-en); font-size: .88em; color: var(--text); margin-block-start: 4px; }
+.dg-foot { margin: 12px 0 0; text-align: center; font-size: .85em; color: var(--muted); }
+@media (max-width: 720px) { .dg-tiers ul { grid-template-columns: 1fr; } }
+
+/* l4_evolution: five stages in a row; the last (expected) stage is a solid navy panel */
+.dg-evo ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px; margin-block-start: 16px; }
+.dg-evo li { position: relative; }
+.dg-evo li:not(:last-child)::after {
+  content: "←"; position: absolute; inset-inline-end: -24px; inset-block-start: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.2em;
+}
+.dg-node-future { background: var(--navy); border-color: var(--navy); }
+.dg-node-future strong, .dg-node-future .dg-en, .dg-node-future .dg-note { color: var(--on-navy); }
+@media (max-width: 860px) {
+  .dg-evo ol { grid-template-columns: 1fr; gap: 26px; max-inline-size: 360px; margin-inline: auto; }
+  .dg-evo li:not(:last-child)::after { content: "↓"; inset-inline-end: 50%; inset-block-start: auto; inset-block-end: -24px; transform: translateX(50%); }
+}
+
+/* ---------- chapters 5–6 ---------- */
+/* a vertical stack of layers joined by down arrows */
+.dg-stack ol { display: grid; gap: 30px; max-inline-size: 620px; margin: 16px auto 0; }
+.dg-stack li { position: relative; }
+.dg-stack > ol > .dg-node:not(:last-child)::after { content: "↓"; position: absolute; inset-block-end: -26px; inset-inline-end: 50%; transform: translateX(50%); color: var(--muted); font-size: 1.2em; }
+/* the network: labelled connectors between the stacked tiers instead of plain arrows */
+.dg-network ol { gap: 4px; }
+.dg-network > ol > .dg-node::after { display: none; }
+.dg-link { text-align: center; font-size: .82em; color: var(--muted); padding-block: 4px; }
+
+/* a row of boxes joined by arrows (start side first); wraps to a column on narrow screens */
+.dg-row ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 30px; margin-block-start: 16px; }
+.dg-row ol > li { position: relative; }
+.dg-row ol > li:not(:last-child)::after {
+  content: "←"; position: absolute; inset-inline-end: -24px; inset-block-start: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.2em;
+}
+.dg-row .dg-note { font-size: .78em; }
+@media (max-width: 760px) {
+  .dg-row ol { grid-auto-flow: row; gap: 26px; max-inline-size: 380px; margin-inline: auto; }
+  .dg-row ol > li:not(:last-child)::after { content: "↓"; inset-inline-end: 50%; inset-block-start: auto; inset-block-end: -24px; transform: translateX(50%); }
+}
+/* a pair of contrasting boxes under a row */
+.dg-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block-start: 18px !important; }
+@media (max-width: 640px) { .dg-pair { grid-template-columns: 1fr; } }
+
+/* two overlapping circles, the system label centred on the overlap */
+.dg-venn-stage { position: relative; display: flex; justify-content: center; align-items: center; max-inline-size: 660px; margin: 16px auto 0; }
+.dg-circle {
+  display: grid; justify-items: center; align-content: center; gap: 4px; inline-size: 50%; aspect-ratio: 1; border-radius: 50%;
+  border: 2px solid var(--bd); background: color-mix(in srgb, var(--bd) 16%, transparent); padding: 12%; text-align: center; font-size: .95em;
+}
+.dg-circle strong { color: var(--text); }
+.dg-circle-tech { margin-inline-end: -7%; padding-inline-end: 18%; }
+.dg-circle-biz { margin-inline-start: -7%; padding-inline-start: 18%; }
+.dg-venn-core {
+  position: absolute; z-index: 1; inset-inline-start: 50%; inset-block-start: 50%; transform: translate(50%, -50%);
+  display: grid; justify-items: center; padding: 10px 14px; border-radius: 12px; background: var(--navy); color: var(--on-navy); text-align: center;
+}
+.dg-venn-core strong { color: var(--on-navy); }
+.dg-venn-core span { font-family: var(--font-en); font-size: .8em; }
+@media (max-width: 560px) {
+  .dg-venn-stage { flex-direction: column; }
+  .dg-circle { inline-size: 76%; padding: 12%; }
+  .dg-circle-tech { margin: 0 0 -9%; padding: 10% 12% 18%; }
+  .dg-circle-biz { margin: -9% 0 0; padding: 18% 12% 10%; }
+}
+
+/* columns of stacked layers (tier architectures) */
+.dg-cols ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-block-start: 16px; align-items: start; }
+.dg-col { display: grid; gap: 8px; }
+.dg-part { padding: 8px; font-size: .88em; }
+.dg-col .dg-note { text-align: center; }
+@media (max-width: 860px) { .dg-cols ul { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .dg-cols ul { grid-template-columns: 1fr; } }
+
+/* two bands (value chain): support activities above, primary below */
+.dg-band { margin-block-start: 14px; padding: 12px; border: 2px solid var(--bd); border-radius: 14px; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.dg-band-t { margin: 0 0 8px; text-align: center; display: grid; }
+.dg-band > ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.dg-band .dg-node { background: var(--surface); }
+.dg-band.dg-row ol { margin-block-start: 0; }
+
+/* a 3 × 2 grid */
+.dg-grid3 ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-block-start: 16px; }
+@media (max-width: 640px) { .dg-grid3 ul { grid-template-columns: 1fr 1fr; } }
+
+/* three flows: financial band, product chain, information band */
+.dg-flow-band { margin: 14px 0 0; padding: 10px 14px; border: 2px solid var(--bd); border-radius: 12px; background: var(--bg); text-align: center; font-size: .92em; }
+.dg-flows .dg-foot { margin-block-start: 6px; }
+
+/* hub: a system on one side, EAI in the middle, three systems on the other */
+.dg-hub-grid { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 18px; align-items: center; margin-block-start: 16px; }
+.dg-hub-side { display: grid; gap: 10px; }
+.dg-hub-grid > .dg-node-future .dg-note { display: block; }
+@media (max-width: 760px) { .dg-hub-grid { grid-template-columns: 1fr; } }
+
+/* chapters 4–6 mind map: three columns of eight items */
+.dg-mm > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-block-start: 16px; }
+.dg-mm-col { justify-items: stretch; text-align: start; align-content: start; }
+.dg-mm-col > strong { text-align: center; }
+.dg-mm-col ul { display: grid; gap: 4px; margin-block-start: 6px !important; font-size: .86em; }
+.dg-mm-col li::before { content: "• "; color: var(--bd); }
+@media (max-width: 760px) { .dg-mm > ul { grid-template-columns: 1fr; } }

@@ -1,10 +1,13 @@
 ---
-/** Story additions anchored after a section: decision points (interactive, hydrated when visible). */
+/** Additions anchored after a section: decision points (interactive, hydrated when visible) and the history timeline. */
 import DecisionPoint from '../islands/DecisionPoint';
+import HistoryTimeline from './HistoryTimeline.astro';
+import { HISTORY_AFTER } from '../../data/history';
 import { decisionsAfter } from '../../data/decisions';
 interface Props { at: string }
 const { at } = Astro.props;
 const list = decisionsAfter(at);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
+{at === HISTORY_AFTER && <HistoryTimeline />}
 {list.map((d) => <DecisionPoint client:visible d={d} base={base} />)}

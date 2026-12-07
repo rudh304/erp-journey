@@ -19,7 +19,7 @@ test('mobile: bottom tab bar navigates, tools sheet works with the keyboard', as
   await page.keyboard.press('Enter');
   const sheet = page.getByRole('dialog', { name: 'الأدوات' });
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole('link')).toHaveCount(9);
+  await expect(sheet.getByRole('link')).toHaveCount(15); // 6 chapters + 9 tools
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
   await expect(tools).toBeFocused();

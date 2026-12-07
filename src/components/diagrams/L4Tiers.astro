@@ -1,0 +1,23 @@
+---
+/** l4_tiers.png redrawn: the three ERP market tiers. Text verbatim (the sizes are approximate, as the image says). */
+const tiers = [
+  { ar: 'الفئة الأولى', en: 'Tier I', note: 'المؤسسات الكبيرة • عمليات واسعة ومعقدة وقد تشمل عدة مواقع أو دول', who: 'SAP • Oracle • Microsoft', box: 'analogy' },
+  { ar: 'الفئة الثانية', en: 'Tier II', note: 'المؤسسات المتوسطة • تجاوزت الحلول البسيطة • مواقع محدودة • أقل من 100 مستخدم (تقريبي)', who: 'Epicor • Odoo', box: 'term' },
+  { ar: 'الفئة الثالثة', en: 'Tier III', note: 'المؤسسات الصغيرة • احتياجات أبسط • أقل من 30 مستخدمًا (تقريبي)', who: 'Odoo', box: 'summary' },
+];
+---
+<div class="dg dg-tiers">
+  <p class="dg-title">فئات سوق <bdi dir="ltr">ERP (Tiers)</bdi></p>
+  <p class="dg-sub">تقسيم حسب حجم المؤسسات وتعقيد احتياجاتها — وليس ترتيبًا للجودة</p>
+  <ul>
+    {tiers.map((t) => (
+      <li class="dg-node" style={`--bd:var(--${t.box}-bd);--bg:var(--${t.box}-bg)`}>
+        <strong>{t.ar}</strong>
+        <span class="dg-en" dir="ltr" lang="en">{t.en}</span>
+        <span class="dg-note">{t.note}</span>
+        <b class="dg-who" dir="ltr" lang="en">{t.who}</b>
+      </li>
+    ))}
+  </ul>
+  <p class="dg-foot">الحدود ليست صارمة • عدد المستخدمين ≠ عدد الموظفين • تحقق دائمًا من ملاءمة الحل المحدد</p>
+</div>

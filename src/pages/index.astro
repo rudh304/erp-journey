@@ -14,11 +14,15 @@ const chapters = getChapters();
 const reem = byId('reem');
 // the first sentence of م. ريم's brief, as a teaser on the journey line
 const teaser = (s: string) => s.split(/(?<=[.؟!])\s/)[0];
-// hero path: three stations, from the start (right) to the end (left)
+// hero path: six stations, one per mission, from the start (right) to the end (left);
+// the first three are phase one (نماء ومصنع رِفد), the last three phase two (حقائب رِفد)
 const stations = [
-  { icon: 'Store', label: 'نماء', x: 82, y: 68 },
-  { icon: 'Factory', label: 'رِفد', x: 50, y: 30 },
-  { icon: 'RefreshCcw', label: 'التطبيق', x: 18, y: 64 },
+  { icon: 'Store', label: 'نماء', x: 87, y: 66 },
+  { icon: 'Factory', label: 'رِفد', x: 72, y: 30 },
+  { icon: 'RefreshCcw', label: 'التطبيق', x: 57, y: 66 },
+  { icon: 'FileSignature', label: 'الاختيار', x: 42, y: 30, phase2: true },
+  { icon: 'Layers', label: 'البنية', x: 27, y: 66, phase2: true },
+  { icon: 'Truck', label: 'الحقائب', x: 12, y: 30, phase2: true },
 ];
 // opening verse: a sky of small stars above it; the brightest sits at the «النجوم» end (inline-end)
 const stars = [
@@ -30,7 +34,7 @@ const groups = [
   { title: 'افهم', icon: 'Lightbulb', tools: [
     { href: '/story/', icon: 'MessagesSquare', label: 'الشخصيات والقصة', desc: 'فريق الرحلة والخط الزمني' },
     { href: '/map/', icon: 'Map', label: 'الخريطة الذهنية', desc: 'المقرر كله في خريطة تفاعلية' },
-    { href: '/compare/', icon: 'Scale', label: 'المقارنات', desc: 'عشرون زوجًا يسهل الخلط بينها' },
+    { href: '/compare/', icon: 'Scale', label: 'المقارنات', desc: 'أزواج الفصول الستة التي يسهل الخلط بينها' },
   ] },
   { title: 'طبّق', icon: 'FlaskConical', tools: [
     { href: '/labs/', icon: 'Calculator', label: 'المختبرات', desc: 'MRP و MRP II ومحاكيات ERP' },
@@ -76,15 +80,15 @@ const groups = [
     <section class="hero">
       <div class="hero-text">
         <h1>رحلة <bdi dir="ltr" class="ltr">ERP</bdi>: من فوضى الأنظمة المنفصلة إلى مؤسسة متكاملة</h1>
-        <p class="hero-lead">ترافق <strong>رغد</strong>، المتدرّبة حديثة التخرج في مكتب استشارات، وهي تزور <strong>شركة نماء للتجزئة</strong> و<strong>مصنع رِفد للأثاث المكتبي</strong>. في كل محطة مشكلة حقيقية، ثم المفهوم الذي يحلّها.</p>
+        <p class="hero-lead">ترافق <strong>رغد</strong>، المتدرّبة حديثة التخرج في مكتب استشارات، وهي تزور <strong>شركة نماء للتجزئة</strong> و<strong>مصنع رِفد للأثاث المكتبي</strong>، ثم تعود إلى رِفد في <strong>المرحلة الثانية</strong>: خط «حقائب رِفد» المدرسية، ومتجر إلكتروني، ومركز توزيع. في كل محطة مشكلة حقيقية، ثم المفهوم الذي يحلّها.</p>
         <a class="btn btn-primary" href={withBase('/intro/')}><Icon name="Play" size={18} />ابدأ الرحلة</a>
       </div>
       <div class="route" aria-hidden="true">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path d="M 96 78 C 90 74 86 70 82 68 C 70 62 62 26 50 30 C 38 34 30 70 18 64 C 12 61 8 56 4 50" />
+          <path d="M 98 76 C 94 72 90 68 87 66 C 81 62 78 30 72 30 C 66 30 63 66 57 66 C 51 66 48 30 42 30 C 36 30 33 66 27 66 C 21 66 18 30 12 30 C 9 30 6 33 3 37" />
         </svg>
         {stations.map((s, i) => (
-          <span class="stop" data-stop={i + 1} style={`inset-inline-start:${100 - s.x}%;inset-block-start:${s.y}%`}>
+          <span class:list={['stop', { 'stop-p2': s.phase2 }]} data-stop={i + 1} style={`inset-inline-start:${100 - s.x}%;inset-block-start:${s.y}%`}>
             <span class="stop-dot"><Icon name={s.icon} size={22} /></span>
             <span class="stop-label">{s.label}</span>
           </span>
@@ -94,9 +98,10 @@ const groups = [
 
     <div class="home-cols">
       <section aria-labelledby="missions-t">
-        <h2 id="missions-t" class="col-title">المهام الثلاث</h2>
+        <h2 id="missions-t" class="col-title">المهام الست</h2>
         <ol class="journey">
-          {chapters.map((c, i) => (
+          {chapters.map((c, i) => (<>
+            {c.n === 4 && <li class="journey-phase" aria-hidden="true"><Icon name="Backpack" size={18} />المرحلة الثانية: حقائب رِفد</li>}
             <li class="leg" data-chapter={c.n} data-sections={c.sections.map((s) => s.num).join(',')} data-ids={c.sections.map((s) => s.id).join(',')}>
               <span class="leg-n" aria-hidden="true">{i + 1}</span>
               <div class="leg-body">
@@ -115,7 +120,7 @@ const groups = [
                 </a>
               </div>
             </li>
-          ))}
+          </>))}
         </ol>
       </section>
 
@@ -213,7 +218,9 @@ const groups = [
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 45%, transparent); }
     100% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--gold) 0%, transparent); }
   }
-  @media (max-width: 860px) { .route { max-inline-size: 420px; inline-size: 100%; margin-inline: auto; } .stop-dot { inline-size: 48px; block-size: 48px; } }
+  @media (max-width: 860px) { .route { max-inline-size: 460px; inline-size: 100%; margin-inline: auto; } .stop-dot { inline-size: 44px; block-size: 44px; } .stop-dot :global(svg) { inline-size: 18px; block-size: 18px; } .stop-label { font-size: .76em; } }
+  /* phase two stops: a dashed ring until reached */
+  .stop-p2:not(.done):not(.here) .stop-dot { border-style: dashed; }
 
   /* two columns: missions (start) + tools (end, sticky) */
   .home-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; align-items: start; }
@@ -225,6 +232,13 @@ const groups = [
   ol.journey::before { content: ""; position: absolute; inset-block: 28px 28px; inset-inline-start: 27px; inline-size: 2px; background: var(--line); }
   .leg { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding-block: 0 36px; margin: 0; }
   .leg:last-child { padding-block-end: 0; }
+  /* the start of phase two on the journey line */
+  .journey-phase {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 0 28px; padding-inline-start: 76px;
+    font-size: .85em; font-weight: 700; color: var(--accent-ink);
+  }
+  .journey-phase::before { content: ""; position: absolute; inset-inline-start: 20px; inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--bg); border: 3px solid var(--gold); }
+  .journey-phase::after { content: ""; flex: 1; border-block-start: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--line)); }
   .leg-n {
     position: relative; z-index: 1; display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 50%;
     font-family: var(--font-kufi); font-size: 1.6em; font-weight: 700; line-height: 1;
