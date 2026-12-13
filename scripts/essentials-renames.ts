@@ -1,8 +1,9 @@
 /**
  * Essentials changed on purpose while condensing, per file: { old text: new text }.
  * coverage-check accepts the new text in place of the old and lists every entry in coverage-report.md.
- * `{ dropped: reason }` is only for a table column header whose table was merged, or the label of an example
- * bullet or practice row (a Rifd illustration, not course content) whose example was cut.
+ * `{ dropped: reason }` is for a table column header whose table was merged, the label of an example
+ * bullet or practice row (a Rifd illustration, not course content) whose example was cut, or wording the
+ * course corrected on purpose (PROMPT-polish.md rule 3: the four agreed formulations).
  */
 export type Rename = string | { dropped: string };
 
@@ -113,5 +114,40 @@ export const RENAMES: Record<string, Record<string, Rename>> = {
     'مرونة التكوين والتخصيص': 'مرونة عالية في التخصيص والتكوين',
     'SOX — 2002': 'قانون اتحادي أمريكي صدر عام 2002', // 4.28: the compare box repeated the law table
     'HIPAA — 1996': 'صدر في الولايات المتحدة عام 1996',
+  },
+  '50_ch5a.md': {
+    // 5.5, 5.6, 5.10: each lecture list had a guide table saying the same; one list or table keeps the lecture labels
+    'مثال من الدليل': SOURCE_LABEL,
+    'ترجمة أهداف المؤسسة إلى وظائف': 'ترجمة الرؤية إلى وظائف',
+    'تنظيم وظائف النظام': 'تنظيم الطبقات',
+    'تحديد التكامل بين الوحدات': 'تحديد التكامل',
+    'تحديد الأدوار والصلاحيات': 'الحوكمة والضوابط',
+    'الوصول إلى النظام': 'العرض والتفاعل',
+    'الربط والحماية': 'التكامل والبنية التحتية',
+    'في بيئة محلية': 'المحلية',
+    'في بيئة سحابية': 'السحابية',
+    'الوظيفة': { dropped: 'عنوان عمود في جدول «الدليل» للقسم 5.5، دُمج في قائمة المحاضرة' },
+    'الشرح (الدليل)': 'ما تحدده',
+  },
+  '51_ch5b.md': {
+    // rule 3: a purchase order creates «مواد قيد التوريد»; the figure text that deducted stock is dropped
+    "Save record in 'Requisitions' → Reduce quantity in 'Inventory'": { dropped: 'الصيغة المعتمدة: أمر الشراء يُنشئ «مواد قيد التوريد» ولا يخصم من المخزون' },
+    // 5.19: the four bullet blocks and the comparison table said the same; one table keeps them
+    'تنقسم إلى': 'طبقة العميل',
+    'تتكون من 3 طبقات هي': 'طبقة الويب',
+    'يمكن أن تضم 4 طبقات أو أكثر': '4 طبقات أو أكثر',
+    'متعددة (N)': 'متعددة الطبقات',
+  },
+  '52_ch5c.md': {
+    'من أهم الأدوات المستخدمة في هذه الطبقة': 'من أهم أدواتها',
+    // 5.24: the lecture bullets, the guide table and the compare box became one table
+    'الشرح (الدليل)': 'الشرح',
+    'الاتصال المباشر عبر JDBC (Java Database Connectivity)': 'الاتصال المباشر',
+    'الربط عبر البرمجيات الوسيطة Middleware': 'التكامل عبر Middleware',
+    'JDBC (مباشر)': 'الاتصال المباشر',
+    'Middleware (وسيط)': 'طبقة وسيطة',
+    'طبقة التطبيقات أعمق وأغنى تكامل': 'أعمق وأغنى تكامل',
+    '25%': '25–40%',
+    'وهنا تبرز أهمية التخطيط للشبكة': 'التخطيط للشبكة',
   },
 };

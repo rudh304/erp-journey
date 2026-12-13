@@ -204,9 +204,9 @@ for (const [file, es] of Object.entries(baseline)) {
   for (const e of es) {
     const alt = RENAMES[file]?.[e.text];
     const direct = !!hay && hay.includes(foldEss(e.text));
-    const dropped = !direct && typeof alt === 'object' && e.kind === 'item';
+    const dropped = !direct && typeof alt === 'object';
     const ok = direct || dropped || (!!hay && typeof alt === 'string' && hay.includes(foldEss(alt)));
-    if (ok && !direct) renamed.push(`- \`${file}\` (${e.where}): «${e.text}» ← ${typeof alt === 'object' ? `عنوان عمود حُذف: ${alt.dropped}` : `«${alt}»`}`);
+    if (ok && !direct) renamed.push(`- \`${file}\` (${e.where}): «${e.text}» ← ${typeof alt === 'object' ? `حُذف عمدًا: ${alt.dropped}` : `«${alt}»`}`);
     byKind[e.kind] ??= [0, 0];
     byKind[e.kind][1]++;
     if (ok) { byKind[e.kind][0]++; found++; } else missing.push(`- \`${file}\` (${e.where}) [${e.kind}]: ${e.text.slice(0, 120)}`);
@@ -228,6 +228,10 @@ const NOTES_ALLOW: Record<string, string> = {
   'Tow-Tier Architecture': 'خطأ مطبعي في الشريحة 27 («كذا» في الملاحظات)؛ المحتوى Two-Tier',
   'Information Flows': 'صيغة الجمع في نص الشريحة 12؛ المحتوى Information Flow',
   'Apps Modules': 'الشريحة 18 تكتب (Apps Modules)، والمحتوى يكتبها «Apps / Modules» كما في الدليل',
+  'Reduce quantity in': 'صيغة الشكل في الشريحة 17؛ اعتُمدت «مواد قيد التوريد» (القاعدة 3 في PROMPT-polish.md)',
+  "Inventory'": 'جزء من العبارة السابقة في الشكل نفسه',
+  'Reduce quantity in Inventory': 'صيغة الشكل في الشريحة 17؛ اعتُمدت «مواد قيد التوريد» (القاعدة 3)',
+  '25%': 'مكتوبة في المحتوى ضمن النطاق «25–40%»',
   'Material Vendor Managed Inventories': 'تسميتان متجاورتان في شكل الشريحة 3 (Material و Vendor Managed Inventories)، وكلتاهما في المحتوى والشكل المعاد رسمه',
 };
 const fold = (s: string) => s.toLowerCase().replace(/\*\*|\{\{|\}\}/g, '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[\s\-–—]+/g, '');

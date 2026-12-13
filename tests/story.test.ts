@@ -81,7 +81,7 @@ describe('story scene kickers', () => {
     for (const d of loadDocs()) {
       for (const b of [...d.lead, ...d.sections.flatMap((s) => s.blocks)]) if (b.k === 'box' && b.type === 'story') ids.push(b.id);
     }
-    expect(ids.length).toBe(25);
+    expect(ids.length).toBe(19);
     expect(Object.keys(SCENE_LABELS).sort()).toEqual([...ids].sort());
     expect(new Set(Object.values(SCENE_LABELS)).size).toBe(ids.length); // each phrasing is unique
   });
@@ -98,8 +98,8 @@ describe('review and self-test', () => {
     const { getSelfTest } = await import('../src/lib/selftest');
     const { inlineText } = await import('../src/lib/parser/inline');
     const items = getSelfTest();
-    expect(items.filter((x) => x.kind === 'think')).toHaveLength(56); // 55 boxes, plus one follow-up split out (2.13)
-    expect(items.filter((x) => x.kind === 'quick')).toHaveLength(58); // includes «سؤال: … ←» lines in «انتبهي» boxes
+    expect(items.filter((x) => x.kind === 'think')).toHaveLength(55); // 54 boxes, plus one follow-up split out (2.13)
+    expect(items.filter((x) => x.kind === 'quick')).toHaveLength(60); // includes «سؤال: … ←» lines in «انتبهي» boxes
     expect(new Set(items.map((x) => x.id)).size).toBe(items.length);
     for (const x of items) {
       expect(inlineText(x.q.flat()).trim(), x.id).not.toBe('');

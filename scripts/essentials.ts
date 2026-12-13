@@ -113,7 +113,7 @@ if (process.argv.includes('--check')) {
   for (const [file, es] of Object.entries(base).filter(([f]) => f.startsWith(ch))) {
     for (const e of es) {
       const alt = RENAMES[file]?.[e.text];
-      if (hay.includes(fold(e.text)) || (typeof alt === 'object' && e.kind === 'item') || (typeof alt === 'string' && hay.includes(fold(alt)))) continue;
+      if (hay.includes(fold(e.text)) || typeof alt === 'object' || (typeof alt === 'string' && hay.includes(fold(alt)))) continue;
       miss++;
       console.log(`${file} ${e.where} [${e.kind}] ${e.text}`);
     }
