@@ -12,4 +12,5 @@ export const BOX_META: Record<BoxType, { label: string; icon: string; use?: stri
   extra:   { label: 'معلومة إضافية — ليست من المحتوى المقرر', icon: 'Info' },
   link:    { label: 'حلقة الربط', icon: 'Link2' },
   summary: { label: 'خلاصة', icon: 'ListChecks' },
+  trap:    { label: 'انتبهي', icon: 'TriangleAlert' },
 };

@@ -1,0 +1,77 @@
+/**
+ * Essentials changed on purpose while condensing, per file: { old text: new text }.
+ * coverage-check accepts the new text in place of the old and lists every entry in coverage-report.md.
+ * `{ dropped: reason }` is only for a table column header whose table was merged, or the label of an example
+ * bullet or practice row (a Rifd illustration, not course content) whose example was cut.
+ */
+export type Rename = string | { dropped: string };
+
+const MERGED_SDLC = { dropped: 'جدولا مراحل SDLC دُمجا في جدول واحد بعمود «السؤال»' };
+const RIFD_PRACTICE = { dropped: 'جدول تطبيق «من المسؤول في رِفد؟» حُذف؛ جدول الأدوار الستة باقٍ' };
+const SOURCE_COLUMNS = { dropped: 'عمودا «نص المحاضرة» و«الشرح المبسط» دُمجا في عمود واحد' };
+
+export const RENAMES: Record<string, Record<string, Rename>> = {
+  '30_ch3a.md': {
+    'الوصف (كما في المحاضرة)': 'الوصف',
+    'المرحلة وسؤالها': MERGED_SDLC,
+    'مثال من رِفد': MERGED_SDLC,
+    '1. التخطيط — لماذا نحتاج النظام؟': 'لماذا نحتاج النظام؟',
+    '2. التحليل — ماذا نحتاج من النظام؟': 'ماذا نحتاج من النظام؟',
+    '3. التصميم — كيف سيكون الحل؟': 'كيف سيكون الحل؟',
+    '4. التنفيذ — كيف نجهّز الحل؟': 'كيف نجهّز الحل؟',
+    '5. التشغيل — كيف نشغّل فعليًا؟': 'كيف نشغّل فعليًا؟',
+    '6. الصيانة — كيف نحافظ على كفاءته (نحسّن)؟': 'كيف نحافظ على كفاءته (نحسّن)؟',
+    'يكمن سر نجاح التطبيق في': 'سر نجاح التطبيق',
+  },
+  '31_ch3b.md': {
+    'مثال يجمع الفكرة': { dropped: 'مثال رِفد الجامع للمتطلبات الثلاثة حُذف؛ كل متطلب بقي بمثاله في الجدول' },
+  },
+  '33_ch3d.md': {
+    // question labels of «مهم للاختبار» bullets: the answers moved into the section's own list
+    'لماذا ننظر إلى المؤسسة كلها؟': 'في سياق المؤسسة بأكملها',
+    'والمورد شريك طويل الأجل؟': 'مورد يُصبح شريكًا لفترة طويلة',
+    'لماذا يشارك المستخدمون والمديرون؟': 'لأن الجاهزية ليست تقنية فقط',
+    'كيف يؤثر الدعم في قبول النظام؟': 'الاستجابة الفعالة',
+    'عند تقييم جاهزية مشروع ERP لبدء التشغيل': 'عند تقييم الجاهزية',
+    // the two vendor-criteria tables became one: official criterion | practical question
+    'معايير تقييم المورد (1)': { dropped: 'جدولا معايير المورد دُمجا في جدول «المعيار | السؤال العملي»' },
+    'معايير تقييم المورد (2)': { dropped: 'جدولا معايير المورد دُمجا في جدول «المعيار | السؤال العملي»' },
+    'الوظائف والوحدات': 'وظائف أو وحدات الأعمال التي يدعمها برنامجهم',
+    'استمرارية المورد': 'الجدوى المالية للبائع',
+    'الدعم والتدريب': 'خدمة العملاء ودعم مركز المساعدة',
+    'التكلفة الإجمالية للملكية TCO': 'التكلفة الإجمالية للملكية',
+    'نقطة مهمة': 'Go-Live ليس Big Bang', // the bullet became a «انتبهي» box
+  },
+  '34_ch3e.md': {
+    // 3.29: the bullet list and its table said the same; the table keeps the official wording
+    'فرق متقاطعة الوظائف': 'فرق متعددة الوظائف',
+    'تغطية الموارد': 'تغطية مهام الموظفين',
+    // 3.30: the explanation list merged into the official list
+    'قيادة واضحة وقوية': 'قيادة قوية',
+    'خطة تنفيذ مفهومة': 'خطة تنفيذ واضحة ومفهومة',
+    'مراقبة الميزانية': 'مراقبة دقيقة للميزانية',
+    // 3.31: «lecture text | plain explanation» became one «responsibility» column
+    'نص المحاضرة': 'المسؤولية',
+    'الشرح المبسط': SOURCE_COLUMNS,
+    // 3.31: the Rifd «who handles it?» practice table was cut (the roles table above is unchanged)
+    'الموقف': RIFD_PRACTICE,
+    'الدور الأقرب لمعالجته': RIFD_PRACTICE,
+    'اعتماد زيادة كبيرة في الميزانية': RIFD_PRACTICE,
+    'حسم خلاف حول سياسة اعتماد المشتريات': RIFD_PRACTICE,
+    'متابعة تأخر اختبار وحدة المشتريات': RIFD_PRACTICE,
+    'تجهيز الموظفين لطريقة الموافقات الجديدة': RIFD_PRACTICE,
+    '«المستودع سيستخدم أجهزة مسح الباركود»': RIFD_PRACTICE,
+  },
+  '35_ch3f.md': {
+    // 3.39 and 3.43: «lecture text | plain explanation» became one «description» column
+    'نص المحاضرة': 'الوصف',
+    'الشرح المبسط': SOURCE_COLUMNS,
+    // 3.37, 3.40, 3.41: the explanation list merged into the official list
+    'إشراك المتأثرين بالتغيير في التخطيط': 'إشراك الأشخاص المتأثرين بالتغيير في التخطيط',
+    'إبقاء قنوات التواصل مفتوحة': 'إبقاء قنوات الاتصال مفتوحة',
+    'قياس التقبّل قبل التطبيق وأثناءه وبعده': 'قياس مستوى تقبّل الموظفين قبل التطبيق وأثناءه وبعده',
+    'مدة التطبيق (زمن التثبيت)': 'زمن التثبيت',
+    'أولًا: الاستشاريون': 'تكلفة الاستشاريين',
+    'ثانيًا: الموظفون الداخليون': 'تكلفة الموارد البشرية الداخلية',
+  },
+};

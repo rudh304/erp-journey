@@ -1,10 +1,11 @@
 /**
- * Coverage check: every heading, paragraph, list item, table cell, box title, English term
- * and number from site-kit/content must appear in the built site (dist/).
- *
- * Each content file is checked against the page(s) that are meant to show it, so a chapter
- * paragraph only counts if it is on that chapter's page. Comparison ignores whitespace and
- * markup (`**`, `{{ }}`), nothing else.
+ * Coverage check against the built site (dist/). Each content file is checked against the page(s)
+ * that are meant to show it.
+ *  - Chapters, reviews and intro: the essentials frozen before condensing (scripts/essentials.ts) —
+ *    section names, English terms, numbers, list/table items, definitions — must be on the page.
+ *    Wording is free; a deliberate rename is listed in scripts/essentials-renames.ts.
+ *  - Exam files (not condensed): every heading, paragraph, list item, table cell, box title, term
+ *    and number, literally; comparison ignores whitespace and markup (`**`, `{{ }}`), nothing else.
  *
  * Usage: tsx scripts/coverage-check.ts   (after `astro build`)
  * Writes coverage-report.md and exits non-zero if anything is missing.
@@ -16,6 +17,8 @@ import { inlineText } from '../src/lib/parser/inline';
 import { getExam, getPartTitles, toPublic } from '../src/lib/exam';
 import { getMergedAway } from '../src/lib/glossary';
 import type { Block, Doc, Inline } from '../src/lib/parser/types';
+import { BASELINE_FILE, LITERAL_FILES, fold as foldEss, type Baseline } from './essentials';
+import { RENAMES } from './essentials-renames';
 
 const DIST = path.resolve('dist');
 
@@ -90,14 +93,19 @@ function decode(s: string): string {
     .replace(/&amp;/g, '&');
 }
 
-function pageText(rel: string): string | null {
+function rawPageText(rel: string): string | null {
   const f = path.join(DIST, rel);
   if (!fs.existsSync(f)) return null;
   const html = fs.readFileSync(f, 'utf8')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<[^>]+>/g, '');
-  return norm(decode(html));
+  return decode(html);
+}
+
+function pageText(rel: string): string | null {
+  const t = rawPageText(rel);
+  return t === null ? null : norm(t);
 }
 
 type Unit = { kind: 'heading' | 'text' | 'cell' | 'term' | 'number'; text: string; where: string };
@@ -161,8 +169,9 @@ const missing: string[] = [];
 let allTotal = 0;
 let allFound = 0;
 
+/* Exam files: every unit, literally. */
 for (const doc of loadDocs()) {
-  if (SECRET_FILES.includes(doc.file)) continue;
+  if (SECRET_FILES.includes(doc.file) || !LITERAL_FILES.includes(doc.file)) continue;
   const pages = pagesFor(doc.file);
   const texts = pages.map(pageText);
   const available = texts.filter((t): t is string => t !== null);
@@ -182,6 +191,30 @@ for (const doc of loadDocs()) {
   const pct = us.length ? ((found / us.length) * 100).toFixed(1) : '100.0';
   const pageNote = available.length ? pages.filter((_, i) => texts[i] !== null).join('، ') : `غير مبنية بعد (${pages.join('، ')})`;
   rows.push(`|${doc.file}|${pageNote}|${cell('heading')}|${cell('text')}|${cell('cell')}|${cell('term')}|${cell('number')}|${pct}%|`);
+}
+
+/* Condensed files: every essential frozen before condensing must be on the file's page(s). */
+const baseline = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8')) as Baseline;
+const essRows: string[] = ['|الملف|أسماء الأقسام|المصطلحات|الأرقام|عناصر القوائم والجداول|التعريفات|النسبة|', '|---|---|---|---|---|---|---|'];
+const renamed: string[] = [];
+for (const [file, es] of Object.entries(baseline)) {
+  const hay = pagesFor(file).map(rawPageText).filter((t): t is string => t !== null).map(foldEss).join('\n');
+  const byKind: Record<string, [number, number]> = {};
+  let found = 0;
+  for (const e of es) {
+    const alt = RENAMES[file]?.[e.text];
+    const direct = !!hay && hay.includes(foldEss(e.text));
+    const dropped = !direct && typeof alt === 'object' && e.kind === 'item';
+    const ok = direct || dropped || (!!hay && typeof alt === 'string' && hay.includes(foldEss(alt)));
+    if (ok && !direct) renamed.push(`- \`${file}\` (${e.where}): «${e.text}» ← ${typeof alt === 'object' ? `عنوان عمود حُذف: ${alt.dropped}` : `«${alt}»`}`);
+    byKind[e.kind] ??= [0, 0];
+    byKind[e.kind][1]++;
+    if (ok) { byKind[e.kind][0]++; found++; } else missing.push(`- \`${file}\` (${e.where}) [${e.kind}]: ${e.text.slice(0, 120)}`);
+  }
+  allTotal += es.length;
+  allFound += found;
+  const cell = (k: string) => (byKind[k] ? `${byKind[k][0]}/${byKind[k][1]}` : '—');
+  essRows.push(`|${file}|${cell('heading')}|${cell('term')}|${cell('number')}|${cell('item')}|${cell('def')}|${es.length ? ((found / es.length) * 100).toFixed(1) : '100.0'}%|`);
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -249,7 +282,14 @@ for (const n of [4, 5, 6]) {
 missing.push(...notesMissing);
 
 const total = ((allFound / allTotal) * 100).toFixed(2);
-report.push(`**النتيجة الإجمالية: ${allFound} / ${allTotal} وحدة = ${total}%**`, '', ...rows, '');
+report.push(
+  `**النتيجة الإجمالية: ${allFound} / ${allTotal} وحدة = ${total}%**`, '',
+  '## الفصول والمراجعة والمقدمة (الأساسيات)', '',
+  'كل أساسية سُجلت قبل التكثيف (`scripts/essentials-baseline.json`) يجب أن تظهر في صفحة ملفها: أسماء الأقسام، والمصطلحات الإنجليزية، والأرقام، وعناصر القوائم والجداول، وعناوين التعريفات. الصياغة حرة.', '',
+  ...essRows, '',
+  `### أساسيات أعيدت صياغتها عمدًا (${renamed.length})`, '', ...renamed, '',
+  '## ملفات الاختبار (مطابقة حرفية)', '', ...rows, '',
+);
 report.push(
   '## تغطية ملاحظات المحاضرات 4–6 (source-notes)', '',
   'كل مصطلح إنجليزي وكل رقم في كل كتلة من الملاحظات يجب أن يظهر في فصله (المحتوى أو الصفحة المبنية بما فيها الرسوم المعاد رسمها)، وكل كتلة تُربط بأقسامها.', '',

@@ -115,6 +115,7 @@ table.data thead th .term { background: transparent; padding: 0; }
 .box[data-type="extra"]   { --bd: var(--extra-bd);   --bgc: var(--extra-bg);   --ink: var(--extra-ink); }
 .box[data-type="link"]    { --bd: var(--link-bd);    --bgc: var(--link-bg);    --ink: var(--link-ink); }
 .box[data-type="summary"] { --bd: var(--summary-bd); --bgc: var(--summary-bg); --ink: var(--summary-ink); }
+.box[data-type="trap"]    { --bd: var(--bad);        --bgc: var(--bad-bg);      --ink: var(--bad); border-style: dashed; }
 
 /* think-before-you-read */
 .think-guess { display: block; margin-block: 10px 6px; }

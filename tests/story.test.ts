@@ -81,7 +81,7 @@ describe('story scene kickers', () => {
     for (const d of loadDocs()) {
       for (const b of [...d.lead, ...d.sections.flatMap((s) => s.blocks)]) if (b.k === 'box' && b.type === 'story') ids.push(b.id);
     }
-    expect(ids.length).toBe(45);
+    expect(ids.length).toBe(40);
     expect(Object.keys(SCENE_LABELS).sort()).toEqual([...ids].sort());
     expect(new Set(Object.values(SCENE_LABELS)).size).toBe(ids.length); // each phrasing is unique
   });
@@ -98,8 +98,8 @@ describe('review and self-test', () => {
     const { getSelfTest } = await import('../src/lib/selftest');
     const { inlineText } = await import('../src/lib/parser/inline');
     const items = getSelfTest();
-    expect(items.filter((x) => x.kind === 'think')).toHaveLength(81); // 55 + 25 boxes, plus one follow-up split out (2.13)
-    expect(items.filter((x) => x.kind === 'quick')).toHaveLength(33);
+    expect(items.filter((x) => x.kind === 'think')).toHaveLength(64); // 63 boxes, plus one follow-up split out (2.13)
+    expect(items.filter((x) => x.kind === 'quick')).toHaveLength(42); // includes «سؤال: … ←» lines in «انتبهي» boxes
     expect(new Set(items.map((x) => x.id)).size).toBe(items.length);
     for (const x of items) {
       expect(inlineText(x.q.flat()).trim(), x.id).not.toBe('');
@@ -153,8 +153,8 @@ describe('self-test question/answer splitting', () => {
 
   it('3.9: the strategy question ends with «أي استراتيجية؟» and the answer is «Vanilla»', async () => {
     const { q, a } = await T();
-    expect(q('31_ch3b-b6-q1')).toBe('المصنع استخدم دورة الموافقات الموجودة في النظام وعدّل إجراءاته الداخلية لتناسبها دون تطوير برمجي خاص. أي استراتيجية؟');
-    expect(a('31_ch3b-b6-q1')).toBe('Vanilla.');
+    expect(q('31_ch3b-b6-q0')).toBe('المصنع استخدم دورة الموافقات الموجودة في النظام وعدّل إجراءاته الداخلية لتناسبها دون تطوير برمجي خاص. أي استراتيجية؟');
+    expect(a('31_ch3b-b6-q0')).toBe('Vanilla.');
   });
 
   it('2.13: the merged card is two questions', async () => {

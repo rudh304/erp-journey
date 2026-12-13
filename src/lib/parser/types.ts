@@ -1,10 +1,10 @@
 export type BoxType =
   | 'story' | 'term' | 'exam' | 'compare' | 'think'
-  | 'example' | 'analogy' | 'extra' | 'link' | 'summary';
+  | 'example' | 'analogy' | 'extra' | 'link' | 'summary' | 'trap';
 
 export const BOX_TYPES: BoxType[] = [
   'story', 'term', 'exam', 'compare', 'think',
-  'example', 'analogy', 'extra', 'link', 'summary',
+  'example', 'analogy', 'extra', 'link', 'summary', 'trap',
 ];
 
 /** Inline content. `ltr` marks a run of Latin letters/digits that must be direction-isolated. */
