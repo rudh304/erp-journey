@@ -106,7 +106,7 @@ describe('real content', () => {
   it('parses all 28 files', () => expect(docs).toHaveLength(28));
 
   it('finds every box', () => {
-    expect([count('think'), count('term'), count('exam'), count('story')]).toEqual([63, 64, 48, 40]); // after condensing chapter 3
+    expect([count('think'), count('term'), count('exam'), count('story')]).toEqual([60, 45, 37, 35]); // after condensing chapters 1–3
   });
 
   it('has contiguous section numbers per chapter', () => {

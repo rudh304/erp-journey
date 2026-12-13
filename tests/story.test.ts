@@ -81,7 +81,7 @@ describe('story scene kickers', () => {
     for (const d of loadDocs()) {
       for (const b of [...d.lead, ...d.sections.flatMap((s) => s.blocks)]) if (b.k === 'box' && b.type === 'story') ids.push(b.id);
     }
-    expect(ids.length).toBe(40);
+    expect(ids.length).toBe(35);
     expect(Object.keys(SCENE_LABELS).sort()).toEqual([...ids].sort());
     expect(new Set(Object.values(SCENE_LABELS)).size).toBe(ids.length); // each phrasing is unique
   });
@@ -98,8 +98,8 @@ describe('review and self-test', () => {
     const { getSelfTest } = await import('../src/lib/selftest');
     const { inlineText } = await import('../src/lib/parser/inline');
     const items = getSelfTest();
-    expect(items.filter((x) => x.kind === 'think')).toHaveLength(64); // 63 boxes, plus one follow-up split out (2.13)
-    expect(items.filter((x) => x.kind === 'quick')).toHaveLength(42); // includes «سؤال: … ←» lines in «انتبهي» boxes
+    expect(items.filter((x) => x.kind === 'think')).toHaveLength(61); // 60 boxes, plus one follow-up split out (2.13)
+    expect(items.filter((x) => x.kind === 'quick')).toHaveLength(52); // includes «سؤال: … ←» lines in «انتبهي» boxes
     expect(new Set(items.map((x) => x.id)).size).toBe(items.length);
     for (const x of items) {
       expect(inlineText(x.q.flat()).trim(), x.id).not.toBe('');
@@ -159,15 +159,15 @@ describe('self-test question/answer splitting', () => {
 
   it('2.13: the merged card is two questions', async () => {
     const { q, a } = await T();
-    expect(q('21_ch2b-b13')).toBe('كيف يساعد MRP على تقديم وعد تسليم واقعي؟');
-    expect(a('21_ch2b-b13')).not.toContain('←');
-    expect(q('21_ch2b-b13-f1')).toBe('ما الذي يحققه نظام MRP أساسًا؟');
-    expect(a('21_ch2b-b13-f1')).toMatch(/^تحديد الكمية المطلوبة/);
+    expect(q('21_ch2b-b9')).toBe('كيف يساعد MRP على تقديم وعد تسليم واقعي؟');
+    expect(a('21_ch2b-b9')).not.toContain('←');
+    expect(q('21_ch2b-b9-f1')).toBe('ما الذي يحققه نظام MRP أساسًا؟');
+    expect(a('21_ch2b-b9-f1')).toMatch(/^تحديد الكمية المطلوبة/);
   });
 
   it('2.2, 3.10 and 2.25 make sense outside their chapter', async () => {
     const { q } = await T();
-    expect(q('20_ch2a-b7-q1')).toBe('ما المشكلة الحقيقية في تعدد الأنظمة غير المتجانسة؟');
+    expect(q('20_ch2a-b4-q1')).toBe('ما المشكلة الحقيقية في تعدد الأنظمة غير المتجانسة؟');
     expect(q('31_ch3b-b8')).toBe('لماذا نختار استراتيجية منتصف الطريق؟');
     expect(q('24_ch2e-b1')).toContain('مصنع رِفد');
   });
